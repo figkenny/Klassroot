@@ -1,0 +1,25 @@
+.wrap { display: flex; flex-direction: column; gap: 16px; }
+.note { background: #fff8e1; border: 1px solid #ffe08a; border-radius: 12px; padding: 10px 12px; font-size: 0.875rem; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: end; }
+@media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+.field { display: flex; flex-direction: column; gap: 4px; font-size: 0.875rem; font-weight: 600; }
+.select { height: 44px; border: 1px solid #d5d9e4; border-radius: 12px; padding: 0 10px; background: #fff; font: inherit; font-weight: 500; }
+.check { display: flex; gap: 8px; align-items: center; font-size: 0.875rem; }
+.cost { font-size: 0.875rem; color: #555; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.status { margin: 0; font-size: 0.875rem; color: #1d5bf0; font-weight: 600; }
+.look { margin: 0; font-size: 0.875rem; }
+.scenes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.scene { display: grid; grid-template-columns: 200px 1fr; gap: 12px; padding: 10px; border: 1px solid #e3e6ee; border-radius: 14px; }
+@media (max-width: 640px) { .scene { grid-template-columns: 1fr; } }
+.thumb { aspect-ratio: 16 / 9; background: #eef1f8; border-radius: 10px; overflow: hidden; display: grid; place-items: center; font-size: 0.8rem; color: #667; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; }
+.sceneBody { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; min-width: 0; }
+.sceneBody textarea { width: 100%; }
+.sceneHead { display: flex; gap: 10px; align-items: center; font-size: 0.85rem; }
+.link { background: none; border: 0; cursor: pointer; color: #1d5bf0; padding: 4px; }
+.promptBox { font-size: 0.8rem; opacity: 0.85; }
+.video { width: 100%; max-height: 70vh; border-radius: 12px; background: #000; }
+.postBox { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid #e3e6ee; padding-top: 12px; }
+.postBox h4 { margin: 0; }
+.shareLink { color: #12a150; font-weight: 700; font-size: 0.9rem; }

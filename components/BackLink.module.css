@@ -1,0 +1,74 @@
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  align-self: flex-start;
+  padding: 0.3rem 1rem 0.3rem 0.3rem;
+  border: 2px solid var(--primary);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--primary) 8%, var(--background, #fff));
+  color: var(--primary);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  box-shadow: var(--shadow-md);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.back:hover {
+  background: color-mix(in srgb, var(--primary) 15%, var(--background, #fff));
+  transform: translateX(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+.back:focus-visible {
+  outline: 3px solid #ffc928;
+  outline-offset: 2px;
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--gradient-brand);
+  color: #fff;
+  transition: transform 0.15s ease;
+}
+
+.back:hover .icon {
+  transform: translateX(-3px);
+}
+
+.gold {
+  border-color: #e0a800;
+  background: color-mix(in srgb, #ffc928 18%, var(--background, #fff));
+  color: #0b2a8a;
+}
+
+.gold:hover {
+  background: color-mix(in srgb, #ffc928 30%, var(--background, #fff));
+}
+
+.gold .icon {
+  background: var(--gradient-gold);
+  color: #0b2a8a;
+}
+
+.green {
+  border-color: #12a150;
+  background: color-mix(in srgb, #12a150 9%, var(--background, #fff));
+  color: #0b7a3b;
+}
+
+.green:hover {
+  background: color-mix(in srgb, #12a150 16%, var(--background, #fff));
+}
+
+.green .icon {
+  background: var(--gradient-green);
+}

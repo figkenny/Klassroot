@@ -1,0 +1,17 @@
+.page {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: var(--spacing-3) var(--spacing-4) var(--spacing-12);
+}
+
+.heading {
+  margin: 0 0 var(--spacing-3);
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.hint {
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  margin: 0 0 var(--spacing-3);
+}

@@ -1,76 +1,13 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Klassroot: learn, teach and earn</title>
-<meta name="description" content="Klassroot is a Nigerian learning platform: live classes, courses, exams, past questions and more.">
-<style>
-:root{--blue:#1d5bf0;--navy:#0a2a8a;--gold:#ffc928;--green:#12a150;--ink:#14203a;--bg:#f5f7fc}
-*{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
-.hero{background:linear-gradient(135deg,var(--blue),var(--green));color:#fff;padding:56px 20px 72px;text-align:center}
-.logo{font-weight:900;font-size:1.6rem;letter-spacing:.5px}
-h1{font-size:clamp(1.9rem,6vw,3rem);margin:14px auto 10px;max-width:720px;line-height:1.15}
-.hero p{max-width:620px;margin:0 auto 26px;font-size:1.1rem;opacity:.95}
-.btn{display:inline-block;background:var(--gold);color:#3a2b00;font-weight:800;padding:16px 30px;border-radius:999px;text-decoration:none;font-size:1.1rem;box-shadow:0 6px 18px rgba(0,0,0,.18)}
-.btn:active{transform:scale(.98)}
-.small{display:block;margin-top:14px;font-size:.9rem;opacity:.9}
-.small a{color:#fff}
-main{max-width:980px;margin:-36px auto 40px;padding:0 16px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
-.card{background:#fff;border-radius:20px;padding:20px;box-shadow:0 4px 16px rgba(10,42,138,.08)}
-.card h3{margin:0 0 6px;color:var(--navy)}
-.card p{margin:0;font-size:.95rem;color:#44506b}
-h2{text-align:center;color:var(--navy);margin:40px 0 16px}
-details{background:#fff;border-radius:14px;padding:14px 16px;margin-bottom:10px;box-shadow:0 2px 10px rgba(10,42,138,.06)}
-summary{font-weight:700;cursor:pointer}
-details p{margin:8px 0 0;color:#44506b}
-footer{text-align:center;padding:26px 16px 40px;color:#667;font-size:.9rem}
-</style>
-</head>
-<body>
-<header class="hero">
-  <div class="logo">KLASSROOT</div>
-  <h1>Learn, teach and earn, all in one place</h1>
-  <p>Live classes, courses, exams and past questions for Nigerian learners, with tutors, a wallet and a community.</p>
-  <a class="btn" id="open" href="https://klassroot.floot.app">Open Klassroot</a>
-  <span class="small">Taking you to the app in <b id="n">5</b> seconds. <a href="#" id="stop">Stay on this page</a></span>
-</header>
-
-<main>
-  <div class="grid">
-    <div class="card"><h3>Live classes</h3><p>Join classes taught by approved tutors, with lessons, classwork, tests and homework in order.</p></div>
-    <div class="card"><h3>Courses &amp; certificates</h3><p>Study at your own pace, take the exam and earn a certificate.</p></div>
-    <div class="card"><h3>Past questions &amp; quizzes</h3><p>Practise for WAEC, NECO, JAMB and Post-UTME, and compete in quizzes.</p></div>
-    <div class="card"><h3>Wallet &amp; rewards</h3><p>Fund your wallet, pay for classes and courses, and earn through referrals.</p></div>
-    <div class="card"><h3>Tutors</h3><p>Apply to teach, create classes and courses, and get paid into your wallet.</p></div>
-    <div class="card"><h3>Chat &amp; community</h3><p>Message tutors and friends, join groups and read the latest Klassroot news.</p></div>
-  </div>
-
-  <h2>Questions</h2>
-  <details><summary>Is Klassroot free to join?</summary><p>Yes. You can create an account for free and pay only for the classes and courses you choose.</p></details>
-  <details><summary>Does it work on my phone?</summary><p>Yes. Open it in your phone browser. It is made for Android phones and small screens.</p></details>
-  <details><summary>How do I start teaching?</summary><p>Open the app, go to the tutor section and apply. After approval you can create classes and courses.</p></details>
-</main>
-
-<footer>
-  &copy; Klassroot &middot; <a href="https://klassroot.floot.app">klassroot.floot.app</a>
-</footer>
-
-<script>
-(function(){
-  var url="https://klassroot.floot.app";
-  var left=5,timer=null,n=document.getElementById("n");
-  timer=setInterval(function(){
-    left--; n.textContent=left;
-    if(left<=0){clearInterval(timer);location.href=url;}
-  },1000);
-  document.getElementById("stop").addEventListener("click",function(e){
-    e.preventDefault();clearInterval(timer);
-    this.parentNode.textContent="Tap the yellow button when you are ready.";
-  });
-})();
-</script>
-</body>
+<!DOCTYPE html>
+<html lang="en" translate="no">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Klassroot</title> 
+  </head>
+  <body>
+  <!--Made with Floot-->
+    <div id="root"></div>  
+    <script type="module" src="/index.tsx"></script>
+  </body>
 </html>

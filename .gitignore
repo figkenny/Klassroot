@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.env
+env.json
+static/__dev/android-signing-key.txt
+*.keystore
+*.jks
