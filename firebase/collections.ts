@@ -25,6 +25,12 @@ export const C = {
   supportAgents: "supportAgents",
   financeTeam: "financeTeam",
   transferLookups: "transferLookups",
+  kpLedger: "kpLedger",
+  kpLocks: "kpLocks",
+  recruitCommissions: "tutorRecruitCommissions",
+  courseLessons: "courseLessons",
+  lessonProgress: "lessonProgress",
+  certificates: "certificates",
 } as const;
 
 export const id = {

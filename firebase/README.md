@@ -28,13 +28,18 @@ secrets live in Cloudflare. See `docs/FIREBASE_MIGRATION_PLAN.md` and `docs/FIRE
 - Tests: `firebase/test/account.test.ts` (15 tests).
 - Import must create: `emailKeys/{key}` for every user, `counters/users` and `counters/deposits`, and `deposits.id`.
 
+## Done (Phase 4b: paid classes and courses)
+- `enrollment.ts`, `rewards.ts`, `endpoints/learning.ts`: `class/enroll`, `course/enroll`, `course/exam_pay`, `course/certificate_pay`. Money, enrollment record, tutor earning, recruiter commission and notifications commit together or not at all. Includes Klassroot Points discounts, the admin-course rule, and the referral reward (also now paid on a first qualifying deposit).
+- Tests: `firebase/test/learning.test.ts` (12 tests). The import now also covers classes, courses, lessons, progress, certificates, points and commissions.
+- Known small race: a member's available Klassroot Points are read just before the transaction, so two enrollments at the same instant could spend the same points.
+- Not ported yet in this group: class/course create, edit, list, lessons, posts, assessments, exams (start/submit), refunds, reviews, uploads.
+
 ## Done (Phase 5a: data move)
 - `migrate/export.sh` (old database → JSON files), `migrate/import.ts` + `migrate/cli.ts` (checks, `--dry-run`, writes, then proves every wallet equals its ledger history). Safe to re-run.
 - Tests: `firebase/test/migrate.test.ts` (8 tests). Step-by-step: `docs/DEPLOY_CHECKLIST.md`.
 - Only the tables ported so far are imported (users, passwords, ledger, deposits, withdrawals, transfers, bank accounts, referrals, finance/support teams, tutor applications, fraud flags, settings). Classes, courses etc. are added as they are ported.
 
 ## Not done in Phase 3 (known gaps)
-- Referral reward on a member's first deposit (`rewardReferral`) is not ported yet.
 - Notifications are saved but not pushed live to the phone (comes with the live-updates work).
 - `finance/pay` (the finance screen) and `transfer/lookup`, `transfer/history`, wallet/balance read endpoints, `worker/withdraw_alt` (PayPal/USDT) are not ported; `settleWithdrawal` is ready for the finance endpoint.
 - `counters/withdrawals` and `counters/walletTransfers` must be created by the data import, set above the biggest existing ID.
@@ -58,5 +63,5 @@ FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY, JWT_SECRET, PA
 
 ## Run the tests
 The test bundle swaps in small stand-ins for `jose`, `bcryptjs` and `superjson` when the package registry is unreachable:
-`esbuild firebase/test/<auth|money|account|migrate>.test.ts --bundle --platform=node --format=esm --alias:superjson=./firebase/test/shims/superjson.ts --alias:bcryptjs=./firebase/test/shims/bcryptjs.ts --alias:jose=./firebase/test/shims/jose.ts --outfile=/tmp/t.mjs && node /tmp/t.mjs`
+`esbuild firebase/test/<auth|money|account|migrate|learning>.test.ts --bundle --platform=node --format=esm --alias:superjson=./firebase/test/shims/superjson.ts --alias:bcryptjs=./firebase/test/shims/bcryptjs.ts --alias:jose=./firebase/test/shims/jose.ts --outfile=/tmp/t.mjs && node /tmp/t.mjs`
 (With the real packages installed, `npx tsx firebase/test/auth.test.ts` works.)

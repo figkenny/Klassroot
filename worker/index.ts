@@ -3,6 +3,7 @@
 import { makeCtx, type Ctx, type Env } from "../firebase/context";
 import * as auth from "../firebase/endpoints/auth";
 import * as account from "../firebase/endpoints/account";
+import * as learning from "../firebase/endpoints/learning";
 import * as money from "../firebase/endpoints/money";
 
 type Handler = (request: Request, ctx: Ctx) => Promise<Response>;
@@ -19,6 +20,10 @@ export const ROUTES: Record<string, Handler> = {
   "GET /_api/wallet/deposits": account.walletDeposits,
   "GET /_api/transfer/lookup": account.transferLookup,
   "GET /_api/transfer/history": account.transferHistory,
+  "POST /_api/class/enroll": learning.classEnroll,
+  "POST /_api/course/enroll": learning.courseEnroll,
+  "POST /_api/course/exam_pay": learning.examPay,
+  "POST /_api/course/certificate_pay": learning.certificatePay,
   "POST /_api/employer/pay": money.pay,
   "POST /_api/employer/pay_verify": money.payVerify,
   "POST /_api/paystack/webhook": money.paystackWebhook,

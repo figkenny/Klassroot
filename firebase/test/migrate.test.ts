@@ -36,6 +36,9 @@ const run = async () => {
     withdrawals: [{ id: 41, user_id: 3, amount_kobo: 50_000, fee_kobo: 4000, status: "paid", bank_name: "GTB", account_number: "0123456789", account_name: "Ada", created_at: "2026-03-05T10:00:00Z" }],
     walletTransfers: [{ id: 9, sender_id: 3, recipient_id: 7, amount_kobo: 1000, note: "", created_at: "2026-03-06T10:00:00Z" }],
     appSettings: [{ key: "invite_commission_bps", value: "700" }],
+    classrooms: [{ id: 5, tutor_id: 7, title: "Maths", price_kobo: 100_000, capacity: 10, status: "published", enroll_until: null }],
+    classroomEnrollments: [{ id: 12, classroom_id: 5, student_id: 3, price_kobo: 100_000, tutor_kobo: 75_000, fee_kobo: 25_000, kp_used: 0 }],
+    courseEnrollments: [{ id: 4, course_id: 8, student_id: 3, price_kobo: 0, creator_kobo: 0, fee_kobo: 0 }],
   };
   const plan = buildPlan(tables);
 
@@ -48,6 +51,9 @@ const run = async () => {
     const w = plan.wallets.get(3)!;
     assert.deepEqual([w.balanceKobo, w.depositsKobo, w.spentKobo], [600_000, 500_000, 200_000]);
     assert.ok(plan.docs.some((d) => d.path === "counters/withdrawals" && (d.data as { next: number }).next === 42));
+    assert.equal((plan.docs.find((d) => d.path === "classrooms/5")!.data as { enrolledCount: number }).enrolledCount, 1);
+    assert.ok(plan.docs.some((d) => d.path === "classEnrollments/5_3"));
+    assert.ok(plan.docs.some((d) => d.path === "counters/classEnrollments" && (d.data as { next: number }).next === 13));
     assert.ok(plan.docs.some((d) => d.path === "counters/users" && (d.data as { next: number }).next === 8));
   });
   await test("old-data problems are reported: duplicate emails, missing passwords, negative balances, unknown owners", async () => {

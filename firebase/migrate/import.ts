@@ -11,7 +11,7 @@ import type { LedgerKind } from "../../helpers/schema";
 
 export type Row = Record<string, unknown>;
 export type Tables = Partial<Record<
-  "users" | "userPasswords" | "ledgerEntries" | "deposits" | "withdrawals" | "walletTransfers" | "bankAccounts" | "referrals" | "financeTeam" | "supportAgents" | "tutorApplications" | "fraudFlags" | "appSettings",
+  "users" | "userPasswords" | "ledgerEntries" | "deposits" | "withdrawals" | "walletTransfers" | "bankAccounts" | "referrals" | "financeTeam" | "supportAgents" | "tutorApplications" | "fraudFlags" | "appSettings" | "classrooms" | "classroomEnrollments" | "courses" | "courseEnrollments" | "courseLessons" | "lessonProgress" | "certificates" | "kpLedger" | "kpLocks" | "tutorRecruitCommissions",
   Row[]
 >>;
 
@@ -88,8 +88,24 @@ export function buildPlan(tables: Tables): Plan {
   for (const f of rows(tables, "fraudFlags")) add(`${C.fraudFlags}/${f.id}`, { ...f, id: num(f.id) });
   for (const s of rows(tables, "appSettings")) add(`${C.appSettings}/${s.key}`, { value: s.value });
 
+  // classes and courses (the paid parts); `enrolledCount` is kept on the class so capacity can be checked inside a transaction
+  const classEnrolls = rows(tables, "classroomEnrollments");
+  const seats = new Map<number, number>();
+  for (const e of classEnrolls) seats.set(num(e.classroomId), (seats.get(num(e.classroomId)) ?? 0) + 1);
+  for (const c of rows(tables, "classrooms")) add(`${C.classrooms}/${c.id}`, { ...c, id: num(c.id), tutorId: num(c.tutorId), enrolledCount: seats.get(num(c.id)) ?? 0 });
+  for (const e of classEnrolls) add(`${C.classEnrollments}/${e.classroomId}_${e.studentId}`, { ...e, id: num(e.id) });
+  for (const c of rows(tables, "courses")) add(`${C.courses}/${c.id}`, { ...c, id: num(c.id) });
+  const courseEnrolls = rows(tables, "courseEnrollments");
+  for (const e of courseEnrolls) add(`${C.courseEnrollments}/${e.courseId}_${e.studentId}`, { ...e, id: num(e.id) });
+  for (const l of rows(tables, "courseLessons")) add(`${C.courseLessons}/${l.id}`, { ...l, id: num(l.id), courseId: num(l.courseId) });
+  for (const p of rows(tables, "lessonProgress")) add(`${C.lessonProgress}/${p.enrollmentId}_${p.lessonId}`, { ...p, enrollmentId: num(p.enrollmentId), lessonId: num(p.lessonId) });
+  for (const c of rows(tables, "certificates")) add(`${C.certificates}/${c.enrollmentId}`, { ...c, enrollmentId: num(c.enrollmentId) });
+  for (const k of rows(tables, "kpLedger")) add(`${C.kpLedger}/${k.id}`, { ...k, userId: num(k.userId), amount: num(k.amount) });
+  for (const k of rows(tables, "kpLocks")) add(`${C.kpLocks}/${k.id}`, { ...k, userId: num(k.userId), amount: num(k.amount) });
+  for (const r of rows(tables, "tutorRecruitCommissions")) add(`${C.recruitCommissions}/${r.source}_${r.enrollmentId}_${r.part}`, { ...r });
+
   // next free number for each kind of record that gets numeric IDs
-  for (const [name, rs] of [["users", users], ["deposits", deposits], ["withdrawals", withdrawals], ["walletTransfers", transfers]] as const) {
+  for (const [name, rs] of [["users", users], ["deposits", deposits], ["withdrawals", withdrawals], ["walletTransfers", transfers], ["classEnrollments", classEnrolls], ["courseEnrollments", courseEnrolls]] as const) {
     add(`counters/${name}`, { next: maxId(rs) + 1 });
   }
   return { docs, counts, wallets, problems };

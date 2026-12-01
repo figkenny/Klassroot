@@ -4,6 +4,7 @@ import type { Ctx } from "./context";
 import { nextNumericId } from "./counters";
 import { DuplicateLedgerError, applyLedger } from "./money";
 import { notificationWrite } from "./notify";
+import { REFERRAL_MIN_DEPOSIT_KOBO, rewardReferral } from "./rewards";
 import { paystack, type PaystackTransaction } from "./paystack";
 
 export type DepositDoc = { id?: number; userId: number; amountKobo: number; reference: string; provider: string; status: "pending" | "confirmed" | "rejected"; createdAt: Date; processedAt: Date | null; providerTxId: string | null };
@@ -70,6 +71,7 @@ export async function confirmDeposit(ctx: Ctx, reference: string): Promise<Depos
       t.write({ type: "update", path, data: { status: "confirmed", processedAt: new Date(), providerTxId: String(paid.id) } });
       t.write(notificationWrite(cur.data.userId, { type: "payment", title: "Deposit received", body: "Your payment was successful and your balance has been updated.", link: "/dashboard" }));
     });
+    if (dep.data.amountKobo >= REFERRAL_MIN_DEPOSIT_KOBO) await rewardReferral(ctx, dep.data.userId);
   } catch (e) {
     if (!(e instanceof DuplicateLedgerError) && !(e instanceof Error && /already exists|ALREADY_EXISTS/i.test(e.message))) throw e;
   }

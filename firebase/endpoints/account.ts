@@ -62,7 +62,7 @@ export async function register(request: Request, ctx: Ctx): Promise<Response> {
         tx.write({ type: "set", path: `${C.users}/${userId}`, mustNotExist: true, data: { id: userId, email, emailLower: email, displayName, avatarUrl: null, role: "user", accountType, suspendedUntil: null, suspensionReason: null, removedAt: null, createdAt: now } });
         tx.write({ type: "set", path: `${C.userSecrets}/${userId}`, data: { passwordHash } });
         // invalid or unknown invite codes are ignored; they never block sign-up
-        if (referrer && referrerId) tx.write({ type: "set", path: `${C.referrals}/${userId}`, data: { referrerId, referredId: userId, createdAt: now } });
+        if (referrer && referrerId) tx.write({ type: "set", path: `${C.referrals}/${userId}`, data: { referrerId, referredId: userId, status: "pending", rewardKobo: 0, rewardedAt: null, createdAt: now } });
       });
     } catch (e) {
       if (e instanceof Error && /already exists|ALREADY_EXISTS/i.test(e.message)) return taken();
