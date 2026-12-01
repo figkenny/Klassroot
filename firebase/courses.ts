@@ -30,7 +30,7 @@ type AttemptDoc = { id: number; enrollmentId: number; courseId: number; studentI
 type CertDoc = { code: string; enrollmentId: number; courseId: number; studentId: number; studentName: string; courseTitle: string; scorePercent: number; issuedAt: Date };
 type ReviewDoc = { id: number; enrollmentId: number; courseId: number; studentId: number; rating: number; comment: string; createdAt: Date; updatedAt: Date };
 const coursePath = (id: number) => `${C.courses}/${id}`;
-const stillActive = (u?: { suspendedUntil?: Date | null; removedAt?: Date | null }) => !!u && accountState({ suspendedUntil: u.suspendedUntil ?? null, removedAt: u.removedAt ?? null }) === "active";
+export const stillActive = (u?: { suspendedUntil?: Date | null; removedAt?: Date | null }) => !!u && accountState({ suspendedUntil: u.suspendedUntil ?? null, removedAt: u.removedAt ?? null }) === "active";
 
 // ---- the shop ----
 export async function listCourses(ctx: Ctx, actor: Actor) {
@@ -149,7 +149,7 @@ export async function verifyCertificate(ctx: Ctx, rawCode: string) {
 }
 
 // ---- creating and editing ----
-async function assertVideoUploaded(ctx: Ctx, key: string) {
+export async function assertVideoUploaded(ctx: Ctx, key: string) {
   const type = key.split(".").pop() as VideoType;
   const info = await getInfo(ctx, { visibility: "private", filename: key });
   if (!info.exists) throw new HttpError(400, "A lesson video didn't finish uploading. Please upload it again.");

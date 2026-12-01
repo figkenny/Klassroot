@@ -4,6 +4,7 @@ import { makeCtx, type Ctx, type Env } from "../firebase/context";
 import * as auth from "../firebase/endpoints/auth";
 import * as account from "../firebase/endpoints/account";
 import * as learning from "../firebase/endpoints/learning";
+import * as classes from "../firebase/endpoints/classes";
 import * as courses from "../firebase/endpoints/courses";
 import * as earning from "../firebase/endpoints/earning";
 import * as jobs from "../firebase/endpoints/jobs";
@@ -82,6 +83,27 @@ export const ROUTES: Record<string, Handler> = {
   "POST /_api/pq/start": pq.pqStart,
   "POST /_api/pq/submit": pq.pqSubmit,
   "POST /_api/pq/subscribe": pq.pqSubscribe,
+  "GET /_api/class/list": classes.classList,
+  "GET /_api/class/mine": classes.classMine,
+  "POST /_api/class/create": classes.classCreate,
+  "POST /_api/class/close": classes.classClose,
+  "POST /_api/class/reopen": classes.classReopen,
+  "POST /_api/class/reschedule": classes.classReschedule,
+  "GET /_api/class/students": classes.classStudentsGet,
+  "POST /_api/class/remove_student": classes.classRemoveStudent,
+  "GET /_api/class/posts": classes.classPosts,
+  "GET /_api/class/lessons": classes.classLessons,
+  "GET /_api/class/lesson": classes.classLesson,
+  "POST /_api/class/post_create": classes.classPostCreate,
+  "POST /_api/class/post_update": classes.classPostUpdate,
+  "POST /_api/class/comment_create": classes.classCommentCreate,
+  "POST /_api/class/board_delete": classes.classBoardDelete,
+  "GET /_api/class/assessment": classes.classAssessment,
+  "POST /_api/class/assessment_start": classes.classAssessmentStart,
+  "POST /_api/class/assessment_submit": classes.classAssessmentSubmit,
+  "POST /_api/class/assessment_reset": classes.classAssessmentReset,
+  "POST /_api/class/attachment_upload": classes.classAttachmentUpload,
+  "GET /_api/class/attachment_access": classes.classAttachmentAccess,
   "GET /_api/course/list": courses.courseList,
   "GET /_api/course/mine": courses.courseMine,
   "GET /_api/course/get": courses.courseGet,

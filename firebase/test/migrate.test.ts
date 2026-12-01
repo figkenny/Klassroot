@@ -38,6 +38,12 @@ const run = async () => {
     appSettings: [{ key: "invite_commission_bps", value: "700" }],
     classrooms: [{ id: 5, tutor_id: 7, title: "Maths", price_kobo: 100_000, capacity: 10, status: "published", enroll_until: null }],
     classroomEnrollments: [{ id: 12, classroom_id: 5, student_id: 3, price_kobo: 100_000, tutor_kobo: 75_000, fee_kobo: 25_000, kp_used: 0 }],
+    classroomPosts: [{ id: 30, classroom_id: 5, author_id: 7, body: "Hello", kind: "test", title: "T", subject: null, topic: null, diagram: null, created_at: "2026-03-01T10:00:00Z" }],
+    classroomAttachments: [{ id: 2, post_id: 30, kind: "pdf", storage_key: "class-file/5/7/a.pdf", file_name: "a.pdf", size_bytes: 10 }],
+    classroomAssessments: [{ id: 6, post_id: 30, time_limit_minutes: 10 }],
+    classroomQuestions: [{ id: 9, assessment_id: 6, position: 1, question: "Q?", options: "[\"a\",\"b\"]", correct_index: 1, marks: 2, note: "", explanation: "" }],
+    classroomComments: [{ id: 3, post_id: 30, author_id: 3, body: "hi", created_at: "2026-03-01T11:00:00Z" }],
+    classroomAttempts: [{ id: 4, assessment_id: 6, student_id: 3, started_at: "2026-03-02T10:00:00Z", submitted_at: "2026-03-02T10:05:00Z", score: 2, total: 2, answers: "{\"9\":1}" }],
     courseEnrollments: [{ id: 4, course_id: 8, student_id: 3, price_kobo: 0, creator_kobo: 0, fee_kobo: 0 }],
   };
   const plan = buildPlan(tables);
@@ -110,6 +116,17 @@ const run = async () => {
     await sendTransfer(ctx, { id: 7, displayName: "Bola", role: "user" }, { email: "ada@example.com", amountKobo: 20_000, note: "" });
     assert.equal((await readWallet(ctx.fs, 3)).balanceKobo, 600_000 - 300_000 + 20_000);
     assert.ok(fb.read("walletTransfers/10"), "transfer numbering continues after the imported ones");
+  });
+
+  await test("class posts import with their files, exam, comment summary and attempts", async () => {
+    const d = new Map(plan.docs.map((x) => [x.path, x.data]));
+    const post = d.get("classroomPosts/30") as any;
+    assert.equal(post.attachmentIds[0], 2);
+    assert.equal(post.assessment.questions[0].correctIndex, 1);
+    assert.equal(post.commentCount, 1);
+    assert.equal((d.get("classroomAttempts/6_3") as any).postId, 30);
+    assert.equal((d.get("classroomAttempts/6_3") as any).classroomId, 5);
+    assert.equal((d.get("counters/classroomPosts") as any).next, 31);
   });
 
   console.log(`\n${passed} tests passed`);

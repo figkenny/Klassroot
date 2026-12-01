@@ -1,6 +1,6 @@
 # Porting status
 
-88 of 269 endpoints are ported to Firestore (generated from `worker/index.ts`; regenerate with `python3 scripts/porting_status.py`).
+109 of 269 endpoints are ported to Firestore (generated from `worker/index.ts`; regenerate with `python3 scripts/porting_status.py`).
 
 | Group | Ported | Remaining | Lines left |
 |---|---|---|---|
@@ -11,7 +11,7 @@
 | bank | 2 | 0 | 0 |
 | chat | 0 | 10 | 406 |
 | root | 1 | 3 | 114 |
-| class | 1 | 21 | 1342 |
+| class | 22 | 0 | 0 |
 | course | 20 | 0 | 0 |
 | employer | 6 | 0 | 0 |
 | finance | 1 | 6 | 247 |
@@ -50,8 +50,6 @@
 **chat**: chat/delete, chat/edit, chat/messages, chat/people, chat/photo_upload, chat/react, chat/read, chat/report, chat/send, chat/video_upload
 
 **root**: claim, claim, setup
-
-**class**: class/assessment, class/assessment_reset, class/assessment_start, class/assessment_submit, class/attachment_access, class/attachment_upload, class/board_delete, class/close, class/comment_create, class/create, class/lesson, class/lessons, class/list, class/mine, class/post_create, class/post_update, class/posts, class/remove_student, class/reopen, class/reschedule, class/students
 
 **finance**: finance/case, finance/case_create, finance/case_reply, finance/case_status, finance/cases, finance/queue
 

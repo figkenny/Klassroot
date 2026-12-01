@@ -81,3 +81,9 @@ FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY, JWT_SECRET, PA
 The test bundle swaps in small stand-ins for `jose`, `bcryptjs` and `superjson` when the package registry is unreachable:
 `esbuild firebase/test/<auth|money|account|migrate|learning|wallet|reports|invites|storage|jobs|earning|quiz|pq|courses>.test.ts --bundle --platform=node --format=esm --alias:superjson=./firebase/test/shims/superjson.ts --alias:bcryptjs=./firebase/test/shims/bcryptjs.ts --alias:jose=./firebase/test/shims/jose.ts --outfile=/tmp/t.mjs && node /tmp/t.mjs`
 (With the real packages installed, `npx tsx firebase/test/auth.test.ts` works.)
+
+## Done: classes (all 21 endpoints)
+- `firebase/classes.ts` (create, list, mine, close/reopen, reschedule, students, remove with refund) and `firebase/classBoard.ts` (board, lessons, comments, private PDF/video files, auto-marked exams with lock order and time limits).
+- A class post holds its own files, exam questions and comment summary, so the board loads from one query. Exam attempts are keyed `{assessmentId}_{studentId}` (one try each).
+- Live board updates (`firebase/realtime.ts`) are a no-op until the realtime Durable Object is built; clients still see changes on refresh.
+- Tests: `firebase/test/classes.test.ts` (7 tests); migrate test covers class posts.

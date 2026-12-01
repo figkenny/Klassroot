@@ -83,3 +83,9 @@ export async function readBytes(ctx: Ctx, a: { visibility: Visibility; filename:
   const o = await bucket(ctx).get(objectKey(a.visibility, a.filename), { range: { offset: 0, length: count } });
   return o?.body ? new Uint8Array(await new Response(o.body).arrayBuffer()) : null;
 }
+
+// A whole stored file (used for small PDFs the app shows in its own viewer).
+export async function readAll(ctx: Ctx, a: { visibility: Visibility; filename: string }): Promise<Uint8Array | null> {
+  const o = await bucket(ctx).get(objectKey(a.visibility, a.filename));
+  return o?.body ? new Uint8Array(await new Response(o.body).arrayBuffer()) : null;
+}
