@@ -11,7 +11,7 @@ import type { LedgerKind } from "../../helpers/schema";
 
 export type Row = Record<string, unknown>;
 export type Tables = Partial<Record<
-  "users" | "userPasswords" | "ledgerEntries" | "deposits" | "withdrawals" | "walletTransfers" | "bankAccounts" | "referrals" | "financeTeam" | "supportAgents" | "tutorApplications" | "fraudFlags" | "appSettings" | "classrooms" | "classroomEnrollments" | "courses" | "courseEnrollments" | "courseLessons" | "lessonProgress" | "certificates" | "kpLedger" | "kpLocks" | "tutorRecruitCommissions" | "giftVouchers" | "voucherCashouts" | "refundRequests" | "examAttempts" | "inviteTouches" | "inviteCommissions" | "jobs" | "jobBids" | "quizCompetitions" | "quizEntries" | "quizAttempts" | "quizQuestions" | "quizRounds" | "quizMatches" | "quizBrackets" | "quizRankings" | "pqQuestions" | "pqAttempts" | "pqSubscriptions",
+  "users" | "userPasswords" | "ledgerEntries" | "deposits" | "withdrawals" | "walletTransfers" | "bankAccounts" | "referrals" | "financeTeam" | "supportAgents" | "tutorApplications" | "fraudFlags" | "appSettings" | "classrooms" | "classroomEnrollments" | "courses" | "courseEnrollments" | "courseLessons" | "lessonProgress" | "certificates" | "kpLedger" | "kpLocks" | "tutorRecruitCommissions" | "giftVouchers" | "voucherCashouts" | "refundRequests" | "examAttempts" | "inviteTouches" | "inviteCommissions" | "jobs" | "jobBids" | "quizCompetitions" | "quizEntries" | "quizAttempts" | "quizQuestions" | "quizRounds" | "quizMatches" | "quizBrackets" | "quizRankings" | "pqQuestions" | "pqAttempts" | "pqSubscriptions" | "courseQuestions" | "courseOutcomes" | "lessonOutcomes" | "lessonQuizQuestions" | "courseReviews",
   Row[]
 >>;
 
@@ -97,10 +97,28 @@ export function buildPlan(tables: Tables): Plan {
   for (const e of classEnrolls) seats.set(num(e.classroomId), (seats.get(num(e.classroomId)) ?? 0) + 1);
   for (const c of rows(tables, "classrooms")) add(`${C.classrooms}/${c.id}`, { ...c, id: num(c.id), tutorId: num(c.tutorId), enrolledCount: seats.get(num(c.id)) ?? 0 });
   for (const e of classEnrolls) add(`${C.classEnrollments}/${e.classroomId}_${e.studentId}`, { ...e, id: num(e.id) });
-  for (const c of rows(tables, "courses")) add(`${C.courses}/${c.id}`, { ...c, id: num(c.id) });
   const courseEnrolls = rows(tables, "courseEnrollments");
+  const courseLessonRows = rows(tables, "courseLessons");
+  const courseSeats = new Map<number, number>();
+  for (const e of courseEnrolls) courseSeats.set(num(e.courseId), (courseSeats.get(num(e.courseId)) ?? 0) + 1);
+  const lessonCounts = new Map<number, number>();
+  for (const l of courseLessonRows) lessonCounts.set(num(l.courseId), (lessonCounts.get(num(l.courseId)) ?? 0) + 1);
+  // a course's learning outcomes (and which lessons teach them) are kept inside the course document
+  const outcomeLinks = rows(tables, "lessonOutcomes");
+  const outcomesOf = new Map<number, { id: number; text: string; position: number; lessonIds: number[] }[]>();
+  for (const o of rows(tables, "courseOutcomes")) {
+    const list = outcomesOf.get(num(o.courseId)) ?? [];
+    list.push({ id: num(o.id), text: String(o.text), position: num(o.position), lessonIds: outcomeLinks.filter((l) => num(l.outcomeId) === num(o.id)).map((l) => num(l.lessonId)) });
+    outcomesOf.set(num(o.courseId), list);
+  }
+  const courseRows = rows(tables, "courses");
+  for (const c of courseRows) add(`${C.courses}/${c.id}`, { ...c, id: num(c.id), creatorId: num(c.creatorId), enrolledCount: courseSeats.get(num(c.id)) ?? 0, lessonCount: lessonCounts.get(num(c.id)) ?? 0, outcomes: (outcomesOf.get(num(c.id)) ?? []).sort((a, b) => a.position - b.position).map(({ id, text, lessonIds }) => ({ id, text, lessonIds })) });
+  const enrollById = new Map(courseEnrolls.map((e) => [num(e.id), e]));
   for (const e of courseEnrolls) add(`${C.courseEnrollments}/${e.courseId}_${e.studentId}`, { ...e, id: num(e.id) });
-  for (const l of rows(tables, "courseLessons")) add(`${C.courseLessons}/${l.id}`, { ...l, id: num(l.id), courseId: num(l.courseId) });
+  for (const l of courseLessonRows) add(`${C.courseLessons}/${l.id}`, { ...l, id: num(l.id), courseId: num(l.courseId) });
+  for (const q of rows(tables, "courseQuestions")) add(`${C.courseQuestions}/${q.id}`, { ...q, id: num(q.id), courseId: num(q.courseId), options: json(q.options) });
+  for (const q of rows(tables, "lessonQuizQuestions")) add(`${C.lessonQuizQuestions}/${q.id}`, { ...q, id: num(q.id), courseId: num(q.courseId), lessonId: num(q.lessonId), options: json(q.options) });
+  for (const r of rows(tables, "courseReviews")) add(`${C.courseReviews}/${r.enrollmentId}`, { ...r, id: num(r.enrollmentId), enrollmentId: num(r.enrollmentId), courseId: num(r.courseId), studentId: num(r.studentId) });
   for (const p of rows(tables, "lessonProgress")) add(`${C.lessonProgress}/${p.enrollmentId}_${p.lessonId}`, { ...p, enrollmentId: num(p.enrollmentId), lessonId: num(p.lessonId) });
   for (const c of rows(tables, "certificates")) add(`${C.certificates}/${c.enrollmentId}`, { ...c, enrollmentId: num(c.enrollmentId) });
   for (const k of rows(tables, "kpLedger")) add(`${C.kpLedger}/${k.id}`, { ...k, userId: num(k.userId), amount: num(k.amount) });
@@ -116,7 +134,7 @@ export function buildPlan(tables: Tables): Plan {
     add(`${C.refundRequests}/${r.id}`, { ...r, id: num(r.id) });
     if (r.status === "pending") add(`${C.refundPending}/${r.studentId}_${r.kind}_${r.targetId}`, { requestId: num(r.id) });
   }
-  for (const a of rows(tables, "examAttempts")) add(`${C.examAttempts}/${a.id}`, { ...a, id: num(a.id) });
+  for (const a of rows(tables, "examAttempts")) add(`${C.examAttempts}/${a.id}`, { ...a, id: num(a.id), enrollmentId: num(a.enrollmentId), courseId: num(enrollById.get(num(a.enrollmentId))?.courseId), studentId: num(enrollById.get(num(a.enrollmentId))?.studentId), questionIds: json(a.questionIds) });
   const kpLocks = rows(tables, "kpLocks");
   for (const t of rows(tables, "inviteTouches")) add(`${C.inviteTouches}/${t.id}`, { ...t, inviteeId: num(t.inviteeId), inviterId: num(t.inviterId), targetId: num(t.targetId) });
   // an invite commission's document ID is "<kind>_<enrollment number>", which is what makes each enrollment earn only once
@@ -146,7 +164,7 @@ export function buildPlan(tables: Tables): Plan {
   for (const x of pqSubs) add(`pqSubscriptions/${x.id}`, { ...x, id: num(x.id), userId: num(x.userId) });
 
   // next free number for each kind of record that gets numeric IDs
-  for (const [name, rs] of [["users", users], ["deposits", deposits], ["withdrawals", withdrawals], ["walletTransfers", transfers], ["classEnrollments", classEnrolls], ["courseEnrollments", courseEnrolls], ["giftVouchers", vouchers], ["voucherCashouts", cashouts], ["refundRequests", refunds], ["kpLocks", kpLocks], ["jobs", jobs], ["jobBids", jobBids], ["quizEntries", quizEntries], ["pqAttempts", pqAttempts], ["pqSubscriptions", pqSubs]] as const) {
+  for (const [name, rs] of [["users", users], ["deposits", deposits], ["withdrawals", withdrawals], ["walletTransfers", transfers], ["classEnrollments", classEnrolls], ["courseEnrollments", courseEnrolls], ["giftVouchers", vouchers], ["voucherCashouts", cashouts], ["refundRequests", refunds], ["kpLocks", kpLocks], ["jobs", jobs], ["jobBids", jobBids], ["quizEntries", quizEntries], ["pqAttempts", pqAttempts], ["pqSubscriptions", pqSubs], ["courses", courseRows], ["courseLessons", courseLessonRows], ["courseQuestions", rows(tables, "courseQuestions")], ["lessonQuizQuestions", rows(tables, "lessonQuizQuestions")], ["examAttempts", rows(tables, "examAttempts")]] as const) {
     add(`counters/${name}`, { next: maxId(rs) + 1 });
   }
   return { docs, counts, wallets, problems };

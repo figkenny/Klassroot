@@ -33,7 +33,10 @@ export async function refundEnrollment(tx: Tx, kind: "class" | "course", targetI
   entries.push(...(await reverseRecruitEntries(tx, kind, e.data.id)));
   if (entries.length) await applyLedger(tx, entries, { allowNegative: true });
   if (kind === "class") tx.write({ type: "update", path: `${C.classrooms}/${targetId}`, data: { enrolledCount: Math.max(0, (parent.data.enrolledCount ?? 1) - 1) } });
-  else for (const p of await tx.query(C.lessonProgress, { where: [["enrollmentId", "==", e.data.id]], limit: 400 })) tx.write({ type: "delete", path: p.path });
+  else {
+    tx.write({ type: "update", path: `${C.courses}/${targetId}`, data: { enrolledCount: Math.max(0, (parent.data.enrolledCount ?? 1) - 1) } });
+    for (const p of await tx.query(C.lessonProgress, { where: [["enrollmentId", "==", e.data.id]], limit: 400 })) tx.write({ type: "delete", path: p.path });
+  }
   tx.write({ type: "delete", path: enrollPath });
   return { studentId, tutorId, title, amountKobo: e.data.priceKobo };
 }

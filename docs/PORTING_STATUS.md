@@ -1,6 +1,6 @@
 # Porting status
 
-71 of 269 endpoints are ported to Firestore (generated from `worker/index.ts`; regenerate with `python3 scripts/porting_status.py`).
+88 of 269 endpoints are ported to Firestore (generated from `worker/index.ts`; regenerate with `python3 scripts/porting_status.py`).
 
 | Group | Ported | Remaining | Lines left |
 |---|---|---|---|
@@ -12,7 +12,7 @@
 | chat | 0 | 10 | 406 |
 | root | 1 | 3 | 114 |
 | class | 1 | 21 | 1342 |
-| course | 3 | 17 | 918 |
+| course | 20 | 0 | 0 |
 | employer | 6 | 0 | 0 |
 | finance | 1 | 6 | 247 |
 | group | 0 | 10 | 379 |
@@ -52,8 +52,6 @@
 **root**: claim, claim, setup
 
 **class**: class/assessment, class/assessment_reset, class/assessment_start, class/assessment_submit, class/attachment_access, class/attachment_upload, class/board_delete, class/close, class/comment_create, class/create, class/lesson, class/lessons, class/list, class/mine, class/post_create, class/post_update, class/posts, class/remove_student, class/reopen, class/reschedule, class/students
-
-**course**: course/create, course/edit, course/exam_start, course/exam_submit, course/extras, course/extras, course/get, course/lesson_complete, course/list, course/mine, course/remove, course/review, course/review_delete, course/reviews, course/update, course/verify, course/video_upload
 
 **finance**: finance/case, finance/case_create, finance/case_reply, finance/case_status, finance/cases, finance/queue
 

@@ -24,7 +24,7 @@ const withFunds = async <T>(fn: () => Promise<T>): Promise<T> => {
 };
 
 type ClassDoc = { id: number; tutorId: number; title: string; priceKobo: number; capacity: number; status: string; enrollUntil: Date | null; enrolledCount?: number };
-type CourseDoc = { id: number; title: string; priceKobo: number; status: string; creatorId: number; examFeeKobo: number; certificateFeeKobo: number; passMarkPercent: number; maxAttempts: number; examMinutes: number };
+type CourseDoc = { enrolledCount?: number; id: number; title: string; priceKobo: number; status: string; creatorId: number; examFeeKobo: number; certificateFeeKobo: number; passMarkPercent: number; maxAttempts: number; examMinutes: number };
 type EnrollDoc = { id: number; priceKobo: number; examPaid?: boolean; certificatePaid?: boolean };
 
 export async function enrollInClass(ctx: Ctx, actor: { id: number; displayName: string; role: string }, input: { classId: number; useKp?: boolean }) {
@@ -101,6 +101,7 @@ export async function enrollInCourse(ctx: Ctx, actor: { id: number; displayName:
         }
         await applyLedger(tx, entries);
       }
+      tx.write({ type: "update", path: coursePath, data: { enrolledCount: (c.enrolledCount ?? 0) + 1 } });
       if (creatorKobo > 0) tx.write(notificationWrite(c.creatorId, { type: "course_enrollment", title: "New course student", body: `${actor.displayName} enrolled in "${c.title}".`, link: "/dashboard" }));
       return { priceKobo: c.priceKobo };
     })

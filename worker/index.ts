@@ -4,6 +4,7 @@ import { makeCtx, type Ctx, type Env } from "../firebase/context";
 import * as auth from "../firebase/endpoints/auth";
 import * as account from "../firebase/endpoints/account";
 import * as learning from "../firebase/endpoints/learning";
+import * as courses from "../firebase/endpoints/courses";
 import * as earning from "../firebase/endpoints/earning";
 import * as jobs from "../firebase/endpoints/jobs";
 import * as pq from "../firebase/endpoints/pq";
@@ -81,6 +82,23 @@ export const ROUTES: Record<string, Handler> = {
   "POST /_api/pq/start": pq.pqStart,
   "POST /_api/pq/submit": pq.pqSubmit,
   "POST /_api/pq/subscribe": pq.pqSubscribe,
+  "GET /_api/course/list": courses.courseList,
+  "GET /_api/course/mine": courses.courseMine,
+  "GET /_api/course/get": courses.courseGet,
+  "GET /_api/course/edit": courses.courseEdit,
+  "POST /_api/course/create": courses.courseCreate,
+  "POST /_api/course/update": courses.courseUpdate,
+  "POST /_api/course/remove": courses.courseRemove,
+  "POST /_api/course/lesson_complete": courses.courseLessonComplete,
+  "POST /_api/course/exam_start": courses.courseExamStart,
+  "POST /_api/course/exam_submit": courses.courseExamSubmit,
+  "POST /_api/course/review": courses.courseReview,
+  "POST /_api/course/review_delete": courses.courseReviewDelete,
+  "GET /_api/course/reviews": courses.courseReviewsGet,
+  "POST /_api/course/video_upload": courses.courseVideoUpload,
+  "GET /_api/course/verify": courses.courseVerify,
+  "GET /_api/course/extras": courses.courseExtrasGet,
+  "POST /_api/course/extras": courses.courseExtrasPost,
   "PUT /_api/files/put": storage.handlePut,
   "GET /_api/files/get": storage.handleGetPrivate,
   "POST /_api/employer/pay": money.pay,

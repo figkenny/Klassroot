@@ -30,3 +30,13 @@ export async function notifyFinanceHead(ctx: Ctx, n: NotificationInput): Promise
     console.error("notifyFinanceHead failed", e);
   }
 }
+
+// Tells every admin (the team is small, so this is a handful of writes).
+export async function notifyAdmins(ctx: Ctx, n: NotificationInput): Promise<void> {
+  try {
+    const admins = await ctx.fs.query<{ id: number }>(C.users, { where: [["role", "==", "admin"]], limit: 50 });
+    await ctx.fs.commit(admins.map((a) => notificationWrite(a.data.id, n)));
+  } catch (e) {
+    console.error("notifyAdmins failed", e);
+  }
+}
