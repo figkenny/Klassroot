@@ -6,7 +6,7 @@ Suggested split for the 2 days: **Day 1 = steps 1 to 8** (everything works on a 
 **Day 1: get everything ready**
 
 1. **Firebase**: in the `klassroot` project, create a service account (Project settings → Service accounts → Generate key). Keep the JSON private. Also turn Firestore on in production mode if it isn't already.
-2. **Rules and indexes**: `firebase deploy --only firestore` (deploys `firestore.rules`, `firestore.indexes.json`, and the sessions time-to-live). Wait until every index says "Enabled" (can take several minutes).
+2. **Rules and indexes**: `firebase deploy --only firestore` (deploys `firestore.rules` and `firestore.indexes.json`; no billing plan is needed for this). Wait until every index says "Enabled" (can take several minutes).
 3. **Cloudflare**: use the Workers **Paid** plan (needed for the live-channel Durable Object). Create the file bucket once: `npx wrangler r2 bucket create klassroot-files`.
 4. **Export the old data**: `DATABASE_URL='<old database address>' ./firebase/migrate/export.sh ./export` (the folder is private and git-ignored). Run the "open tasks money" query below first.
 5. **Check it**: set `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`, then `npx tsx firebase/migrate/cli.ts ./export --dry-run`. Fix every problem it lists.

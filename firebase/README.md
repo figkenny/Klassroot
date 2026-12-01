@@ -74,7 +74,7 @@ FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY, JWT_SECRET, PA
 
 ## Things to know
 - Password checking (bcrypt) needs more CPU than Cloudflare's free Workers plan allows (10 ms). Use the Workers Paid plan.
-- Turn on Firestore's time-to-live (TTL) for `sessions.expiresAt` (`firebase deploy --only firestore`).
+- Expired sessions are deleted by the hourly scheduled job (no Firestore TTL, so no billing plan is needed for this).
 - Sign-in expects each user document to have `emailLower`, `id` (old numeric ID), and a matching `userSecrets/{id}` document with `passwordHash`; the data import will create these.
 
 ## Run the tests
