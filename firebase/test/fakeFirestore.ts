@@ -81,24 +81,28 @@ export const makeFakeFirebase = async () => {
       }
       return json({ writeResults: body.writes.map(() => ({})) });
     }
-    if (rest.startsWith(":runQuery")) {
+    if (rest.startsWith(":runQuery") || /^\/.+:runQuery/.test(rest)) {
       const q = body.structuredQuery;
-      const coll = q.from[0].collectionId;
-      const filters = q.where?.compositeFilter?.filters ?? (q.where ? [q.where] : []);
-      let out = [...docs.keys()]
-        .filter((p) => p.split("/").length === 2 && p.startsWith(`${coll}/`))
-        .map((p) => ({ path: p, d: docs.get(p)! }))
-        .filter(({ d }) => matches(d.fields, filters));
-      if (q.limit) out = out.slice(0, q.limit);
+      const rows = select(rest.split(":runQuery")[0], q);
+      const ord = q.orderBy as { field: { fieldPath: string }; direction: string }[] | undefined;
+      if (ord?.length) {
+        rows.sort((a, b) => {
+          for (const o of ord) {
+            const x = comparable(a.d.fields[o.field.fieldPath]), y = comparable(b.d.fields[o.field.fieldPath]);
+            if (x === y) continue;
+            const c = x === null ? -1 : y === null ? 1 : x! < y! ? -1 : 1;
+            return o.direction === "DESCENDING" ? -c : c;
+          }
+          return 0;
+        });
+      }
+      const out = q.limit ? rows.slice(0, q.limit) : rows;
       return json(out.length ? out.map(({ path }) => ({ document: doc(path) })) : [{ readTime: "now" }]);
     }
-    if (rest.startsWith(":runAggregationQuery")) {
+    if (rest.includes(":runAggregationQuery")) {
       calls.push("aggregate");
       const sq = body.structuredAggregationQuery;
-      const q = sq.structuredQuery;
-      const coll = q.from[0].collectionId;
-      const filters = q.where?.compositeFilter?.filters ?? (q.where ? [q.where] : []);
-      const rows = [...docs.entries()].filter(([p, d]) => p.split("/").length === 2 && p.startsWith(`${coll}/`) && matches(d.fields, filters));
+      const rows = select(rest.split(":runAggregationQuery")[0], sq.structuredQuery).map((r) => [r.path, r.d] as const);
       const aggregateFields: Record<string, FsValue> = {};
       for (const a of sq.aggregations) {
         aggregateFields[a.alias] = { integerValue: String(a.sum ? rows.reduce((t, [, d]) => t + num(d.fields[a.sum.field.fieldPath]), 0) : rows.length) };
@@ -114,6 +118,15 @@ export const makeFakeFirebase = async () => {
     return err(400, "INVALID_ARGUMENT", `unsupported ${method} ${rest}`);
   };
 
+  // documents of one collection (top level, or under a parent document) that match the query's filters
+  const select = (parentRaw: string, q: { from: { collectionId: string }[]; where?: { compositeFilter?: { filters: F[] } } & F }) => {
+    const parent = parentRaw.replace(/^\//, "");
+    const coll = q.from[0].collectionId;
+    const prefix = parent ? `${parent}/${coll}/` : `${coll}/`;
+    const depth = prefix.split("/").length;
+    const filters = q.where?.compositeFilter?.filters ?? (q.where ? [q.where as F] : []);
+    return [...docs.keys()].filter((p) => p.split("/").length === depth && p.startsWith(prefix)).map((p) => ({ path: p, d: docs.get(p)! })).filter(({ d }) => matches(d.fields, filters));
+  };
   type F = { fieldFilter: { field: { fieldPath: string }; op: string; value: FsValue } };
   const num = (v: FsValue | undefined) => Number((v as { integerValue?: string; doubleValue?: number } | undefined)?.integerValue ?? (v as { doubleValue?: number } | undefined)?.doubleValue ?? 0);
   const comparable = (v: FsValue | undefined): number | string | boolean | null => {
@@ -132,6 +145,8 @@ export const makeFakeFirebase = async () => {
       if (f.op === "IN") return ((f.value as { arrayValue: { values: FsValue[] } }).arrayValue.values ?? []).some((v) => comparable(v) === have);
       const want = comparable(f.value);
       if (f.op === "EQUAL") return have === want;
+      if (f.op === "NOT_EQUAL") return have !== want;
+      if (f.op === "ARRAY_CONTAINS") return ((fields[f.field.fieldPath] as { arrayValue?: { values?: FsValue[] } } | undefined)?.arrayValue?.values ?? []).some((v) => comparable(v) === want);
       if (have === null || want === null) return false;
       if (f.op === "GREATER_THAN") return have > want;
       if (f.op === "GREATER_THAN_OR_EQUAL") return have >= want;

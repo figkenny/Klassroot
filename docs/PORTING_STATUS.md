@@ -1,6 +1,6 @@
 # Porting status
 
-109 of 269 endpoints are ported to Firestore (generated from `worker/index.ts`; regenerate with `python3 scripts/porting_status.py`).
+124 of 269 endpoints are ported to Firestore (generated from `worker/index.ts`; regenerate with `python3 scripts/porting_status.py`).
 
 | Group | Ported | Remaining | Lines left |
 |---|---|---|---|
@@ -20,16 +20,16 @@
 | invite | 4 | 0 | 0 |
 | jobs | 8 | 0 | 0 |
 | kp | 1 | 1 | 54 |
-| news | 0 | 1 | 31 |
-| notifications | 0 | 2 | 59 |
+| news | 1 | 0 | 0 |
+| notifications | 2 | 0 | 0 |
 | paystack | 1 | 0 | 0 |
 | pq | 6 | 0 | 0 |
-| profile | 0 | 6 | 233 |
+| profile | 6 | 0 | 0 |
 | quiz | 6 | 0 | 0 |
 | referrals | 3 | 0 | 0 |
 | refund | 2 | 0 | 0 |
-| review | 0 | 3 | 99 |
-| services | 0 | 3 | 140 |
+| review | 3 | 0 | 0 |
+| services | 3 | 0 | 0 |
 | sponsor | 0 | 3 | 78 |
 | study | 0 | 8 | 69 |
 | support | 0 | 8 | 382 |
@@ -56,16 +56,6 @@
 **group**: group/create, group/detail, group/join, group/join_preview, group/link, group/list, group/members, group/message, group/react, group/send
 
 **kp**: kp/summary
-
-**news**: news/list
-
-**notifications**: notifications/list, notifications/read
-
-**profile**: profile/avatar_remove, profile/avatar_save, profile/avatar_upload, profile/me, profile/public, profile/update
-
-**review**: review/decide, review/pending, review/rate
-
-**services**: services/act, services/create, services/list
 
 **sponsor**: sponsor/logo_upload, sponsor/mine, sponsor/request
 

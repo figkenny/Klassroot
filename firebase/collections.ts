@@ -33,6 +33,8 @@ export const C = {
   courseReviews: "courseReviews",
   lessonQuizQuestions: "lessonQuizQuestions",
   tutorProfiles: "tutorProfiles",
+  services: "services",
+  newsPosts: "newsPosts",
   classroomPosts: "classroomPosts",
   classroomComments: "classroomComments",
   classroomAttempts: "classroomAttempts",

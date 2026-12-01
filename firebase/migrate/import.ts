@@ -11,7 +11,7 @@ import type { LedgerKind } from "../../helpers/schema";
 
 export type Row = Record<string, unknown>;
 export type Tables = Partial<Record<
-  "users" | "userPasswords" | "ledgerEntries" | "deposits" | "withdrawals" | "walletTransfers" | "bankAccounts" | "referrals" | "financeTeam" | "supportAgents" | "tutorApplications" | "fraudFlags" | "appSettings" | "classrooms" | "classroomEnrollments" | "courses" | "courseEnrollments" | "courseLessons" | "lessonProgress" | "certificates" | "kpLedger" | "kpLocks" | "tutorRecruitCommissions" | "giftVouchers" | "voucherCashouts" | "refundRequests" | "examAttempts" | "inviteTouches" | "inviteCommissions" | "jobs" | "jobBids" | "quizCompetitions" | "quizEntries" | "quizAttempts" | "quizQuestions" | "quizRounds" | "quizMatches" | "quizBrackets" | "quizRankings" | "pqQuestions" | "pqAttempts" | "pqSubscriptions" | "courseQuestions" | "courseOutcomes" | "lessonOutcomes" | "lessonQuizQuestions" | "courseReviews" | "classroomPosts" | "classroomAttachments" | "classroomAssessments" | "classroomQuestions" | "classroomComments" | "classroomAttempts" | "classroomPostReads",
+  "users" | "userPasswords" | "ledgerEntries" | "deposits" | "withdrawals" | "walletTransfers" | "bankAccounts" | "referrals" | "financeTeam" | "supportAgents" | "tutorApplications" | "fraudFlags" | "appSettings" | "classrooms" | "classroomEnrollments" | "courses" | "courseEnrollments" | "courseLessons" | "lessonProgress" | "certificates" | "kpLedger" | "kpLocks" | "tutorRecruitCommissions" | "giftVouchers" | "voucherCashouts" | "refundRequests" | "examAttempts" | "inviteTouches" | "inviteCommissions" | "jobs" | "jobBids" | "quizCompetitions" | "quizEntries" | "quizAttempts" | "quizQuestions" | "quizRounds" | "quizMatches" | "quizBrackets" | "quizRankings" | "pqQuestions" | "pqAttempts" | "pqSubscriptions" | "courseQuestions" | "courseOutcomes" | "lessonOutcomes" | "lessonQuizQuestions" | "courseReviews" | "classroomPosts" | "classroomAttachments" | "classroomAssessments" | "classroomQuestions" | "classroomComments" | "classroomAttempts" | "classroomPostReads" | "userProfiles" | "reviews" | "kpCredibility" | "notifications" | "newsPosts" | "services",
   Row[]
 >>;
 
@@ -186,8 +186,23 @@ export function buildPlan(tables: Tables): Plan {
   }
   for (const r of rows(tables, "classroomPostReads")) add(`${C.classroomPostReads}/${r.postId}_${r.studentId}`, { postId: num(r.postId), classroomId: classOfPost.get(num(r.postId)) ?? 0, studentId: num(r.studentId), createdAt: r.readAt });
 
+  // profiles (a username claim document keeps names unique), ratings, credibility points, notifications, news and services
+  const profiles = rows(tables, "userProfiles");
+  for (const p of profiles) {
+    add(`userProfiles/${p.userId}`, { ...p, userId: num(p.userId) });
+    if (p.username) add(`usernames/${String(p.username).toLowerCase()}`, { userId: num(p.userId) });
+  }
+  const reviewRows = rows(tables, "reviews");
+  for (const r of reviewRows) add(`reviews/${r.id}`, { ...r, id: num(r.id), reviewerId: num(r.reviewerId), revieweeId: num(r.revieweeId), rating: num(r.rating) });
+  for (const c of rows(tables, "kpCredibility")) add(`kpCredibility/${c.userId}_${String(c.day).slice(0, 10)}`, { userId: num(c.userId), day: c.day, points: num(c.points) });
+  for (const n of rows(tables, "notifications")) add(`${C.users}/${n.userId}/notifications/n${n.id}`, { userId: num(n.userId), seq: num(n.id), type: n.type, title: n.title, body: n.body ?? "", link: n.link ?? null, createdAt: n.createdAt, readAt: n.readAt ?? null });
+  const newsRows = rows(tables, "newsPosts");
+  for (const n of newsRows) add(`${C.newsPosts}/${n.id}`, { ...n, id: num(n.id) });
+  const serviceRows = rows(tables, "services");
+  for (const x of serviceRows) add(`${C.services}/${x.id}`, { ...x, id: num(x.id), providerId: num(x.providerId), priceKobo: num(x.priceKobo), deliveryHours: num(x.deliveryHours) });
+
   // next free number for each kind of record that gets numeric IDs
-  for (const [name, rs] of [["users", users], ["deposits", deposits], ["withdrawals", withdrawals], ["walletTransfers", transfers], ["classEnrollments", classEnrolls], ["courseEnrollments", courseEnrolls], ["giftVouchers", vouchers], ["voucherCashouts", cashouts], ["refundRequests", refunds], ["kpLocks", kpLocks], ["jobs", jobs], ["jobBids", jobBids], ["quizEntries", quizEntries], ["pqAttempts", pqAttempts], ["pqSubscriptions", pqSubs], ["courses", courseRows], ["courseLessons", courseLessonRows], ["courseQuestions", rows(tables, "courseQuestions")], ["lessonQuizQuestions", rows(tables, "lessonQuizQuestions")], ["examAttempts", rows(tables, "examAttempts")], ["classrooms", rows(tables, "classrooms")], ["classroomPosts", cPosts], ["classroomAttachments", cAtt], ["classroomAssessments", cAss], ["classroomQuestions", cQs], ["classroomComments", cCom], ["classroomAttempts", rows(tables, "classroomAttempts")]] as const) {
+  for (const [name, rs] of [["users", users], ["deposits", deposits], ["withdrawals", withdrawals], ["walletTransfers", transfers], ["classEnrollments", classEnrolls], ["courseEnrollments", courseEnrolls], ["giftVouchers", vouchers], ["voucherCashouts", cashouts], ["refundRequests", refunds], ["kpLocks", kpLocks], ["jobs", jobs], ["jobBids", jobBids], ["quizEntries", quizEntries], ["pqAttempts", pqAttempts], ["pqSubscriptions", pqSubs], ["courses", courseRows], ["courseLessons", courseLessonRows], ["courseQuestions", rows(tables, "courseQuestions")], ["lessonQuizQuestions", rows(tables, "lessonQuizQuestions")], ["examAttempts", rows(tables, "examAttempts")], ["classrooms", rows(tables, "classrooms")], ["classroomPosts", cPosts], ["classroomAttachments", cAtt], ["classroomAssessments", cAss], ["classroomQuestions", cQs], ["classroomComments", cCom], ["classroomAttempts", rows(tables, "classroomAttempts")], ["newsPosts", newsRows], ["services", serviceRows]] as const) {
     add(`counters/${name}`, { next: maxId(rs) + 1 });
   }
   return { docs, counts, wallets, problems };

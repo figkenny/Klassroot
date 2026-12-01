@@ -1,0 +1,22 @@
+import { schema as notificationsListSchema } from "../../endpoints/notifications/list_GET.schema";
+import { schema as notificationsReadSchema } from "../../endpoints/notifications/read_POST.schema";
+import { schema as newsListSchema } from "../../endpoints/news/list_GET.schema";
+import { schema as servicesListSchema } from "../../endpoints/services/list_GET.schema";
+import { schema as servicesCreateSchema } from "../../endpoints/services/create_POST.schema";
+import { schema as servicesActSchema } from "../../endpoints/services/act_POST.schema";
+import { schema as reviewDecideSchema } from "../../endpoints/review/decide_POST.schema";
+import { schema as reviewRateSchema } from "../../endpoints/review/rate_POST.schema";
+import { HttpError } from "../../helpers/HttpError";
+import { actOnService, createService, listNews, listNotifications, listServices, markNotificationsRead } from "../misc";
+import type { Ctx } from "../context";
+import { runEndpoint } from "../runEndpoint";
+
+export const notificationsList = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "any", schema: notificationsListSchema }, (a, i) => listNotifications(ctx, a, i));
+export const notificationsRead = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "any", schema: notificationsReadSchema }, (a, i) => markNotificationsRead(ctx, a, i));
+export const newsList = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "any", schema: newsListSchema }, (a, i) => listNews(ctx, i));
+export const servicesList = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "member", schema: servicesListSchema }, (a, i) => listServices(ctx, a, i));
+export const servicesCreate = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "member", schema: servicesCreateSchema }, (a, i) => createService(ctx, a, i));
+export const servicesAct = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "member", schema: servicesActSchema }, (a, i) => actOnService(ctx, a, i));
+export const reviewPending = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "staff" }, async () => []);
+export const reviewDecide = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "staff", schema: reviewDecideSchema }, async (): Promise<never> => { throw new HttpError(410, "Tasks are no longer offered on Klassroot."); });
+export const reviewRate = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "any", schema: reviewRateSchema }, async (): Promise<never> => { throw new HttpError(410, "Tasks are no longer offered on Klassroot."); });

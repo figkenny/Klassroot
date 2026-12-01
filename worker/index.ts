@@ -4,6 +4,8 @@ import { makeCtx, type Ctx, type Env } from "../firebase/context";
 import * as auth from "../firebase/endpoints/auth";
 import * as account from "../firebase/endpoints/account";
 import * as learning from "../firebase/endpoints/learning";
+import * as misc from "../firebase/endpoints/misc";
+import * as profile from "../firebase/endpoints/profile";
 import * as classes from "../firebase/endpoints/classes";
 import * as courses from "../firebase/endpoints/courses";
 import * as earning from "../firebase/endpoints/earning";
@@ -83,6 +85,21 @@ export const ROUTES: Record<string, Handler> = {
   "POST /_api/pq/start": pq.pqStart,
   "POST /_api/pq/submit": pq.pqSubmit,
   "POST /_api/pq/subscribe": pq.pqSubscribe,
+  "GET /_api/profile/me": profile.profileMe,
+  "GET /_api/profile/public": profile.profilePublic,
+  "POST /_api/profile/update": profile.profileUpdate,
+  "POST /_api/profile/avatar_upload": profile.avatarUpload,
+  "POST /_api/profile/avatar_save": profile.avatarSaveEp,
+  "POST /_api/profile/avatar_remove": profile.avatarRemoveEp,
+  "GET /_api/notifications/list": misc.notificationsList,
+  "POST /_api/notifications/read": misc.notificationsRead,
+  "GET /_api/news/list": misc.newsList,
+  "GET /_api/services/list": misc.servicesList,
+  "POST /_api/services/create": misc.servicesCreate,
+  "POST /_api/services/act": misc.servicesAct,
+  "GET /_api/review/pending": misc.reviewPending,
+  "POST /_api/review/decide": misc.reviewDecide,
+  "POST /_api/review/rate": misc.reviewRate,
   "GET /_api/class/list": classes.classList,
   "GET /_api/class/mine": classes.classMine,
   "POST /_api/class/create": classes.classCreate,

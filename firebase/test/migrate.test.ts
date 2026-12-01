@@ -44,6 +44,9 @@ const run = async () => {
     classroomQuestions: [{ id: 9, assessment_id: 6, position: 1, question: "Q?", options: "[\"a\",\"b\"]", correct_index: 1, marks: 2, note: "", explanation: "" }],
     classroomComments: [{ id: 3, post_id: 30, author_id: 3, body: "hi", created_at: "2026-03-01T11:00:00Z" }],
     classroomAttempts: [{ id: 4, assessment_id: 6, student_id: 3, started_at: "2026-03-02T10:00:00Z", submitted_at: "2026-03-02T10:05:00Z", score: 2, total: 2, answers: "{\"9\":1}" }],
+    userProfiles: [{ user_id: 3, username: "Ada_O", phone: null, bio: "hi", show_location: true, show_skills: true, show_phone: false }],
+    notifications: [{ id: 11, user_id: 3, type: "x", title: "T", body: "", link: null, read_at: null, created_at: "2026-03-01T10:00:00Z" }],
+    services: [{ id: 2, provider_id: 7, title: "S", description: "d", category: "Design", price_kobo: 50_000, delivery_hours: 24, active: true }],
     courseEnrollments: [{ id: 4, course_id: 8, student_id: 3, price_kobo: 0, creator_kobo: 0, fee_kobo: 0 }],
   };
   const plan = buildPlan(tables);
@@ -127,6 +130,13 @@ const run = async () => {
     assert.equal((d.get("classroomAttempts/6_3") as any).postId, 30);
     assert.equal((d.get("classroomAttempts/6_3") as any).classroomId, 5);
     assert.equal((d.get("counters/classroomPosts") as any).next, 31);
+  });
+
+  await test("profiles, notifications and services import", async () => {
+    const d = new Map(plan.docs.map((x) => [x.path, x.data]));
+    assert.equal((d.get("usernames/ada_o") as any).userId, 3);
+    assert.equal((d.get("users/3/notifications/n11") as any).seq, 11);
+    assert.equal((d.get("counters/services") as any).next, 3);
   });
 
   console.log(`\n${passed} tests passed`);

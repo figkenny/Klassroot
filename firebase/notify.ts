@@ -10,7 +10,8 @@ export type NotificationInput = { type: string; title: string; body?: string; li
 export const notificationWrite = (userId: number, n: NotificationInput, now = new Date()): WriteOp => ({
   type: "set",
   path: `${C.users}/${userId}/notifications/${newId()}`,
-  data: { userId, type: n.type, title: n.title, body: n.body ?? "", link: n.link ?? null, createdAt: now, readAt: null },
+  // seq is the number clients use as the notification's id and for paging (newest first)
+  data: { userId, seq: now.getTime() * 1000 + Math.floor(Math.random() * 1000), type: n.type, title: n.title, body: n.body ?? "", link: n.link ?? null, createdAt: now, readAt: null },
 });
 
 // Never throws: a failed notification must not break the action that caused it.
