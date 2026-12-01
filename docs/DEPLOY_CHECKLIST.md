@@ -34,3 +34,11 @@ It must be 0 (close any open task from the old admin first). The new Worker has 
 - Large admin backups: the admin Backup button exports up to 5,000 rows per table; use `export.sh` for a complete copy.
 - Live chat/online dots run through one Durable Object; no setup beyond the Paid plan.
 - Realtime, scheduled jobs (hourly) and everything else are ready in code but have only been tested against an in-memory test database, never real Firebase/Paystack/R2/AI. Expect to fix small things during the Day 1 tests; send me any error text.
+
+## Sign-in on the free Cloudflare plan (no payment needed)
+The free plan only allows ~10 ms of work per request; checking an old-style (bcrypt) password takes ~100 ms, so login would fail. So passwords are checked by Firebase Auth instead.
+1. Firebase console → Build → Authentication → Get started → Sign-in method → turn on **Email/Password**.
+2. Firebase console → Project settings → General → copy the **Web API key** (it is not secret).
+3. In Cloudflare add the variable `FIREBASE_API_KEY` with that key.
+4. GitHub → Actions → **Move passwords to Firebase Auth** → run "check", then "move". Everybody keeps their current password.
+Until step 3 is done the app keeps using the old way (works on a paid plan only).

@@ -1,5 +1,4 @@
 // Account group: sign-up check, register, forgot/reset password, "me", wallet deposits list, transfer lookup + history.
-import { hash } from "bcryptjs";
 import superjson from "superjson";
 import { z } from "zod";
 import { HttpError } from "../../helpers/HttpError";
@@ -19,6 +18,7 @@ import type { Ctx } from "../context";
 import { nextNumericId } from "../counters";
 import { randomHex, sha256Hex } from "../crypto";
 import { sendEmail } from "../email";
+import { hashPassword } from "../passwords";
 import { readWallet, walletView } from "../money";
 import { notificationWrite } from "../notify";
 import { runEndpoint } from "../runEndpoint";
@@ -49,7 +49,7 @@ export async function register(request: Request, ctx: Ctx): Promise<Response> {
     const taken = () => json({ message: "email already in use" }, 409);
     if ((await ctx.fs.query(C.users, { where: [["emailLower", "==", email]], limit: 1 })).length) return taken();
 
-    const passwordHash = await hash(password, 10);
+    const passwordHash = await hashPassword(ctx, email, password);
     const now = new Date();
     const referrerId = referralCode ? parseReferralCode(referralCode) : null;
     let userId = 0;
@@ -127,7 +127,11 @@ export async function resetPassword(request: Request, ctx: Ctx): Promise<Respons
   try {
     const path = `${C.passwordResets}/${await sha256Hex(token)}`;
     const now = new Date();
-    const passwordHash = await hash(password, 10);
+    // check the link first, so a wrong link can never change anyone's password
+    const pre = await ctx.fs.get<ResetDoc>(path);
+    const preUser = pre && pre.data.usedAt === null && pre.data.expiresAt.getTime() > now.getTime() ? await ctx.fs.get<UserDoc>(`${C.users}/${pre.data.userId}`) : null;
+    if (!preUser) return json({ message: BAD_LINK }, 400);
+    const passwordHash = await hashPassword(ctx, preUser.data.email.trim().toLowerCase(), password);
     const user = await ctx.fs.transaction(async (tx) => {
       const row = await tx.get<ResetDoc>(path);
       if (!row || row.data.usedAt !== null || row.data.expiresAt.getTime() <= now.getTime()) return null;
@@ -148,6 +152,7 @@ export async function resetPassword(request: Request, ctx: Ctx): Promise<Respons
     return json({ ok: true });
   } catch (e) {
     console.error("reset password error", e);
+    if (e instanceof HttpError) return json({ message: e.message }, e.status);
     return json({ message: "Could not change the password. Please try again." }, 500);
   }
 }

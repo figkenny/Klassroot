@@ -1,11 +1,11 @@
 // Invite links: a person invited by an admin (bulk import) opens the link, sees their name, and sets a password.
-import { hash } from "bcryptjs";
 import superjson from "superjson";
 import { HttpError } from "../../helpers/HttpError";
 import { schema as claimSchema } from "../../endpoints/claim_POST.schema";
 import { schema as setupSchema } from "../../endpoints/setup_POST.schema";
 import { C, id as docId } from "../collections";
 import type { Ctx } from "../context";
+import { hashPassword } from "../passwords";
 import { nextNumericId } from "../counters";
 import { timingSafeEqual } from "../crypto";
 import { runEndpoint } from "../runEndpoint";
@@ -27,9 +27,9 @@ export async function claimGet(request: Request, ctx: Ctx): Promise<Response> {
 export async function claimPost(request: Request, ctx: Ctx): Promise<Response> {
   try {
     const input = claimSchema.parse(superjson.parse(await request.text()));
-    const passwordHash = await hash(input.password, 10);
     const found = await open(ctx, input.token);
     if (!found || found.data.claimedUserId !== null) throw new HttpError(404, "This invite link is invalid or already used");
+    const passwordHash = await hashPassword(ctx, found.data.email.trim().toLowerCase(), input.password);
     const now = new Date();
     let userId = 0;
     let invite = found.data;

@@ -1,4 +1,3 @@
-import { compare } from "bcryptjs";
 import superjson from "superjson";
 import { blockedMessage } from "../../helpers/accountStatus";
 import type { User } from "../../helpers/User";
@@ -6,6 +5,7 @@ import { schema as loginSchema } from "../../endpoints/auth/login_with_password_
 import { getServerUserSession, type SessionDoc, type UserDoc } from "../auth";
 import { C, id as docId } from "../collections";
 import type { Ctx } from "../context";
+import { checkPassword } from "../passwords";
 import { NotAuthenticatedError, SessionExpirationSeconds, clearSessionCookie, randomSessionId, readSessionCookie, writeSessionCookie } from "../session";
 
 const LIMIT = { maxFailed: 5, windowMinutes: 15 } as const;
@@ -35,7 +35,7 @@ export async function login(request: Request, ctx: Ctx): Promise<Response> {
     const found = await ctx.fs.query<UserDoc>(C.users, { where: [["emailLower", "==", emailLower]], limit: 1 });
     const userDoc = found[0];
     const secret = userDoc ? await ctx.fs.get<SecretDoc>(`${C.userSecrets}/${userDoc.data.id}`) : null;
-    const valid = !!userDoc && !!secret && (await compare(password, secret.data.passwordHash));
+    const valid = !!userDoc && !!secret && (await checkPassword(ctx, emailLower, password, secret.data.passwordHash));
 
     if (!valid) {
       // counted in one transaction so two wrong passwords at the same moment are both counted

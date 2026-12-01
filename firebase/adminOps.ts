@@ -1,11 +1,11 @@
 // Admin: gift vouchers, job disputes, chat reports, bulk invites, the Android key and the data backup.
-import { compare } from "bcryptjs";
 import { MAX_ADMIN_BATCH, expiryFrom, makeCode, shownStatus, validVoucherAmount } from "../helpers/giftVouchers";
 import { HttpError } from "../helpers/HttpError";
 import { getUsers } from "./aliases";
 import { auditWrite } from "./audit";
 import { C } from "./collections";
 import type { Ctx } from "./context";
+import { checkPassword } from "./passwords";
 import { nextNumericId } from "./counters";
 import { randomInt } from "./crypto";
 import { refundJob, releaseJob, type JobDoc } from "./jobs";
@@ -219,7 +219,7 @@ export async function androidKey(ctx: Ctx, actor: Actor, password: string) {
   const fails = await ctx.fs.aggregate(C.auditLog, { where: [["actorId", "==", actor.id], ["action", "==", "android_key_denied"], ["createdAt", ">", new Date(Date.now() - 15 * 60_000)]] }, [{ alias: "n", count: true }]);
   if (fails.n >= 5) throw new HttpError(429, "Too many wrong passwords. Please wait 15 minutes and try again.");
   const secret = await ctx.fs.get<{ passwordHash: string }>(`${C.userSecrets}/${actor.id}`);
-  if (!secret || !(await compare(password, secret.data.passwordHash))) {
+  if (!secret || !(await checkPassword(ctx, (await ctx.fs.get<{ email: string }>(`${C.users}/${actor.id}`))?.data.email.trim().toLowerCase() ?? "", password, secret.data.passwordHash))) {
     await audit(ctx, { actorId: actor.id, action: "android_key_denied", targetType: "secret", targetId: 0, detail: "wrong password" });
     throw new HttpError(403, "That isn't your password.");
   }

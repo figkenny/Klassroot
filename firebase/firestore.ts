@@ -96,15 +96,16 @@ const pemToDer = (pem: string): ArrayBuffer => {
 type Token = { value: string; expiresAt: number };
 const tokenCache = new Map<string, Token>();
 
-export async function getAccessToken(env: FirebaseEnv, fetchImpl: typeof fetch = fetch): Promise<string> {
-  const cached = tokenCache.get(env.FIREBASE_CLIENT_EMAIL);
+export async function getAccessToken(env: FirebaseEnv, fetchImpl: typeof fetch = fetch, scope = "https://www.googleapis.com/auth/datastore"): Promise<string> {
+  const cacheKey = `${env.FIREBASE_CLIENT_EMAIL}|${scope}`;
+  const cached = tokenCache.get(cacheKey);
   const now = Math.floor(Date.now() / 1000);
   if (cached && cached.expiresAt - 60 > now) return cached.value;
   const header = b64url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
   const claims = b64url(
     JSON.stringify({
       iss: env.FIREBASE_CLIENT_EMAIL,
-      scope: "https://www.googleapis.com/auth/datastore",
+      scope,
       aud: "https://oauth2.googleapis.com/token",
       iat: now,
       exp: now + 3600,
@@ -119,7 +120,7 @@ export async function getAccessToken(env: FirebaseEnv, fetchImpl: typeof fetch =
   });
   if (!res.ok) throw new FirestoreError(res.status, "Couldn't sign in to Firebase. Check the service account secrets.");
   const json = (await res.json()) as { access_token: string; expires_in: number };
-  tokenCache.set(env.FIREBASE_CLIENT_EMAIL, { value: json.access_token, expiresAt: now + (json.expires_in ?? 3600) });
+  tokenCache.set(cacheKey, { value: json.access_token, expiresAt: now + (json.expires_in ?? 3600) });
   return json.access_token;
 }
 

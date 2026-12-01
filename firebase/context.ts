@@ -13,6 +13,7 @@ export type Env = FirebaseEnv & {
   FILES?: R2Like; // R2 bucket for uploaded files (binding "FILES" in wrangler.toml)
   REALTIME?: import("./realtime").HubNamespace; // Durable Object for live pushes (binding "REALTIME" in wrangler.toml)
   JWT_SECRET: string;
+  FIREBASE_API_KEY?: string; // Firebase "Web API key" (not secret). When set, passwords are checked by Firebase Auth so login fits the Cloudflare Free plan's CPU limit
   PAYSTACK_SECRET_KEY?: string;
   FLUTTERWAVE_SECRET_KEY?: string;
   ADMIN_SETUP_KEY?: string;
