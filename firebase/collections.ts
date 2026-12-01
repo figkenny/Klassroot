@@ -64,6 +64,7 @@ export const C = {
   quizRounds: "quizRounds",
   quizMatches: "quizMatches",
   quizBrackets: "quizBrackets",
+  quizDraws: "quizDraws",
   quizRankings: "quizRankings",
   voucherAttempts: "voucherAttempts",
   voucherCashouts: "voucherCashouts",

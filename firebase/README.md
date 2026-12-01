@@ -114,7 +114,10 @@ The test bundle swaps in small stand-ins for `jose`, `bcryptjs` and `superjson` 
 - The points screen re-computes today's score on each visit (as before); this is the heaviest read in the app, so cache it if Firestore reads become a cost.
 - New: `kpDays` is part of the data move (export, import, `kpDays/{day}` with `emitted`), plus two indexes.
 
-## Done: admin (so far 73 of 77 endpoints)
+## Done: admin (so far 76 of 77 endpoints)
+
+Quiz competitions (`adminQuizRun.ts`): create, questions, enrolment, qualifying round, bracket, rounds, prizes, cancel/refund, delete. Big steps run in several commits and can be repeated safely (fixed document IDs, fixed ledger IDs for prizes and refunds); if building the bracket or closing a round is interrupted, press the same button again. Old group-format competitions cannot be run (cancel them to refund). Import now also sets counters for pqQuestions, newsPictures, courseOutcomes and the quiz tables, and carries quizDraws.
+
 - `adminStaff.ts` (support and finance teams, private identities, settings, audit log, points overview), `adminMembers.ts` (member list and detail, suspend/lift/remove, reset link, money per member), `adminMoney.ts` (dashboard, owner earnings, deposit/payout lists, owner withdrawals, refund list), `adminOps.ts` (gift vouchers, job disputes, chat reports, bulk invite import, Android key, backup), `adminContent.ts` (news, news pictures, course approval), `adminTutors.ts` (tutor applications, fees, grant/remove, recruits). Tests: `adminStaff`, `adminMembers`, `adminMoney`, `adminOps`, `adminContent`, `adminTutors`.
 - New data in the move: `newsPictures`. The Tutor Assistant (AI review) is not connected: a waiting application goes to the admins after the review time, as before when the Assistant was unsure.
 - The Android signing key now lives in two Cloudflare secrets (`ANDROID_KEYSTORE_B64`, `ANDROID_KEY_PASSWORD`) instead of the database. The admin page's backup only suits a small database (5,000 rows per collection, in one request); use `migrate/export.sh` for a full copy. Posting tasks stays retired (answers "no longer offered").
