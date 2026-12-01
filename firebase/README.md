@@ -141,3 +141,7 @@ Chat messages, class board updates and the green "online" dots use one Durable O
 `firebase/sponsor.ts`, test `sponsor.test.ts`. A member's fund is taken from their wallet when they ask (fixed ledger ID `sponsorhold_{id}`); rejecting returns it once (`sponsorrefund_{id}`); approving or an admin "create" makes a free knockout competition holding the fund (the quiz engine pays 75% to winners, 25% to Klassroot, and refunds the sponsor if it is cancelled). New collection `quizSponsorships` is part of the data move (export, import, counters).
 
 **All 269 endpoints are now ported.** Left to build: scheduled jobs (job auto-release and points settlement already run when screens open), and the "open tasks money = 0" check before cutover.
+
+## Done: scheduled work (Cloudflare cron)
+
+`firebase/scheduled.ts`, run every hour at minute 7 (`[triggers]` in `wrangler.toml`): pays jobs whose poster stayed silent for 3 days (up to 100 per run) and settles finished points days. Both are also done lazily when the screens open, so a missed run only delays things. Tutor applications are still auto-approved when the tutor opens the Teach screen. Before the switch, run the old-database "tasks" money query from `docs/DEPLOY_CHECKLIST.md`.

@@ -24,3 +24,7 @@ class_name = "RealtimeHub"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["RealtimeHub"]
+
+# Every hour: pay jobs whose poster stayed silent for 3 days, settle finished points days.
+[triggers]
+crons = ["7 * * * *"]

@@ -22,6 +22,7 @@ import * as adminQuizRun from "../firebase/endpoints/adminQuizRun";
 import * as realtimeEp from "../firebase/endpoints/realtime";
 import { verifyRealtimeToken } from "../firebase/realtime";
 import * as sponsorEp from "../firebase/endpoints/sponsor";
+import { runScheduled } from "../firebase/scheduled";
 import * as adminPq from "../firebase/endpoints/adminPq";
 import * as tutorAssistant from "../firebase/endpoints/tutorAssistant";
 import * as claim from "../firebase/endpoints/claim";
@@ -318,6 +319,10 @@ export { RealtimeHub } from "./realtimeHub";
 type WorkerEnv = Env & { ASSETS: { fetch: (r: Request) => Promise<Response> } };
 
 export default {
+  // Cloudflare cron (see [triggers] in wrangler.toml): pays overdue jobs and settles finished points days.
+  async scheduled(_event: unknown, env: WorkerEnv, execCtx: { waitUntil(p: Promise<unknown>): void }) {
+    execCtx.waitUntil(runScheduled(makeCtx(env)));
+  },
   async fetch(request: Request, env: WorkerEnv): Promise<Response> {
     const url = new URL(request.url);
     // the live channel: check the token here, then hand the socket to the hub
