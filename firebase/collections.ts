@@ -19,6 +19,12 @@ export const C = {
   walletTransfers: "walletTransfers",
   bankAccounts: "bankAccounts",
   auditLog: "auditLog",
+  emailKeys: "emailKeys",
+  referrals: "referrals",
+  tutorApplications: "tutorApplications",
+  supportAgents: "supportAgents",
+  financeTeam: "financeTeam",
+  transferLookups: "transferLookups",
 } as const;
 
 export const id = {

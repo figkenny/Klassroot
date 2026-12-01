@@ -2,6 +2,7 @@
 // Endpoints are added to ROUTES one group at a time as they are ported from the old SQL version.
 import { makeCtx, type Ctx, type Env } from "../firebase/context";
 import * as auth from "../firebase/endpoints/auth";
+import * as account from "../firebase/endpoints/account";
 import * as money from "../firebase/endpoints/money";
 
 type Handler = (request: Request, ctx: Ctx) => Promise<Response>;
@@ -10,6 +11,14 @@ export const ROUTES: Record<string, Handler> = {
   "POST /_api/auth/login_with_password": auth.login,
   "GET /_api/auth/session": auth.session,
   "POST /_api/auth/logout": auth.logout,
+  "GET /_api/auth/signup_check": account.signupCheck,
+  "POST /_api/auth/register_with_password": account.register,
+  "POST /_api/auth/forgot_password": account.forgotPassword,
+  "POST /_api/auth/reset_password": account.resetPassword,
+  "GET /_api/me": account.me,
+  "GET /_api/wallet/deposits": account.walletDeposits,
+  "GET /_api/transfer/lookup": account.transferLookup,
+  "GET /_api/transfer/history": account.transferHistory,
   "POST /_api/employer/pay": money.pay,
   "POST /_api/employer/pay_verify": money.payVerify,
   "POST /_api/paystack/webhook": money.paystackWebhook,

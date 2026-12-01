@@ -1,11 +1,12 @@
 import { HttpError } from "../helpers/HttpError";
 import { C } from "./collections";
 import type { Ctx } from "./context";
+import { nextNumericId } from "./counters";
 import { DuplicateLedgerError, applyLedger } from "./money";
 import { notificationWrite } from "./notify";
 import { paystack, type PaystackTransaction } from "./paystack";
 
-export type DepositDoc = { userId: number; amountKobo: number; reference: string; provider: string; status: "pending" | "confirmed" | "rejected"; createdAt: Date; processedAt: Date | null; providerTxId: string | null };
+export type DepositDoc = { id?: number; userId: number; amountKobo: number; reference: string; provider: string; status: "pending" | "confirmed" | "rejected"; createdAt: Date; processedAt: Date | null; providerTxId: string | null };
 export type DepositCheck = "confirmed" | "pending" | "unknown";
 
 const REF_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -19,7 +20,10 @@ export const newReference = (): string => {
 export async function startDeposit(ctx: Ctx, user: { id: number; email: string }, amountKobo: number, origin: string) {
   const reference = newReference();
   const path = `${C.deposits}/${reference}`;
-  await ctx.fs.set(path, { userId: user.id, amountKobo, reference, provider: "paystack", status: "pending", createdAt: new Date(), processedAt: null, providerTxId: null }, { mustNotExist: true });
+  await ctx.fs.transaction(async (tx) => {
+    const id = await nextNumericId(tx, "deposits");
+    tx.write({ type: "set", path, mustNotExist: true, data: { id, userId: user.id, amountKobo, reference, provider: "paystack", status: "pending", createdAt: new Date(), processedAt: null, providerTxId: null } });
+  });
   try {
     const res = await paystack<{ authorization_url: string }>(ctx, "/transaction/initialize", {
       method: "POST",

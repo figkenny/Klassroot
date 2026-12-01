@@ -22,6 +22,12 @@ secrets live in Cloudflare. See `docs/FIREBASE_MIGRATION_PLAN.md` and `docs/FIRE
 - `notify.ts`, `counters.ts`: notifications as documents; numeric IDs from `counters/{name}`.
 - Tests: `firebase/test/money.test.ts` (19 tests, against the in-memory Firestore and a fake Paystack).
 
+## Done (Phase 4a: accounts)
+- `endpoints/account.ts`: sign-up check, register (one account per email via `emailKeys/{key}`), forgot/reset password (hashed one-time links, 3 per hour, signs out all devices), `me`, `wallet/deposits`, `transfer/lookup`, `transfer/history`.
+- `email.ts`: email through Resend (secret `RESEND_API_KEY`; verify `mail.klassroot.com` in Resend). `crypto.ts`, `signupCheck.ts`: Web Crypto versions of the Node helpers.
+- Tests: `firebase/test/account.test.ts` (15 tests).
+- Import must create: `emailKeys/{key}` for every user, `counters/users` and `counters/deposits`, and `deposits.id`.
+
 ## Not done in Phase 3 (known gaps)
 - Referral reward on a member's first deposit (`rewardReferral`) is not ported yet.
 - Notifications are saved but not pushed live to the phone (comes with the live-updates work).
@@ -38,7 +44,7 @@ secrets live in Cloudflare. See `docs/FIREBASE_MIGRATION_PLAN.md` and `docs/FIRE
 - Data export from Floot and import into Firestore, with balance checks.
 
 ## Secrets needed in Cloudflare (names only; never commit values)
-FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY, JWT_SECRET, PAYSTACK_SECRET_KEY, FLUTTERWAVE_SECRET_KEY, ADMIN_SETUP_KEY
+FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY, JWT_SECRET, PAYSTACK_SECRET_KEY, FLUTTERWAVE_SECRET_KEY, ADMIN_SETUP_KEY, RESEND_API_KEY
 
 ## Things to know
 - Password checking (bcrypt) needs more CPU than Cloudflare's free Workers plan allows (10 ms). Use the Workers Paid plan.
@@ -47,5 +53,5 @@ FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY, JWT_SECRET, PA
 
 ## Run the tests
 The test bundle swaps in small stand-ins for `jose`, `bcryptjs` and `superjson` when the package registry is unreachable:
-`esbuild firebase/test/<auth|money>.test.ts --bundle --platform=node --format=esm --alias:superjson=./firebase/test/shims/superjson.ts --alias:bcryptjs=./firebase/test/shims/bcryptjs.ts --alias:jose=./firebase/test/shims/jose.ts --outfile=/tmp/t.mjs && node /tmp/t.mjs`
+`esbuild firebase/test/<auth|money|account>.test.ts --bundle --platform=node --format=esm --alias:superjson=./firebase/test/shims/superjson.ts --alias:bcryptjs=./firebase/test/shims/bcryptjs.ts --alias:jose=./firebase/test/shims/jose.ts --outfile=/tmp/t.mjs && node /tmp/t.mjs`
 (With the real packages installed, `npx tsx firebase/test/auth.test.ts` works.)

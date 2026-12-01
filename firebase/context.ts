@@ -6,6 +6,7 @@ export type Env = FirebaseEnv & {
   PAYSTACK_SECRET_KEY?: string;
   FLUTTERWAVE_SECRET_KEY?: string;
   ADMIN_SETUP_KEY?: string;
+  RESEND_API_KEY?: string; // email sending (password reset); see firebase/email.ts
 };
 
 // `fetch` is passed in (instead of used globally) so tests can stand in for Firestore and Paystack.
