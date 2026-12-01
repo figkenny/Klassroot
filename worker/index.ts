@@ -4,6 +4,7 @@ import { makeCtx, type Ctx, type Env } from "../firebase/context";
 import * as auth from "../firebase/endpoints/auth";
 import * as account from "../firebase/endpoints/account";
 import * as learning from "../firebase/endpoints/learning";
+import * as study from "../firebase/endpoints/study";
 import * as support from "../firebase/endpoints/support";
 import * as tutor from "../firebase/endpoints/tutor";
 import * as misc from "../firebase/endpoints/misc";
@@ -126,6 +127,14 @@ export const ROUTES: Record<string, Handler> = {
   "POST /_api/finance/case_reply": support.financeCaseReplyEp,
   "POST /_api/finance/case_status": support.financeCaseStatusEp,
   "GET /_api/finance/queue": support.financeQueueEp,
+  "GET /_api/study/overview": study.studyOverview,
+  "GET /_api/study/progress": study.studyProgress,
+  "POST /_api/study/quiz_start": study.studyQuizStart,
+  "POST /_api/study/quiz_answer": study.studyQuizAnswer,
+  "GET /_api/study/attempts": study.studyAttempts,
+  "GET /_api/study/attempt": study.studyAttempt,
+  "GET /_api/study/review": study.studyReview,
+  "POST /_api/study/review_answer": study.studyReviewAnswer,
   "GET /_api/class/list": classes.classList,
   "GET /_api/class/mine": classes.classMine,
   "POST /_api/class/create": classes.classCreate,

@@ -96,3 +96,6 @@ The test bundle swaps in small stand-ins for `jose`, `bcryptjs` and `superjson` 
 
 ## Done: support desk, finance cases and the withdrawal queue
 - `firebase/support.ts`. Tests: `support.test.ts` (6). Withdrawal documents now carry `bankCode` (the import fills it for old ones from the saved bank account).
+
+## Done: study (lesson quizzes, spaced review, progress)
+- `firebase/study.ts`. Tests: `study.test.ts` (4). One answer is saved at a time; a wrong answer schedules a review card.

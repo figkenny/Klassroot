@@ -34,6 +34,7 @@ export const C = {
   lessonQuizQuestions: "lessonQuizQuestions",
   tutorProfiles: "tutorProfiles",
   services: "services",
+  lessonQuizAnswers: "lessonQuizAnswers",
   supportTickets: "supportTickets",
   ticketMessages: "ticketMessages",
   financeCases: "financeCases",
