@@ -33,7 +33,8 @@ export function buildPlan(tables: Tables): Plan {
   const problems: string[] = [];
   const add = (path: string, data: Record<string, unknown>) => {
     docs.push({ path, data });
-    const c = path.split("/")[0];
+    const seg = path.split("/");
+    const c = seg.length > 2 ? seg[seg.length - 2] : seg[0]; // a subcollection is counted under its own name
     counts[c] = (counts[c] ?? 0) + 1;
   };
   const maxId = (rs: Row[]) => rs.reduce((m, r) => Math.max(m, num(r.id)), 0);
