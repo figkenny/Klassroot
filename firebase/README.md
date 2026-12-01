@@ -114,8 +114,9 @@ The test bundle swaps in small stand-ins for `jose`, `bcryptjs` and `superjson` 
 - The points screen re-computes today's score on each visit (as before); this is the heaviest read in the app, so cache it if Firestore reads become a cost.
 - New: `kpDays` is part of the data move (export, import, `kpDays/{day}` with `emitted`), plus two indexes.
 
-## Done: admin (so far 40 of 77 endpoints)
-- `adminStaff.ts` (support and finance teams, private identities, settings, audit log, points overview), `adminMembers.ts` (member list and detail, suspend/lift/remove, reset link, money per member), `adminMoney.ts` (dashboard, owner earnings, deposit/payout lists, owner withdrawals, refund list). Tests: `adminStaff`, `adminMembers`, `adminMoney`.
+## Done: admin (so far 51 of 77 endpoints)
+- `adminStaff.ts` (support and finance teams, private identities, settings, audit log, points overview), `adminMembers.ts` (member list and detail, suspend/lift/remove, reset link, money per member), `adminMoney.ts` (dashboard, owner earnings, deposit/payout lists, owner withdrawals, refund list), `adminOps.ts` (gift vouchers, job disputes, chat reports, bulk invite import, Android key, backup). Tests: `adminStaff`, `adminMembers`, `adminMoney`, `adminOps`.
+- The Android signing key now lives in two Cloudflare secrets (`ANDROID_KEYSTORE_B64`, `ANDROID_KEY_PASSWORD`) instead of the database. The admin page's backup only suits a small database (5,000 rows per collection, in one request); use `migrate/export.sh` for a full copy. Posting tasks stays retired (answers "no longer offered").
 - Owner earnings are rebuilt in code from the payment records (13 sources, cached 60 seconds). **Two sources are not rebuilt: offerwall margins and the old task fees** (both services ended), so those past amounts will no longer appear in "earned" totals or in the owner's available balance. Say so if you want them carried over as fixed history rows.
 - Manual bank-transfer deposits are no longer offered: the admin screen shows none and approving one answers "not used any more". Imported manual deposits were stored as Paystack deposits.
 - Several admin lists read whole collections (earnings, money per member, withdrawable total, points overview). That is fine for an admin who opens them occasionally; do not put them on a page that refreshes itself.

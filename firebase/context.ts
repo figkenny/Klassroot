@@ -17,6 +17,8 @@ export type Env = FirebaseEnv & {
   ADMIN_SETUP_KEY?: string;
   RESEND_API_KEY?: string; // email sending (password reset); see firebase/email.ts
   ANTHROPIC_API_KEY?: string; // checks chat photos for adult content (firebase/moderateMedia.ts)
+  ANDROID_KEYSTORE_B64?: string; // the Android app signing key (shown only to the admin, firebase/adminOps.ts)
+  ANDROID_KEY_PASSWORD?: string;
   MEDIA_CHECK?: string; // set to "off" only to switch the adult-content check off on purpose
 };
 

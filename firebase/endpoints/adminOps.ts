@@ -1,0 +1,25 @@
+import { schema as vouchersSchema } from "../../endpoints/admin/vouchers_GET.schema";
+import { schema as voucherCreateSchema } from "../../endpoints/admin/vouchers_create_POST.schema";
+import { schema as voucherCancelSchema } from "../../endpoints/admin/voucher_cancel_POST.schema";
+import { schema as jobsSchema } from "../../endpoints/admin/jobs_GET.schema";
+import { schema as jobResolveSchema } from "../../endpoints/admin/job_resolve_POST.schema";
+import { schema as reportSchema } from "../../endpoints/admin/chat_report_POST.schema";
+import { schema as importSchema } from "../../endpoints/admin/import_POST.schema";
+import { schema as androidSchema } from "../../endpoints/admin/android_key_POST.schema";
+import { schema as tasksSchema } from "../../endpoints/admin/tasks_POST.schema";
+import { HttpError } from "../../helpers/HttpError";
+import { adminCancelVoucher, adminJobs, adminVouchers, androidKey, backup, chatReportList, createVoucherBatch, decideChatReport, importInvites, resolveJobDispute } from "../adminOps";
+import type { Ctx } from "../context";
+import { runEndpoint } from "../runEndpoint";
+
+export const vouchersGet = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "admin", schema: vouchersSchema }, (_a, i) => adminVouchers(ctx, i));
+export const vouchersCreatePost = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "admin", schema: voucherCreateSchema }, (a, i) => createVoucherBatch(ctx, a, i));
+export const voucherCancelPost = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "admin", schema: voucherCancelSchema }, (a, i) => adminCancelVoucher(ctx, a, i.id));
+export const jobsGet = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "admin", schema: jobsSchema }, (_a, i) => adminJobs(ctx, i.filter));
+export const jobResolvePost = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "admin", schema: jobResolveSchema }, (a, i) => resolveJobDispute(ctx, a, i));
+export const chatReportsGet = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "admin" }, () => chatReportList(ctx));
+export const chatReportPost = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "admin", schema: reportSchema }, (a, i) => decideChatReport(ctx, a, i));
+export const importPost = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "admin", schema: importSchema }, (_a, i) => importInvites(ctx, i.text));
+export const androidKeyPost = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "admin", schema: androidSchema }, (a, i) => androidKey(ctx, a, i.password));
+export const backupGet = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "admin" }, (a) => backup(ctx, a));
+export const tasksPost = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "admin", schema: tasksSchema }, async () => { throw new HttpError(410, "Tasks are no longer offered on Klassroot."); });

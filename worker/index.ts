@@ -16,6 +16,7 @@ import * as kp from "../firebase/endpoints/kp";
 import * as adminStaff from "../firebase/endpoints/adminStaff";
 import * as adminMembers from "../firebase/endpoints/adminMembers";
 import * as adminMoney from "../firebase/endpoints/adminMoney";
+import * as adminOps from "../firebase/endpoints/adminOps";
 import * as courses from "../firebase/endpoints/courses";
 import * as earning from "../firebase/endpoints/earning";
 import * as jobs from "../firebase/endpoints/jobs";
@@ -195,6 +196,17 @@ export const ROUTES: Record<string, Handler> = {
   "POST /_api/admin/owner_withdraw_status": adminMoney.ownerWithdrawStatusPost,
   "GET /_api/admin/owner_withdrawals": adminMoney.ownerWithdrawalsGet,
   "GET /_api/admin/refunds": adminMoney.refundsGet,
+  "GET /_api/admin/vouchers": adminOps.vouchersGet,
+  "POST /_api/admin/vouchers_create": adminOps.vouchersCreatePost,
+  "POST /_api/admin/voucher_cancel": adminOps.voucherCancelPost,
+  "GET /_api/admin/jobs": adminOps.jobsGet,
+  "POST /_api/admin/job_resolve": adminOps.jobResolvePost,
+  "GET /_api/admin/chat_reports": adminOps.chatReportsGet,
+  "POST /_api/admin/chat_report": adminOps.chatReportPost,
+  "POST /_api/admin/import": adminOps.importPost,
+  "POST /_api/admin/android_key": adminOps.androidKeyPost,
+  "GET /_api/admin/backup": adminOps.backupGet,
+  "POST /_api/admin/tasks": adminOps.tasksPost,
   "GET /_api/kp/summary": kp.kpSummaryEp,
   "POST /_api/kp/lock": kp.kpLock,
   "GET /_api/class/list": classes.classList,
