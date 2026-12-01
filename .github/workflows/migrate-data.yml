@@ -11,6 +11,10 @@ on:
         type: choice
         options: [check, import]
         default: check
+      export_url:
+        description: "Download link of the exported data (if given, the Floot database address is not needed)"
+        type: string
+        required: false
 jobs:
   move:
     runs-on: ubuntu-latest
@@ -24,10 +28,22 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client jq
           npm install --no-audit --no-fund --legacy-peer-deps
-      - name: Export from Floot
+      - name: Get the exported data
         env:
           DATABASE_URL: ${{ secrets.FLOOT_DATABASE_URL }}
+          EXPORT_URL: ${{ inputs.export_url }}
         run: |
+          if [ -n "$EXPORT_URL" ]; then
+            echo "::add-mask::$EXPORT_URL"
+            curl -fsS "$EXPORT_URL" -o "$RUNNER_TEMP/bundle.json"
+            mkdir -p "$RUNNER_TEMP/export"
+            jq -r 'keys[]' "$RUNNER_TEMP/bundle.json" | while read -r name; do
+              jq -c --arg n "$name" '.[$n]' "$RUNNER_TEMP/bundle.json" > "$RUNNER_TEMP/export/$name.json"
+            done
+            rm "$RUNNER_TEMP/bundle.json"
+            ls "$RUNNER_TEMP/export" | wc -l
+            exit 0
+          fi
           test -n "$DATABASE_URL" || { echo "The secret FLOOT_DATABASE_URL is empty."; exit 1; }
           echo "::add-mask::$DATABASE_URL"
           bash firebase/migrate/export.sh "$RUNNER_TEMP/export"
