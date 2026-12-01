@@ -1,0 +1,22 @@
+# Uploads the database rules and indexes to Firebase. Run it by hand: GitHub → Actions → "Deploy Firestore rules and indexes" → Run workflow.
+# Needs one repository secret: FIREBASE_SERVICE_ACCOUNT (the whole JSON key file pasted in).
+name: Deploy Firestore rules and indexes
+on:
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Save the key for this run only
+        env:
+          KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          test -n "$KEY" || { echo "The secret FIREBASE_SERVICE_ACCOUNT is empty. Add it in Settings → Secrets and variables → Actions."; exit 1; }
+          printf '%s' "$KEY" > "$RUNNER_TEMP/key.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/key.json" >> "$GITHUB_ENV"
+      - name: Deploy
+        run: npx --yes firebase-tools@latest deploy --only firestore --project klassroot --non-interactive
