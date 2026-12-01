@@ -16,6 +16,8 @@ import * as kp from "../firebase/endpoints/kp";
 import * as adminStaff from "../firebase/endpoints/adminStaff";
 import * as adminMembers from "../firebase/endpoints/adminMembers";
 import * as adminMoney from "../firebase/endpoints/adminMoney";
+import * as adminContent from "../firebase/endpoints/adminContent";
+import * as adminTutors from "../firebase/endpoints/adminTutors";
 import * as adminOps from "../firebase/endpoints/adminOps";
 import * as courses from "../firebase/endpoints/courses";
 import * as earning from "../firebase/endpoints/earning";
@@ -207,6 +209,20 @@ export const ROUTES: Record<string, Handler> = {
   "POST /_api/admin/android_key": adminOps.androidKeyPost,
   "GET /_api/admin/backup": adminOps.backupGet,
   "POST /_api/admin/tasks": adminOps.tasksPost,
+  "GET /_api/admin/news": adminContent.newsGet,
+  "POST /_api/admin/news_save": adminContent.newsSavePost,
+  "POST /_api/admin/news_delete": adminContent.newsDeletePost,
+  "GET /_api/admin/news_pictures": adminContent.newsPicturesGet,
+  "POST /_api/admin/news_picture_upload": adminContent.newsPictureUploadPost,
+  "POST /_api/admin/news_picture_save": adminContent.newsPictureSavePost,
+  "POST /_api/admin/news_picture_delete": adminContent.newsPictureDeletePost,
+  "GET /_api/admin/courses": adminContent.coursesGet,
+  "POST /_api/admin/course_decide": adminContent.courseDecidePost,
+  "GET /_api/admin/tutors": adminTutors.tutorsGet,
+  "POST /_api/admin/tutor_decide": adminTutors.tutorDecidePost,
+  "POST /_api/admin/tutor_fee": adminTutors.tutorFeePost,
+  "POST /_api/admin/tutor_grant": adminTutors.tutorGrantPost,
+  "GET /_api/admin/tutor_recruits": adminTutors.tutorRecruitsGet,
   "GET /_api/kp/summary": kp.kpSummaryEp,
   "POST /_api/kp/lock": kp.kpLock,
   "GET /_api/class/list": classes.classList,

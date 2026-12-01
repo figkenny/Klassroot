@@ -41,6 +41,7 @@ export const C = {
   financeCases: "financeCases",
   financeCaseMessages: "financeCaseMessages",
   newsPosts: "newsPosts",
+  newsPictures: "newsPictures",
   classroomPosts: "classroomPosts",
   classroomComments: "classroomComments",
   classroomAttempts: "classroomAttempts",

@@ -1,11 +1,11 @@
 # Porting status
 
-222 of 269 endpoints are ported to Firestore (generated from `worker/index.ts`; regenerate with `python3 scripts/porting_status.py`).
+236 of 269 endpoints are ported to Firestore (generated from `worker/index.ts`; regenerate with `python3 scripts/porting_status.py`).
 
 | Group | Ported | Remaining | Lines left |
 |---|---|---|---|
 | _realtime | 0 | 3 | 131 |
-| admin | 46 | 32 | 1524 |
+| admin | 60 | 18 | 943 |
 | ai | 0 | 6 | 257 |
 | auth | 7 | 0 | 0 |
 | bank | 2 | 0 | 0 |
@@ -43,7 +43,7 @@
 
 **_realtime**: _realtime/lastseen, _realtime/send, _realtime/token
 
-**admin**: admin/course_decide, admin/courses, admin/news, admin/news_delete, admin/news_picture_delete, admin/news_picture_save, admin/news_picture_upload, admin/news_pictures, admin/news_save, admin/pq_ai, admin/pq_overview, admin/pq_prices, admin/pq_questions, admin/pq_questions_delete, admin/pq_questions_save, admin/quiz, admin/quiz_ai, admin/quiz_bracket, admin/quiz_bracket, admin/quiz_questions, admin/sponsor, admin/sponsors, admin/tutor_decide, admin/tutor_fee, admin/tutor_grant, admin/tutor_recruits, admin/tutors, admin/video_image, admin/video_outline, admin/video_publish, admin/video_scenes, admin/video_upload
+**admin**: admin/pq_ai, admin/pq_overview, admin/pq_prices, admin/pq_questions, admin/pq_questions_delete, admin/pq_questions_save, admin/quiz, admin/quiz_ai, admin/quiz_bracket, admin/quiz_bracket, admin/quiz_questions, admin/sponsor, admin/sponsors, admin/video_image, admin/video_outline, admin/video_publish, admin/video_scenes, admin/video_upload
 
 **ai**: ai/class_questions, ai/classwork, ai/lesson, ai/questions, ai/research, ai/teach
 
