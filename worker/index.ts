@@ -344,7 +344,7 @@ export default {
     // the website: try the file, otherwise fall back to the app's start page (single-page app)
     const res = await env.ASSETS.fetch(request);
     if (res.status === 404 && request.method === "GET" && !url.pathname.includes(".")) {
-      return env.ASSETS.fetch(new Request(new URL("/", request.url), request));
+      return env.ASSETS.fetch(new Request(new URL("/app.html", request.url), request));
     }
     return res;
   },

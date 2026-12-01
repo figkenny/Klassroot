@@ -17,5 +17,7 @@ export default defineConfig(() => ({
   ],
   build: {
     assetsDir: "_assets",
+    // the app starts from app.html; the plain landing page index.html at the top of the repo is served as it is (Cloudflare Pages)
+    rollupOptions: { input: "app.html" },
   },
 }));
