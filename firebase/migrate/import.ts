@@ -11,7 +11,7 @@ import type { LedgerKind } from "../../helpers/schema";
 
 export type Row = Record<string, unknown>;
 export type Tables = Partial<Record<
-  "users" | "userPasswords" | "ledgerEntries" | "deposits" | "withdrawals" | "walletTransfers" | "bankAccounts" | "referrals" | "financeTeam" | "supportAgents" | "tutorApplications" | "fraudFlags" | "appSettings" | "classrooms" | "classroomEnrollments" | "courses" | "courseEnrollments" | "courseLessons" | "lessonProgress" | "certificates" | "kpLedger" | "kpLocks" | "tutorRecruitCommissions",
+  "users" | "userPasswords" | "ledgerEntries" | "deposits" | "withdrawals" | "walletTransfers" | "bankAccounts" | "referrals" | "financeTeam" | "supportAgents" | "tutorApplications" | "fraudFlags" | "appSettings" | "classrooms" | "classroomEnrollments" | "courses" | "courseEnrollments" | "courseLessons" | "lessonProgress" | "certificates" | "kpLedger" | "kpLocks" | "tutorRecruitCommissions" | "giftVouchers" | "voucherCashouts" | "refundRequests" | "examAttempts",
   Row[]
 >>;
 
@@ -66,6 +66,8 @@ export function buildPlan(tables: Tables): Plan {
     w.balanceKobo += amt;
     if (DEPOSIT_KINDS.includes(kind)) w.depositsKobo += amt;
     if (SPENT_KINDS.includes(kind)) w.spentKobo -= amt;
+    if (kind === "voucher_redeem") w.voucherRedeemedKobo = (w.voucherRedeemedKobo ?? 0) + amt;
+    if (kind === "voucher_cashout") w.voucherCashedKobo = (w.voucherCashedKobo ?? 0) - amt;
     wallets.set(uid, w);
     add(`${C.ledger}/L${e.id}`, { userId: uid, kind, amountKobo: amt, note: e.note ?? null, externalTxId: e.externalTxId ?? null, provider: e.provider ?? null, createdAt: e.createdAt });
   }
@@ -104,8 +106,20 @@ export function buildPlan(tables: Tables): Plan {
   for (const k of rows(tables, "kpLocks")) add(`${C.kpLocks}/${k.id}`, { ...k, userId: num(k.userId), amount: num(k.amount) });
   for (const r of rows(tables, "tutorRecruitCommissions")) add(`${C.recruitCommissions}/${r.source}_${r.enrollmentId}_${r.part}`, { ...r });
 
+  const vouchers = rows(tables, "giftVouchers");
+  for (const v of vouchers) add(`${C.giftVouchers}/${v.code}`, { ...v, id: num(v.id) });
+  const cashouts = rows(tables, "voucherCashouts");
+  for (const c of cashouts) add(`${C.voucherCashouts}/${c.id}`, { ...c, id: num(c.id) });
+  const refunds = rows(tables, "refundRequests");
+  for (const r of refunds) {
+    add(`${C.refundRequests}/${r.id}`, { ...r, id: num(r.id) });
+    if (r.status === "pending") add(`${C.refundPending}/${r.studentId}_${r.kind}_${r.targetId}`, { requestId: num(r.id) });
+  }
+  for (const a of rows(tables, "examAttempts")) add(`${C.examAttempts}/${a.id}`, { ...a, id: num(a.id) });
+  const kpLocks = rows(tables, "kpLocks");
+
   // next free number for each kind of record that gets numeric IDs
-  for (const [name, rs] of [["users", users], ["deposits", deposits], ["withdrawals", withdrawals], ["walletTransfers", transfers], ["classEnrollments", classEnrolls], ["courseEnrollments", courseEnrolls]] as const) {
+  for (const [name, rs] of [["users", users], ["deposits", deposits], ["withdrawals", withdrawals], ["walletTransfers", transfers], ["classEnrollments", classEnrolls], ["courseEnrollments", courseEnrolls], ["giftVouchers", vouchers], ["voucherCashouts", cashouts], ["refundRequests", refunds], ["kpLocks", kpLocks]] as const) {
     add(`counters/${name}`, { next: maxId(rs) + 1 });
   }
   return { docs, counts, wallets, problems };

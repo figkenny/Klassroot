@@ -74,3 +74,16 @@ export async function kpAvailable(ctx: Ctx, userId: number): Promise<number> {
   return Math.max(0, b.v - l.v);
 }
 export { kpDiscount, KP_KOBO_PER_KP };
+
+// A refunded student: take back the commissions that came from that enrollment. Returns the ledger entries and queues the status changes.
+export async function reverseRecruitEntries(tx: Tx, source: RecruitSource, enrollmentId: number): Promise<LedgerInput[]> {
+  const rows = await tx.query<{ recruiterId: number; tutorId: number; commissionKobo: number; title: string; status: string }>(C.recruitCommissions, { where: [["source", "==", source], ["enrollmentId", "==", enrollmentId], ["status", "==", "paid"]], limit: 20 });
+  const out: LedgerInput[] = [];
+  for (const r of rows) {
+    tx.write({ type: "update", path: r.path, data: { status: "reversed", reversedAt: new Date() } });
+    out.push({ userId: r.data.recruiterId, kind: "refund_clawback", amountKobo: -r.data.commissionKobo, note: `Tutor commission taken back (refund): ${r.data.title}`.slice(0, 120) });
+    // the tutor paid this commission out of their earning, so give it back
+    if (source !== "fee") out.push({ userId: r.data.tutorId, kind: source === "class" ? "classroom_earning" : "course_earning", amountKobo: r.data.commissionKobo, note: `Recruiter commission returned (refund): ${r.data.title}`.slice(0, 120) });
+  }
+  return out;
+}

@@ -31,6 +31,12 @@ export const C = {
   courseLessons: "courseLessons",
   lessonProgress: "lessonProgress",
   certificates: "certificates",
+  refundRequests: "refundRequests",
+  refundPending: "refundPending",
+  examAttempts: "examAttempts",
+  giftVouchers: "giftVouchers",
+  voucherAttempts: "voucherAttempts",
+  voucherCashouts: "voucherCashouts",
 } as const;
 
 export const id = {

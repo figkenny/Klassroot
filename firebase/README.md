@@ -34,6 +34,13 @@ secrets live in Cloudflare. See `docs/FIREBASE_MIGRATION_PLAN.md` and `docs/FIRE
 - Known small race: a member's available Klassroot Points are read just before the transaction, so two enrollments at the same instant could spend the same points.
 - Not ported yet in this group: class/course create, edit, list, lessons, posts, assessments, exams (start/submit), refunds, reviews, uploads.
 
+## Done (Phase 4c: wallet extras)
+- `refunds.ts` (request, my refunds, admin decision; reverses tutor earning and recruiter commission exactly; the one place a negative balance is allowed), `vouchers.ts` (buy, cancel, redeem, cash-out, list), `finance.ts` (`finance/pay`), `banks.ts`, `kp/lock`.
+- Gift-voucher cash-out limits come from two running totals kept on the wallet (`voucherRedeemedKobo`, `voucherCashedKobo`), updated in the same transaction.
+- `counters.ts` fixed: asking for several numbers from one counter in one transaction now gives consecutive numbers.
+- Tests: `firebase/test/wallet.test.ts` (11 tests).
+- Waiting for the points engine (scheduled job): `kp/summary`.
+
 ## Done (Phase 5a: data move)
 - `migrate/export.sh` (old database → JSON files), `migrate/import.ts` + `migrate/cli.ts` (checks, `--dry-run`, writes, then proves every wallet equals its ledger history). Safe to re-run.
 - Tests: `firebase/test/migrate.test.ts` (8 tests). Step-by-step: `docs/DEPLOY_CHECKLIST.md`.
@@ -63,5 +70,5 @@ FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY, JWT_SECRET, PA
 
 ## Run the tests
 The test bundle swaps in small stand-ins for `jose`, `bcryptjs` and `superjson` when the package registry is unreachable:
-`esbuild firebase/test/<auth|money|account|migrate|learning>.test.ts --bundle --platform=node --format=esm --alias:superjson=./firebase/test/shims/superjson.ts --alias:bcryptjs=./firebase/test/shims/bcryptjs.ts --alias:jose=./firebase/test/shims/jose.ts --outfile=/tmp/t.mjs && node /tmp/t.mjs`
+`esbuild firebase/test/<auth|money|account|migrate|learning|wallet>.test.ts --bundle --platform=node --format=esm --alias:superjson=./firebase/test/shims/superjson.ts --alias:bcryptjs=./firebase/test/shims/bcryptjs.ts --alias:jose=./firebase/test/shims/jose.ts --outfile=/tmp/t.mjs && node /tmp/t.mjs`
 (With the real packages installed, `npx tsx firebase/test/auth.test.ts` works.)

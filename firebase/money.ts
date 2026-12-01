@@ -18,7 +18,7 @@ export const SPENT_KINDS: LedgerKind[] = [
   "transfer_out", "voucher_purchase", "voucher_refund", "voucher_cashout", "pq_subscription",
 ];
 
-export type WalletDoc = { userId: number; balanceKobo: number; depositsKobo: number; spentKobo: number; updatedAt: Date };
+export type WalletDoc = { userId: number; balanceKobo: number; depositsKobo: number; spentKobo: number; updatedAt: Date; voucherRedeemedKobo?: number; voucherCashedKobo?: number };
 export type LedgerInput = {
   userId: number;
   kind: LedgerKind;
@@ -52,6 +52,9 @@ export const applyToWallet = (w: WalletDoc, e: Pick<LedgerInput, "kind" | "amoun
   balanceKobo: w.balanceKobo + e.amountKobo,
   depositsKobo: w.depositsKobo + (DEPOSIT_KINDS.includes(e.kind) ? e.amountKobo : 0),
   spentKobo: w.spentKobo - (SPENT_KINDS.includes(e.kind) ? e.amountKobo : 0),
+  // gift money a member redeemed, and how much of it they already cashed out (used to limit the next cash-out)
+  voucherRedeemedKobo: (w.voucherRedeemedKobo ?? 0) + (e.kind === "voucher_redeem" ? e.amountKobo : 0),
+  voucherCashedKobo: (w.voucherCashedKobo ?? 0) - (e.kind === "voucher_cashout" ? e.amountKobo : 0),
   updatedAt: now,
 });
 

@@ -4,6 +4,7 @@ import { makeCtx, type Ctx, type Env } from "../firebase/context";
 import * as auth from "../firebase/endpoints/auth";
 import * as account from "../firebase/endpoints/account";
 import * as learning from "../firebase/endpoints/learning";
+import * as wallet from "../firebase/endpoints/wallet";
 import * as money from "../firebase/endpoints/money";
 
 type Handler = (request: Request, ctx: Ctx) => Promise<Response>;
@@ -24,6 +25,18 @@ export const ROUTES: Record<string, Handler> = {
   "POST /_api/course/enroll": learning.courseEnroll,
   "POST /_api/course/exam_pay": learning.examPay,
   "POST /_api/course/certificate_pay": learning.certificatePay,
+  "POST /_api/finance/pay": wallet.financePay,
+  "POST /_api/refund/request": wallet.refundRequest,
+  "GET /_api/refund/mine": wallet.refundMine,
+  "POST /_api/admin/refund_decide": wallet.adminRefundDecide,
+  "GET /_api/bank/list": wallet.bankList,
+  "POST /_api/bank/resolve": wallet.bankResolve,
+  "POST /_api/voucher/buy": wallet.voucherBuy,
+  "POST /_api/voucher/cancel": wallet.voucherCancel,
+  "POST /_api/voucher/cashout": wallet.voucherCashout,
+  "GET /_api/voucher/mine": wallet.voucherMine,
+  "POST /_api/voucher/redeem": wallet.voucherRedeem,
+  "POST /_api/kp/lock": wallet.kpLock,
   "POST /_api/employer/pay": money.pay,
   "POST /_api/employer/pay_verify": money.payVerify,
   "POST /_api/paystack/webhook": money.paystackWebhook,
