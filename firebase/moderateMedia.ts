@@ -1,7 +1,8 @@
 // Klassroot does not allow adult content in chats. Every photo (and the preview frames of every video) is checked by an AI model
 // before the message is sent. If the check can't run, the message is NOT sent (fail closed), exactly as before.
-// Needs the secret ANTHROPIC_API_KEY. Setting MEDIA_CHECK to "off" switches the check off on purpose (not recommended).
+// Needs the secret GEMINI_API_KEY (free tier) or ANTHROPIC_API_KEY. Setting MEDIA_CHECK to "off" switches the check off on purpose (not recommended).
 import { HttpError } from "../helpers/HttpError";
+import { geminiGenerate, hasAi } from "./ai";
 import type { Ctx } from "./context";
 import { getInfo, readAll } from "./storage";
 
@@ -25,15 +26,18 @@ export async function assertPhotoAllowed(ctx: Ctx, key: string, ownerId: number,
   if (!info.exists) throw new HttpError(400, `The ${what} didn't finish uploading. Try again.`);
   if (ctx.env.MEDIA_CHECK === "off") return;
   const unavailable = () => new HttpError(503, `We couldn't check your ${what} right now, so it wasn't sent. Please try again in a little while.`);
-  if (!ctx.env.ANTHROPIC_API_KEY) throw unavailable();
+  if (!hasAi(ctx)) throw unavailable();
   const bytes = await readAll(ctx, { visibility: "private", filename: key });
   if (!bytes) throw unavailable();
 
   let text = "";
   try {
+    if (ctx.env.GEMINI_API_KEY) {
+      text = (await geminiGenerate(ctx, { system: INSTRUCTIONS, parts: [{ inlineData: { mimeType: "image/jpeg", data: toBase64(bytes) } }, { text: "Is this adult content? Reply with the JSON only." }], maxTokens: 60 })).text;
+    } else {
     const res = await ctx.fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
-      headers: { "content-type": "application/json", "x-api-key": ctx.env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
+      headers: { "content-type": "application/json", "x-api-key": ctx.env.ANTHROPIC_API_KEY as string, "anthropic-version": "2023-06-01" },
       body: JSON.stringify({
         model: "claude-haiku-5-5",
         max_tokens: 60,
@@ -44,6 +48,7 @@ export async function assertPhotoAllowed(ctx: Ctx, key: string, ownerId: number,
     if (!res.ok) throw new Error(`check failed ${res.status}`);
     const body = (await res.json()) as { content?: { type: string; text?: string }[] };
     text = (body.content ?? []).filter((c) => c.type === "text").map((c) => c.text ?? "").join("");
+    }
   } catch (e) {
     console.error("media check failed", e);
     throw unavailable();

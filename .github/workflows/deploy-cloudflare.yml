@@ -3,7 +3,7 @@
 # Repository secrets needed:
 #   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID  (from Cloudflare)
 #   FIREBASE_SERVICE_ACCOUNT                      (already there)
-#   PAYSTACK_SECRET_KEY, ADMIN_SETUP_KEY, ANTHROPIC_API_KEY (Tutor Assistant), RESEND_API_KEY (emails)   (optional, set when you have them)
+#   PAYSTACK_SECRET_KEY, ADMIN_SETUP_KEY, GEMINI_API_KEY or ANTHROPIC_API_KEY (Tutor Assistant, photo check), RESEND_API_KEY (emails)   (optional, set when you have them)
 # JWT_SECRET is made from the Firebase key, so it stays the same on every deploy.
 name: Deploy to Cloudflare
 on:
@@ -70,17 +70,19 @@ jobs:
           KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           PAYSTACK: ${{ secrets.PAYSTACK_SECRET_KEY }}
           ADMIN: ${{ secrets.ADMIN_SETUP_KEY }}
+          GEMINI: ${{ secrets.GEMINI_API_KEY }}
           ANTHROPIC: ${{ secrets.ANTHROPIC_API_KEY }}
           RESEND: ${{ secrets.RESEND_API_KEY }}
         run: |
           test -n "$KEY" || { echo "The secret FIREBASE_SERVICE_ACCOUNT is empty."; exit 1; }
           JWT="$(printf '%s' "$KEY" | jq -r .private_key | openssl dgst -sha256 -hmac "klassroot-jwt-v1" -hex | awk '{print $NF}')"
           echo "::add-mask::$JWT"
-          jq -n --arg key "$KEY" --arg jwt "$JWT" --arg paystack "$PAYSTACK" --arg admin "$ADMIN" --arg anthropic "$ANTHROPIC" --arg resend "$RESEND" '
+          jq -n --arg key "$KEY" --arg jwt "$JWT" --arg paystack "$PAYSTACK" --arg admin "$ADMIN" --arg gemini "$GEMINI" --arg anthropic "$ANTHROPIC" --arg resend "$RESEND" '
             ($key | fromjson) as $k
             | {FIREBASE_PROJECT_ID: $k.project_id, FIREBASE_CLIENT_EMAIL: $k.client_email, FIREBASE_PRIVATE_KEY: $k.private_key, JWT_SECRET: $jwt}
             + (if $paystack != "" then {PAYSTACK_SECRET_KEY: $paystack} else {} end)
             + (if $admin != "" then {ADMIN_SETUP_KEY: $admin} else {} end)
+            + (if $gemini != "" then {GEMINI_API_KEY: $gemini} else {} end)
             + (if $anthropic != "" then {ANTHROPIC_API_KEY: $anthropic} else {} end)
             + (if $resend != "" then {RESEND_API_KEY: $resend} else {} end)' > "$RUNNER_TEMP/secrets.json"
           npx wrangler secret bulk "$RUNNER_TEMP/secrets.json"

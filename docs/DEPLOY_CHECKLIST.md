@@ -42,3 +42,6 @@ The free plan only allows ~10 ms of work per request; checking an old-style (bcr
 3. In Cloudflare add the variable `FIREBASE_API_KEY` with that key.
 4. GitHub → Actions → **Move passwords to Firebase Auth** → run "check", then "move". Everybody keeps their current password.
 Until step 3 is done the app keeps using the old way (works on a paid plan only).
+
+## Tutor Assistant and chat photo check (AI)
+Use **Google Gemini** (free tier): get a key at aistudio.google.com/apikey and save it as the GitHub secret `GEMINI_API_KEY`, then run "Deploy to Cloudflare". (Or `ANTHROPIC_API_KEY` for Claude. If both are set, Gemini is used.)

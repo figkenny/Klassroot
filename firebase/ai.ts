@@ -1,5 +1,5 @@
-// The Tutor Assistant's AI calls (replaces @floot/ai). Uses the Anthropic API with the secret ANTHROPIC_API_KEY.
-// Default model claude-haiku-5-5 (fast and low cost); set AI_MODEL to change it. Tutors have a daily limit, admins none.
+// The Tutor Assistant's AI calls (replaces @floot/ai). Uses Google Gemini when the secret GEMINI_API_KEY is set (it has a free tier),
+// otherwise the Anthropic API with ANTHROPIC_API_KEY. Default models: gemini-2.5-flash / claude-haiku-5-5; set AI_MODEL to change it. Tutors have a daily limit, admins none.
 import { AI_DAILY_LIMIT } from "../helpers/aiParse";
 import { HttpError } from "../helpers/HttpError";
 import { C } from "./collections";
@@ -24,14 +24,60 @@ export async function requireAiAccess(ctx: Ctx, actor: Actor): Promise<void> {
 
 type Block = { type: string; text?: string; citations?: { url?: string }[] };
 
+export const hasAi = (ctx: Ctx) => !!(ctx.env.GEMINI_API_KEY || ctx.env.ANTHROPIC_API_KEY);
+
+type GeminiPart = { text?: string; inlineData?: { mimeType: string; data: string } };
+
+// One Gemini call. `parts` is the user's message (text and/or an image).
+export async function geminiGenerate(ctx: Ctx, a: { system: string; parts: GeminiPart[]; maxTokens: number; webSearch?: boolean }): Promise<{ text: string; sources: string[] }> {
+  const model = ctx.env.AI_MODEL || "gemini-2.5-flash";
+  const res = await ctx.fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-goog-api-key": ctx.env.GEMINI_API_KEY as string },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: a.system }] },
+      contents: [{ role: "user", parts: a.parts }],
+      generationConfig: { maxOutputTokens: a.maxTokens, ...(/2\.5/.test(model) ? { thinkingConfig: { thinkingBudget: 0 } } : {}) },
+      // the photo check must be able to look at adult pictures in order to refuse them
+      safetySettings: ["HARM_CATEGORY_HARASSMENT", "HARM_CATEGORY_HATE_SPEECH", "HARM_CATEGORY_SEXUALLY_EXPLICIT", "HARM_CATEGORY_DANGEROUS_CONTENT"].map((category) => ({ category, threshold: "BLOCK_NONE" })),
+      ...(a.webSearch ? { tools: [{ google_search: {} }] } : {}),
+    }),
+  });
+  if (res.status === 429) throw new HttpError(429, "The assistant is busy. Please wait a minute and try again.");
+  if (!res.ok) {
+    const detail = String(((await res.json().catch(() => ({}))) as { error?: { message?: string } }).error?.message ?? "").slice(0, 200);
+    console.error("gemini call refused", res.status, detail);
+    if (res.status === 401 || res.status === 403) throw new AiUnavailableError();
+    throw new HttpError(502, `The assistant couldn't finish that (${res.status}${detail ? `: ${detail}` : ""}). Please try again.`);
+  }
+  const body = (await res.json()) as { candidates?: { content?: { parts?: GeminiPart[] }; groundingMetadata?: { groundingChunks?: { web?: { uri?: string } }[] } }[] };
+  const cand = body.candidates?.[0];
+  const text = (cand?.content?.parts ?? []).map((p) => p.text ?? "").join("").trim();
+  const sources = Array.from(new Set((cand?.groundingMetadata?.groundingChunks ?? []).map((c) => c.web?.uri).filter((u): u is string => typeof u === "string"))).slice(0, 8);
+  return { text, sources };
+}
+
 // One model call. Returns the text and (when web search was on) the pages it used.
 export async function runAi(ctx: Ctx, args: { actor: Actor; kind: string; instructions: string; input: string; webSearch?: boolean; maxOutputTokens?: number }): Promise<{ text: string; sources: string[] }> {
-  if (!ctx.env.ANTHROPIC_API_KEY) throw new AiUnavailableError();
+  if (!hasAi(ctx)) throw new AiUnavailableError();
+  if (ctx.env.GEMINI_API_KEY) {
+    let out: { text: string; sources: string[] };
+    try {
+      out = await geminiGenerate(ctx, { system: args.instructions, parts: [{ text: args.input }], maxTokens: args.maxOutputTokens ?? 4000, webSearch: args.webSearch });
+    } catch (e) {
+      if (e instanceof HttpError) throw e;
+      console.error("ai call failed", e);
+      throw new HttpError(502, "The assistant couldn't finish that. Please try again.");
+    }
+    if (!out.text) throw new HttpError(502, "The assistant didn't return an answer. Please try again.");
+    await ctx.fs.set(`${C.aiUsage}/${crypto.randomUUID().replace(/-/g, "")}`, { userId: args.actor.id, kind: args.kind, createdAt: new Date() }).catch((e) => console.error("ai usage not recorded", e));
+    return out;
+  }
   let body: { content?: Block[] };
   try {
     const res = await ctx.fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
-      headers: { "content-type": "application/json", "x-api-key": ctx.env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
+      headers: { "content-type": "application/json", "x-api-key": ctx.env.ANTHROPIC_API_KEY as string, "anthropic-version": "2023-06-01" },
       body: JSON.stringify({
         model: ctx.env.AI_MODEL || "claude-haiku-5-5",
         max_tokens: args.maxOutputTokens ?? 4000,

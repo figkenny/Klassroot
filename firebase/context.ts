@@ -18,11 +18,12 @@ export type Env = FirebaseEnv & {
   FLUTTERWAVE_SECRET_KEY?: string;
   ADMIN_SETUP_KEY?: string;
   RESEND_API_KEY?: string; // email sending (password reset); see firebase/email.ts
-  ANTHROPIC_API_KEY?: string; // checks chat photos for adult content (firebase/moderateMedia.ts)
+  GEMINI_API_KEY?: string; // Google Gemini (free tier from aistudio.google.com/apikey); used first when set
+  ANTHROPIC_API_KEY?: string; // Anthropic alternative; both power the Tutor Assistant and the chat photo check (firebase/ai.ts, moderateMedia.ts)
   OPENAI_API_KEY?: string; // only for the Video studio's pictures (Anthropic has no picture maker); see firebase/adminVideo.ts
   IMAGE_MODEL?: string;
   IMAGE_MODEL_BETTER?: string;
-  AI_MODEL?: string; // optional: overrides the model used by the Tutor Assistant (default claude-haiku-5-5)
+  AI_MODEL?: string; // optional: overrides the model used by the Tutor Assistant (default gemini-2.5-flash with Gemini, claude-haiku-5-5 with Anthropic)
   ANDROID_KEYSTORE_B64?: string; // the Android app signing key (shown only to the admin, firebase/adminOps.ts)
   ANDROID_KEY_PASSWORD?: string;
   MEDIA_CHECK?: string; // set to "off" only to switch the adult-content check off on purpose
