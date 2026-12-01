@@ -32,7 +32,7 @@ export async function checkPassword(ctx: Ctx, emailLower: string, password: stri
   if (/INVALID_PASSWORD|EMAIL_NOT_FOUND|INVALID_LOGIN_CREDENTIALS|INVALID_EMAIL|MISSING_PASSWORD/.test(msg)) return false;
   if (/TOO_MANY_ATTEMPTS/.test(msg)) throw new HttpError(429, "Too many attempts. Please wait a few minutes and try again.");
   console.error("firebase sign-in check failed", res.status, msg);
-  throw new HttpError(503, "Sign-in is having a problem. Please try again in a moment.");
+  throw new HttpError(503, `Sign-in is having a problem (Firebase says: ${msg || res.status}). Please try again in a moment.`);
 }
 
 // Sets (or creates) the password and returns what to store in userSecrets.passwordHash.

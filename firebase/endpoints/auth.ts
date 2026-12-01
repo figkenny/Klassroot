@@ -1,3 +1,4 @@
+import { HttpError } from "../../helpers/HttpError";
 import superjson from "superjson";
 import { blockedMessage } from "../../helpers/accountStatus";
 import type { User } from "../../helpers/User";
@@ -65,7 +66,10 @@ export async function login(request: Request, ctx: Ctx): Promise<Response> {
     return res;
   } catch (e) {
     console.error("login failed", e);
-    return json({ message: "Authentication failed" }, 400);
+    if (e instanceof HttpError) return json({ message: e.message }, e.status);
+    // say what kind of problem it was, so a set-up mistake can be found without log files
+    const why = e instanceof Error ? e.message.slice(0, 160) : "";
+    return json({ message: why ? `Authentication failed (${why})` : "Authentication failed" }, 400);
   }
 }
 
