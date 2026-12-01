@@ -15,7 +15,7 @@ Suggested split for the 2 days: **Day 1 = steps 1 to 8** (everything works on a 
    - Required: `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`, `JWT_SECRET` (a NEW long random value; everyone is signed out once), `PAYSTACK_SECRET_KEY` (the rotated key), `ADMIN_SETUP_KEY`, `RESEND_API_KEY`.
    - Needed for the AI features (Tutor Assistant, photo/video checks, quiz question drafting): `ANTHROPIC_API_KEY`. Without it, photos and videos are refused.
    - Optional: `FLUTTERWAVE_SECRET_KEY`, `OPENAI_API_KEY` (video pictures), `ANDROID_KEYSTORE_B64` and `ANDROID_KEY_PASSWORD` (the Android key download), `AI_MODEL`.
-8. **Build and deploy to a test address**: `npm install && npm run build && npx wrangler deploy`. (Or connect the GitHub repo in Cloudflare: Workers & Pages → Create → Import a repository, branch `main`, build command `npm run build`, deploy command `npx wrangler deploy`.) Test at `klassroot.workers.dev` with real accounts: sign in, deposit, transfer, withdraw (small amounts), open chat in two browsers (live messages), run a small test quiz.
+8. **Build and deploy to a test address**: `npm install && npm run build && npx wrangler deploy`. (Or connect the GitHub repo in Cloudflare: Workers & Pages → Create → Import a repository, branch `main`, build command `npm run build`, deploy command `npx wrangler deploy`.) Test at `klassroot.klassroot.workers.dev` with real accounts: sign in, deposit, transfer, withdraw (small amounts), open chat in two browsers (live messages), run a small test quiz.
 
 **Day 2: switch over**
 

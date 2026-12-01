@@ -1,4 +1,4 @@
-# Builds the app and puts it live on Cloudflare (klassroot.workers.dev), then sets the Worker's secrets.
+# Builds the app and puts it live on Cloudflare (klassroot.klassroot.workers.dev), then sets the Worker's secrets.
 # Run by hand: GitHub → Actions → "Deploy to Cloudflare" → Run workflow.
 # Repository secrets needed:
 #   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID  (from Cloudflare)
@@ -84,4 +84,4 @@ jobs:
       - name: Check it answers
         run: |
           sleep 5
-          curl -fsS -o /dev/null -w "landing page: %{http_code}\n" https://klassroot.workers.dev/ || true
+          curl -fsS -o /dev/null -w "landing page: %{http_code}\n" https://klassroot.klassroot.workers.dev/ || true
