@@ -5,3 +5,6 @@ env.json
 static/__dev/android-signing-key.txt
 *.keystore
 *.jks
+
+# data exports (private)
+export/

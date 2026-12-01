@@ -28,6 +28,11 @@ secrets live in Cloudflare. See `docs/FIREBASE_MIGRATION_PLAN.md` and `docs/FIRE
 - Tests: `firebase/test/account.test.ts` (15 tests).
 - Import must create: `emailKeys/{key}` for every user, `counters/users` and `counters/deposits`, and `deposits.id`.
 
+## Done (Phase 5a: data move)
+- `migrate/export.sh` (old database → JSON files), `migrate/import.ts` + `migrate/cli.ts` (checks, `--dry-run`, writes, then proves every wallet equals its ledger history). Safe to re-run.
+- Tests: `firebase/test/migrate.test.ts` (8 tests). Step-by-step: `docs/DEPLOY_CHECKLIST.md`.
+- Only the tables ported so far are imported (users, passwords, ledger, deposits, withdrawals, transfers, bank accounts, referrals, finance/support teams, tutor applications, fraud flags, settings). Classes, courses etc. are added as they are ported.
+
 ## Not done in Phase 3 (known gaps)
 - Referral reward on a member's first deposit (`rewardReferral`) is not ported yet.
 - Notifications are saved but not pushed live to the phone (comes with the live-updates work).
@@ -53,5 +58,5 @@ FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY, JWT_SECRET, PA
 
 ## Run the tests
 The test bundle swaps in small stand-ins for `jose`, `bcryptjs` and `superjson` when the package registry is unreachable:
-`esbuild firebase/test/<auth|money|account>.test.ts --bundle --platform=node --format=esm --alias:superjson=./firebase/test/shims/superjson.ts --alias:bcryptjs=./firebase/test/shims/bcryptjs.ts --alias:jose=./firebase/test/shims/jose.ts --outfile=/tmp/t.mjs && node /tmp/t.mjs`
+`esbuild firebase/test/<auth|money|account|migrate>.test.ts --bundle --platform=node --format=esm --alias:superjson=./firebase/test/shims/superjson.ts --alias:bcryptjs=./firebase/test/shims/bcryptjs.ts --alias:jose=./firebase/test/shims/jose.ts --outfile=/tmp/t.mjs && node /tmp/t.mjs`
 (With the real packages installed, `npx tsx firebase/test/auth.test.ts` works.)

@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Writes one JSON file per table from the OLD (Floot/Postgres) database. Needs `psql` and the old database address:
+#   DATABASE_URL='postgres://...' ./firebase/migrate/export.sh ./export
+# The files hold passwords hashes and personal data: keep the folder private and never commit it (it is in .gitignore).
+set -euo pipefail
+OUT="${1:-./export}"; mkdir -p "$OUT"
+for pair in users:users userPasswords:user_passwords ledgerEntries:ledger_entries deposits:deposits withdrawals:withdrawals walletTransfers:wallet_transfers bankAccounts:bank_accounts referrals:referrals financeTeam:finance_team supportAgents:support_agents tutorApplications:tutor_applications fraudFlags:fraud_flags appSettings:app_settings; do
+  name="${pair%%:*}"; table="${pair##*:}"
+  psql "$DATABASE_URL" -At -c "select coalesce(json_agg(t), '[]'::json) from ${table} t" > "$OUT/$name.json"
+  echo "exported $table"
+done

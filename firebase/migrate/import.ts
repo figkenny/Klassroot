@@ -1,0 +1,122 @@
+// Moves the data out of the old SQL database into Firestore, and proves the money still adds up afterwards.
+//
+//   1. firebase/migrate/export.sh   writes one JSON file per table (needs the old database address; run on your computer)
+//   2. firebase/migrate/cli.ts      reads those files, checks them, writes to Firestore (--dry-run first!)
+//
+// Safe to run again: every document is written under a fixed ID, so a second run overwrites with the same data.
+import { C, id as docId } from "../collections";
+import type { Firestore, WriteOp } from "../firestore";
+import { DEPOSIT_KINDS, SPENT_KINDS, reconcileWallet, type WalletDoc } from "../money";
+import type { LedgerKind } from "../../helpers/schema";
+
+export type Row = Record<string, unknown>;
+export type Tables = Partial<Record<
+  "users" | "userPasswords" | "ledgerEntries" | "deposits" | "withdrawals" | "walletTransfers" | "bankAccounts" | "referrals" | "financeTeam" | "supportAgents" | "tutorApplications" | "fraudFlags" | "appSettings",
+  Row[]
+>>;
+
+const camel = (k: string) => k.replace(/_([a-z0-9])/g, (_, c: string) => c.toUpperCase());
+const DATE_KEY = /(At|Until|Date)$/;
+// Rows from the export have snake_case names and text dates; the app expects camelCase names and real dates.
+export const normalizeRow = (r: Row): Row =>
+  Object.fromEntries(Object.entries(r).map(([k, v]) => [camel(k), DATE_KEY.test(camel(k)) && typeof v === "string" ? new Date(v) : v]));
+const rows = (t: Tables, name: keyof Tables): Row[] => (t[name] ?? []).map(normalizeRow);
+const num = (v: unknown) => Number(v);
+
+export type Planned = { path: string; data: Record<string, unknown> };
+export type Plan = { docs: Planned[]; counts: Record<string, number>; wallets: Map<number, WalletDoc>; problems: string[] };
+
+export function buildPlan(tables: Tables): Plan {
+  const docs: Planned[] = [];
+  const counts: Record<string, number> = {};
+  const problems: string[] = [];
+  const add = (path: string, data: Record<string, unknown>) => {
+    docs.push({ path, data });
+    const c = path.split("/")[0];
+    counts[c] = (counts[c] ?? 0) + 1;
+  };
+  const maxId = (rs: Row[]) => rs.reduce((m, r) => Math.max(m, num(r.id)), 0);
+
+  const users = rows(tables, "users");
+  const userIds = new Set(users.map((u) => num(u.id)));
+  const seenEmails = new Map<string, number>();
+  for (const u of users) {
+    const email = String(u.email).trim().toLowerCase();
+    if (seenEmails.has(email)) problems.push(`Two users share the email ${email} (ids ${seenEmails.get(email)} and ${u.id})`);
+    seenEmails.set(email, num(u.id));
+    add(`${C.users}/${u.id}`, { id: num(u.id), email: String(u.email), emailLower: email, displayName: u.displayName, avatarUrl: u.avatarUrl ?? null, role: u.role ?? "user", accountType: u.accountType ?? "worker", suspendedUntil: u.suspendedUntil ?? null, suspensionReason: u.suspensionReason ?? null, removedAt: u.removedAt ?? null, removalReason: u.removalReason ?? null, createdAt: u.createdAt ?? null });
+    add(`${C.emailKeys}/${docId.emailKey(email)}`, { userId: num(u.id) });
+  }
+  const hashed = new Set<number>();
+  for (const p of rows(tables, "userPasswords")) {
+    hashed.add(num(p.userId));
+    add(`${C.userSecrets}/${p.userId}`, { passwordHash: p.passwordHash });
+  }
+  for (const u of users) if (!hashed.has(num(u.id))) problems.push(`User ${u.id} has no password hash (they will need "Forgot password")`);
+
+  // the wallet totals are worked out from the full ledger, exactly like the live code keeps them
+  const wallets = new Map<number, WalletDoc>();
+  const ledger = rows(tables, "ledgerEntries");
+  for (const e of ledger) {
+    const uid = num(e.userId);
+    if (!userIds.has(uid)) problems.push(`Ledger entry ${e.id} belongs to unknown user ${uid}`);
+    const kind = e.kind as LedgerKind;
+    const amt = num(e.amountKobo);
+    const w = wallets.get(uid) ?? { userId: uid, balanceKobo: 0, depositsKobo: 0, spentKobo: 0, updatedAt: new Date() };
+    w.balanceKobo += amt;
+    if (DEPOSIT_KINDS.includes(kind)) w.depositsKobo += amt;
+    if (SPENT_KINDS.includes(kind)) w.spentKobo -= amt;
+    wallets.set(uid, w);
+    add(`${C.ledger}/L${e.id}`, { userId: uid, kind, amountKobo: amt, note: e.note ?? null, externalTxId: e.externalTxId ?? null, provider: e.provider ?? null, createdAt: e.createdAt });
+  }
+  for (const w of wallets.values()) {
+    if (w.balanceKobo < 0) problems.push(`User ${w.userId} has a NEGATIVE balance (${w.balanceKobo} kobo) in the old data`);
+    add(`${C.wallets}/${w.userId}`, { ...w });
+  }
+
+  const deposits = rows(tables, "deposits");
+  for (const d of deposits) add(`${C.deposits}/${d.reference}`, { id: num(d.id), userId: num(d.userId), amountKobo: num(d.amountKobo), reference: d.reference, provider: d.provider ?? "paystack", status: d.status, createdAt: d.createdAt, processedAt: d.processedAt ?? null, providerTxId: d.providerTxId ?? null });
+  const withdrawals = rows(tables, "withdrawals");
+  for (const w of withdrawals) add(`${C.withdrawals}/${w.id}`, { ...w, id: num(w.id), userId: num(w.userId), amountKobo: num(w.amountKobo), feeKobo: num(w.feeKobo ?? 0) });
+  const transfers = rows(tables, "walletTransfers");
+  for (const t of transfers) add(`${C.walletTransfers}/${t.id}`, { ...t, id: num(t.id) });
+  for (const b of rows(tables, "bankAccounts")) add(`${C.bankAccounts}/${b.userId}_${b.bankCode}_${b.accountNumber}`, { ...b });
+  for (const r of rows(tables, "referrals")) add(`${C.referrals}/${r.referredId}`, { ...r });
+  for (const f of rows(tables, "financeTeam")) add(`${C.financeTeam}/${f.userId}`, { ...f, userId: num(f.userId) });
+  for (const s of rows(tables, "supportAgents")) add(`${C.supportAgents}/${s.userId}`, { ...s });
+  for (const a of rows(tables, "tutorApplications")) add(`${C.tutorApplications}/${a.userId}`, { ...a });
+  for (const f of rows(tables, "fraudFlags")) add(`${C.fraudFlags}/${f.id}`, { ...f, id: num(f.id) });
+  for (const s of rows(tables, "appSettings")) add(`${C.appSettings}/${s.key}`, { value: s.value });
+
+  // next free number for each kind of record that gets numeric IDs
+  for (const [name, rs] of [["users", users], ["deposits", deposits], ["withdrawals", withdrawals], ["walletTransfers", transfers]] as const) {
+    add(`counters/${name}`, { next: maxId(rs) + 1 });
+  }
+  return { docs, counts, wallets, problems };
+}
+
+// Writes the plan to Firestore in batches (a commit holds at most 500 writes).
+export async function writePlan(fs: Firestore, plan: Plan, opts: { batchSize?: number; onProgress?: (done: number, total: number) => void } = {}) {
+  const size = Math.min(opts.batchSize ?? 400, 500);
+  for (let i = 0; i < plan.docs.length; i += size) {
+    const ops: WriteOp[] = plan.docs.slice(i, i + size).map((d) => ({ type: "set", path: d.path, data: d.data }));
+    await fs.commit(ops);
+    opts.onProgress?.(Math.min(i + size, plan.docs.length), plan.docs.length);
+  }
+}
+
+export type Verification = { ok: boolean; mismatches: string[]; walletsChecked: number };
+// After writing: every wallet must match the SQL totals AND the ledger documents that are now in Firestore.
+export async function verifyImport(fs: Firestore, plan: Plan): Promise<Verification> {
+  const mismatches: string[] = [];
+  for (const expected of plan.wallets.values()) {
+    const r = await reconcileWallet(fs, expected.userId);
+    if (!r.ok) mismatches.push(`Wallet ${expected.userId} does not match its ledger: ${JSON.stringify({ wallet: r.wallet, fromLedger: r.fromLedger })}`);
+    if (r.wallet.balanceKobo !== expected.balanceKobo) mismatches.push(`Wallet ${expected.userId} balance ${r.wallet.balanceKobo} differs from the old database's ${expected.balanceKobo}`);
+  }
+  for (const [name, n] of Object.entries(plan.counts)) {
+    const got = (await fs.aggregate(name, {}, [{ alias: "n", count: true }])).n;
+    if (got < n) mismatches.push(`${name}: expected at least ${n} documents, found ${got}`);
+  }
+  return { ok: mismatches.length === 0, mismatches, walletsChecked: plan.wallets.size };
+}
