@@ -5,6 +5,8 @@ Branch `firebase-migration`. The live app is still the Floot version; nothing he
 Architecture: website and `/_api/*` run as one Cloudflare Worker (`worker/index.ts`); data lives in Firestore (project `klassroot`);
 secrets live in Cloudflare. See `docs/FIREBASE_MIGRATION_PLAN.md` and `docs/FIRESTORE_DATA_DESIGN.md`.
 
+See `docs/PORTING_STATUS.md` for the endpoint-by-endpoint list.
+
 ## Done (Phase 2)
 - `firebase/firestore.ts`: Firestore web-API client (read, query, sums/counts, writes, transactions with retry, service-account sign-in).
 - `firebase/session.ts`, `firebase/auth.ts`, `firebase/runEndpoint.ts`: session cookie, sign-in check, endpoint rules ("any", "member", "admin"...).
