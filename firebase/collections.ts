@@ -64,6 +64,12 @@ export const C = {
   quizRankings: "quizRankings",
   voucherAttempts: "voucherAttempts",
   voucherCashouts: "voucherCashouts",
+  messages: "messages",
+  chatGroups: "chatGroups",
+  chatGroupMembers: "chatGroupMembers",
+  groupMessages: "groupMessages",
+  chatReports: "chatReports",
+  staffAliases: "staffAliases",
 } as const;
 
 export const id = {

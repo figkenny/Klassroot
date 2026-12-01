@@ -16,6 +16,8 @@ export type Env = FirebaseEnv & {
   FLUTTERWAVE_SECRET_KEY?: string;
   ADMIN_SETUP_KEY?: string;
   RESEND_API_KEY?: string; // email sending (password reset); see firebase/email.ts
+  ANTHROPIC_API_KEY?: string; // checks chat photos for adult content (firebase/moderateMedia.ts)
+  MEDIA_CHECK?: string; // set to "off" only to switch the adult-content check off on purpose
 };
 
 // `fetch` is passed in (instead of used globally) so tests can stand in for Firestore and Paystack.

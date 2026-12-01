@@ -1,0 +1,24 @@
+import { schema as deleteSchema } from "../../endpoints/chat/delete_POST.schema";
+import { schema as editSchema } from "../../endpoints/chat/edit_POST.schema";
+import { schema as messagesSchema } from "../../endpoints/chat/messages_GET.schema";
+import { schema as peopleSchema } from "../../endpoints/chat/people_GET.schema";
+import { schema as photoSchema } from "../../endpoints/chat/photo_upload_POST.schema";
+import { schema as reactSchema } from "../../endpoints/chat/react_POST.schema";
+import { schema as readSchema } from "../../endpoints/chat/read_POST.schema";
+import { schema as reportSchema } from "../../endpoints/chat/report_POST.schema";
+import { schema as sendSchema } from "../../endpoints/chat/send_POST.schema";
+import { schema as videoSchema } from "../../endpoints/chat/video_upload_POST.schema";
+import { chatPeople, conversation, deleteMessage, editMessage, markConversationRead, photoUploadSlot, reactToMessage, reportMessage, sendMessage, videoUploadSlot } from "../chat";
+import type { Ctx } from "../context";
+import { runEndpoint } from "../runEndpoint";
+
+export const chatDelete = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "any", schema: deleteSchema }, (a, i) => deleteMessage(ctx, a, i.messageId));
+export const chatEdit = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "any", schema: editSchema }, (a, i) => editMessage(ctx, a, i));
+export const chatMessages = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "any", schema: messagesSchema }, (a, i) => conversation(ctx, a, i.withUserId));
+export const chatPeopleEp = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "any", schema: peopleSchema }, (a, i) => chatPeople(ctx, a, i.q));
+export const chatPhotoUpload = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "any", schema: photoSchema }, (a, i) => photoUploadSlot(ctx, a, i.sizeBytes));
+export const chatReact = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "any", schema: reactSchema }, (a, i) => reactToMessage(ctx, a, i));
+export const chatRead = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "any", schema: readSchema }, (a, i) => markConversationRead(ctx, a, i.withUserId));
+export const chatReport = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "any", schema: reportSchema }, (a, i) => reportMessage(ctx, a, i));
+export const chatSend = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "any", schema: sendSchema }, (a, i) => sendMessage(ctx, a, i));
+export const chatVideoUpload = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "any", schema: videoSchema }, (a, i) => videoUploadSlot(ctx, a, i));

@@ -1,6 +1,6 @@
 # Porting status
 
-156 of 269 endpoints are ported to Firestore (generated from `worker/index.ts`; regenerate with `python3 scripts/porting_status.py`).
+176 of 269 endpoints are ported to Firestore (generated from `worker/index.ts`; regenerate with `python3 scripts/porting_status.py`).
 
 | Group | Ported | Remaining | Lines left |
 |---|---|---|---|
@@ -9,13 +9,13 @@
 | ai | 0 | 6 | 257 |
 | auth | 7 | 0 | 0 |
 | bank | 2 | 0 | 0 |
-| chat | 0 | 10 | 406 |
+| chat | 10 | 0 | 0 |
 | root | 1 | 3 | 114 |
 | class | 22 | 0 | 0 |
 | course | 20 | 0 | 0 |
 | employer | 6 | 0 | 0 |
 | finance | 7 | 0 | 0 |
-| group | 0 | 10 | 379 |
+| group | 10 | 0 | 0 |
 | income | 2 | 0 | 0 |
 | invite | 4 | 0 | 0 |
 | jobs | 8 | 0 | 0 |
@@ -47,11 +47,7 @@
 
 **ai**: ai/class_questions, ai/classwork, ai/lesson, ai/questions, ai/research, ai/teach
 
-**chat**: chat/delete, chat/edit, chat/messages, chat/people, chat/photo_upload, chat/react, chat/read, chat/report, chat/send, chat/video_upload
-
 **root**: claim, claim, setup
-
-**group**: group/create, group/detail, group/join, group/join_preview, group/link, group/list, group/members, group/message, group/react, group/send
 
 **kp**: kp/summary
 

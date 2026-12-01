@@ -99,3 +99,11 @@ The test bundle swaps in small stand-ins for `jose`, `bcryptjs` and `superjson` 
 
 ## Done: study (lesson quizzes, spaced review, progress)
 - `firebase/study.ts`. Tests: `study.test.ts` (4). One answer is saved at a time; a wrong answer schedules a review card.
+
+## Done: direct chat and chat groups (20 endpoints)
+- `firebase/chat.ts`, `chatCommon.ts`, `groups.ts`, `moderateMedia.ts`. Tests: `chat.test.ts` (12).
+- Messages are `messages/{id}` and `groupMessages/{id}`. Reactions are stored on the message itself (one per person), so a chat loads without extra reads. A group keeps its member count and last message on its own document for the list screen.
+- **Photos and videos are checked for adult content before sending**, as before. The check now calls the Anthropic API, so it needs the Cloudflare secret `ANTHROPIC_API_KEY`. Without it photos and videos are refused (fails closed). `MEDIA_CHECK=off` switches the check off on purpose; do not set it for real use.
+- Live pushes (`channels.user`) are still a no-op until the realtime step; the app shows new messages when it next loads or polls.
+- Last-seen time reads each person's newest session; searching people by name reads up to 3000 users. Both are fine at today's size and can be tightened later.
+- New indexes added to `firestore.indexes.json` (messages by pair/participants/sender/recipient, groupMessages, chatGroupMembers). Deploy them before testing chat.

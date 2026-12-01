@@ -10,6 +10,8 @@ import * as tutor from "../firebase/endpoints/tutor";
 import * as misc from "../firebase/endpoints/misc";
 import * as profile from "../firebase/endpoints/profile";
 import * as classes from "../firebase/endpoints/classes";
+import * as chat from "../firebase/endpoints/chat";
+import * as groups from "../firebase/endpoints/groups";
 import * as courses from "../firebase/endpoints/courses";
 import * as earning from "../firebase/endpoints/earning";
 import * as jobs from "../firebase/endpoints/jobs";
@@ -135,6 +137,26 @@ export const ROUTES: Record<string, Handler> = {
   "GET /_api/study/attempt": study.studyAttempt,
   "GET /_api/study/review": study.studyReview,
   "POST /_api/study/review_answer": study.studyReviewAnswer,
+  "POST /_api/chat/delete": chat.chatDelete,
+  "POST /_api/chat/edit": chat.chatEdit,
+  "GET /_api/chat/messages": chat.chatMessages,
+  "GET /_api/chat/people": chat.chatPeopleEp,
+  "POST /_api/chat/photo_upload": chat.chatPhotoUpload,
+  "POST /_api/chat/react": chat.chatReact,
+  "POST /_api/chat/read": chat.chatRead,
+  "POST /_api/chat/report": chat.chatReport,
+  "POST /_api/chat/send": chat.chatSend,
+  "POST /_api/chat/video_upload": chat.chatVideoUpload,
+  "POST /_api/group/create": groups.groupCreate,
+  "GET /_api/group/detail": groups.groupDetailEp,
+  "POST /_api/group/join": groups.groupJoin,
+  "GET /_api/group/join_preview": groups.groupJoinPreview,
+  "POST /_api/group/link": groups.groupLinkEp,
+  "GET /_api/group/list": groups.groupList,
+  "POST /_api/group/members": groups.groupMembers,
+  "POST /_api/group/message": groups.groupMessage,
+  "POST /_api/group/react": groups.groupReact,
+  "POST /_api/group/send": groups.groupSend,
   "GET /_api/class/list": classes.classList,
   "GET /_api/class/mine": classes.classMine,
   "POST /_api/class/create": classes.classCreate,

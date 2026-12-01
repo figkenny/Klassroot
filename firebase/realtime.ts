@@ -5,4 +5,4 @@ import type { Ctx } from "./context";
 export async function publish(_ctx: Ctx, _channel: string, _payload: unknown): Promise<void> {
   /* realtime phase */
 }
-export const channels = { classroom: (id: number) => `classroom:${id}` };
+export const channels = { classroom: (id: number) => `classroom:${id}`, user: (id: number | string) => `user:${id}` };
