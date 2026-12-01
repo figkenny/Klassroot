@@ -114,7 +114,7 @@ The test bundle swaps in small stand-ins for `jose`, `bcryptjs` and `superjson` 
 - The points screen re-computes today's score on each visit (as before); this is the heaviest read in the app, so cache it if Firestore reads become a cost.
 - New: `kpDays` is part of the data move (export, import, `kpDays/{day}` with `emitted`), plus two indexes.
 
-## Done: admin (so far 65 of 77 endpoints)
+## Done: admin (so far 73 of 77 endpoints)
 - `adminStaff.ts` (support and finance teams, private identities, settings, audit log, points overview), `adminMembers.ts` (member list and detail, suspend/lift/remove, reset link, money per member), `adminMoney.ts` (dashboard, owner earnings, deposit/payout lists, owner withdrawals, refund list), `adminOps.ts` (gift vouchers, job disputes, chat reports, bulk invite import, Android key, backup), `adminContent.ts` (news, news pictures, course approval), `adminTutors.ts` (tutor applications, fees, grant/remove, recruits). Tests: `adminStaff`, `adminMembers`, `adminMoney`, `adminOps`, `adminContent`, `adminTutors`.
 - New data in the move: `newsPictures`. The Tutor Assistant (AI review) is not connected: a waiting application goes to the admins after the review time, as before when the Assistant was unsure.
 - The Android signing key now lives in two Cloudflare secrets (`ANDROID_KEYSTORE_B64`, `ANDROID_KEY_PASSWORD`) instead of the database. The admin page's backup only suits a small database (5,000 rows per collection, in one request); use `migrate/export.sh` for a full copy. Posting tasks stays retired (answers "no longer offered").
@@ -122,3 +122,7 @@ The test bundle swaps in small stand-ins for `jose`, `bcryptjs` and `superjson` 
 - Manual bank-transfer deposits are no longer offered: the admin screen shows none and approving one answers "not used any more". Imported manual deposits were stored as Paystack deposits.
 - Several admin lists read whole collections (earnings, money per member, withdrawable total, points overview). That is fine for an admin who opens them occasionally; do not put them on a page that refreshes itself.
 - New data in the move: `ownerWithdrawals` and `invites`.
+
+## Done: AI helper and past-questions admin
+- `ai.ts` is the one place that talks to the AI (Anthropic API, secret `ANTHROPIC_API_KEY`, default model `claude-haiku-5-5`, optional `AI_MODEL`). Tutors keep their daily limit (30), admins have none; every call is logged in `aiUsage`. Web search is used only where the old code asked for it.
+- `adminPq.ts` (prices, overview, question bank, AI drafts) and `adminQuiz.ts` (quiz questions list, AI drafts). Changing the bank clears `pqCatalog/main`, so the student catalog is rebuilt on the next visit.

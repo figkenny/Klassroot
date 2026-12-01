@@ -18,6 +18,7 @@ import * as adminMembers from "../firebase/endpoints/adminMembers";
 import * as adminMoney from "../firebase/endpoints/adminMoney";
 import * as adminContent from "../firebase/endpoints/adminContent";
 import * as adminTutors from "../firebase/endpoints/adminTutors";
+import * as adminPq from "../firebase/endpoints/adminPq";
 import * as adminOps from "../firebase/endpoints/adminOps";
 import * as courses from "../firebase/endpoints/courses";
 import * as earning from "../firebase/endpoints/earning";
@@ -223,6 +224,14 @@ export const ROUTES: Record<string, Handler> = {
   "POST /_api/admin/tutor_fee": adminTutors.tutorFeePost,
   "POST /_api/admin/tutor_grant": adminTutors.tutorGrantPost,
   "GET /_api/admin/tutor_recruits": adminTutors.tutorRecruitsGet,
+  "GET /_api/admin/pq_overview": adminPq.pqOverviewGet,
+  "POST /_api/admin/pq_prices": adminPq.pqPricesPost,
+  "GET /_api/admin/pq_questions": adminPq.pqQuestionsGet,
+  "POST /_api/admin/pq_questions_save": adminPq.pqQuestionsSavePost,
+  "POST /_api/admin/pq_questions_delete": adminPq.pqQuestionsDeletePost,
+  "POST /_api/admin/pq_ai": adminPq.pqAiPost,
+  "POST /_api/admin/quiz_ai": adminPq.quizAiPost,
+  "GET /_api/admin/quiz_questions": adminPq.quizQuestionsGet,
   "GET /_api/kp/summary": kp.kpSummaryEp,
   "POST /_api/kp/lock": kp.kpLock,
   "GET /_api/class/list": classes.classList,

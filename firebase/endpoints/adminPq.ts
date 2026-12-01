@@ -1,0 +1,20 @@
+import { schema as pricesSchema } from "../../endpoints/admin/pq_prices_POST.schema";
+import { schema as listSchema } from "../../endpoints/admin/pq_questions_GET.schema";
+import { schema as saveSchema } from "../../endpoints/admin/pq_questions_save_POST.schema";
+import { schema as deleteSchema } from "../../endpoints/admin/pq_questions_delete_POST.schema";
+import { schema as pqAiSchema } from "../../endpoints/admin/pq_ai_POST.schema";
+import { schema as quizAiSchema } from "../../endpoints/admin/quiz_ai_POST.schema";
+import { schema as quizQuestionsSchema } from "../../endpoints/admin/quiz_questions_GET.schema";
+import { deletePqQuestions, pqAiDraft, pqBankList, pqOverview, savePqQuestions, setPqPrices } from "../adminPq";
+import { quizAiDraft, quizQuestionList } from "../adminQuiz";
+import type { Ctx } from "../context";
+import { runEndpoint } from "../runEndpoint";
+
+export const pqOverviewGet = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "admin" }, () => pqOverview(ctx));
+export const pqPricesPost = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "admin", schema: pricesSchema }, (a, i) => setPqPrices(ctx, a, i));
+export const pqQuestionsGet = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "admin", schema: listSchema }, (_a, i) => pqBankList(ctx, i));
+export const pqQuestionsSavePost = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "admin", schema: saveSchema }, (a, i) => savePqQuestions(ctx, a, i));
+export const pqQuestionsDeletePost = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "admin", schema: deleteSchema }, (a, i) => deletePqQuestions(ctx, a, i.ids));
+export const pqAiPost = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "admin", schema: pqAiSchema }, (a, i) => pqAiDraft(ctx, a, i));
+export const quizAiPost = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "admin", schema: quizAiSchema }, (a, i) => quizAiDraft(ctx, a, i));
+export const quizQuestionsGet = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "admin", schema: quizQuestionsSchema }, (_a, i) => quizQuestionList(ctx, i.competitionId));

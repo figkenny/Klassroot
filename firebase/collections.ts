@@ -20,6 +20,7 @@ export const C = {
   bankAccounts: "bankAccounts",
   auditLog: "auditLog",
   invites: "invites",
+  aiUsage: "aiUsage",
   emailKeys: "emailKeys",
   referrals: "referrals",
   tutorApplications: "tutorApplications",
