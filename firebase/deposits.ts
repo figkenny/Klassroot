@@ -41,7 +41,7 @@ export async function startDeposit(ctx: Ctx, user: { id: number; email: string }
 // The ONLY way online deposits turn into balance. It never trusts the browser or the webhook body: it asks Paystack directly,
 // then checks the reference, currency and amount. Safe to call many times (webhook + return page): a deposit is credited exactly once,
 // because the ledger entry has a fixed ID ("deposit_<reference>") that can only be created once.
-export async function confirmDeposit(ctx: Ctx, reference: string): Promise<DepositCheck> {
+export async function confirmDeposit(ctx: Ctx, reference: string, why: string[] = []): Promise<DepositCheck> {
   const path = `${C.deposits}/${reference}`;
   const dep = await ctx.fs.get<DepositDoc>(path);
   if (!dep || dep.data.provider !== "paystack") return "unknown";
@@ -54,11 +54,16 @@ export async function confirmDeposit(ctx: Ctx, reference: string): Promise<Depos
   } catch (e) {
     // 404 = the customer hasn't started paying yet; anything else is a temporary problem
     if (!(e instanceof HttpError) || e.status !== 404) console.error("deposit verify failed", e);
+    why.push(`Paystack check: ${e instanceof Error ? e.message : String(e)}`.slice(0, 200));
     return "pending";
   }
-  if (!tx || tx.status !== "success") return "pending";
+  if (!tx || tx.status !== "success") {
+    why.push(`Paystack says the payment is "${tx?.status ?? "unknown"}"`);
+    return "pending";
+  }
   if (tx.reference !== reference || tx.currency !== "NGN" || Number(tx.amount) < dep.data.amountKobo) {
     console.error("deposit verification mismatch", { reference, status: tx.status, currency: tx.currency, amount: tx.amount });
+    why.push(`Paystack reports ${tx.amount} ${tx.currency}, expected at least ${dep.data.amountKobo} NGN (kobo)`);
     return "pending";
   }
 

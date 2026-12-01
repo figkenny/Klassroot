@@ -18,6 +18,7 @@ export default function PaymentReturnPage() {
   const reference = params.get("reference") ?? params.get("trxref") ?? "";
   const cancelled = params.get("status") === "cancelled";
   const [phase, setPhase] = useState<Phase>(cancelled ? "cancelled" : reference ? "checking" : "unknown");
+  const [detail, setDetail] = useState("");
 
   useEffect(() => {
     if (cancelled || !reference) return;
@@ -34,6 +35,7 @@ export default function PaymentReturnPage() {
           qc.invalidateQueries({ queryKey: ["worker"] });
           return;
         }
+        if (r.detail) setDetail(r.detail);
         if (r.status === "unknown") {
           setPhase("unknown");
           return;
@@ -82,6 +84,7 @@ export default function PaymentReturnPage() {
               We haven't received confirmation yet. If you were charged, your balance will update automatically
               within a few minutes. You do not need to pay again.
             </p>
+            {detail && <p className={styles.text} style={{ fontSize: "0.8rem", opacity: 0.75 }}>Details for support: {detail}</p>}
           </>
         )}
         {phase === "cancelled" && (

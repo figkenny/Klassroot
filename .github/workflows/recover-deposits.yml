@@ -1,0 +1,22 @@
+# Credits online deposits that were paid at Paystack but did not reach the balance. Safe to run any time, as often as you like.
+# GitHub → Actions → "Recover missed deposits" → Run workflow. Needs the secrets FIREBASE_SERVICE_ACCOUNT and PAYSTACK_SECRET_KEY.
+name: Recover missed deposits
+on:
+  workflow_dispatch:
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund --legacy-peer-deps
+      - name: Recover
+        env:
+          KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          PAYSTACK_SECRET_KEY: ${{ secrets.PAYSTACK_SECRET_KEY }}
+        run: |
+          test -n "$KEY" || { echo "The secret FIREBASE_SERVICE_ACCOUNT is empty."; exit 1; }
+          npx tsx firebase/migrate/recoverDeposits.ts

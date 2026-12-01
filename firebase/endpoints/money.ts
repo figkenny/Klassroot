@@ -27,7 +27,14 @@ export const payVerify = (request: Request, ctx: Ctx) =>
   runEndpoint(request, ctx, { rule: "any", schema: verifySchema }, async (actor, input) => {
     const dep = await ctx.fs.get<DepositDoc>(`${C.deposits}/${input.reference}`);
     if (!dep || dep.data.userId !== actor.id) return { status: "unknown" as const }; // never reveal other people's deposits
-    return { status: await confirmDeposit(ctx, input.reference) };
+    const why: string[] = [];
+    try {
+      const status = await confirmDeposit(ctx, input.reference, why);
+      return why.length ? { status, detail: why.join("; ").slice(0, 300) } : { status };
+    } catch (e) {
+      console.error("deposit confirm failed", e);
+      return { status: "pending" as const, detail: `Saving the deposit failed: ${e instanceof Error ? e.message : String(e)}`.slice(0, 300) };
+    }
   });
 
 // POST /_api/paystack/webhook  (only requests signed with our secret key are accepted; the payment is then re-checked with Paystack)

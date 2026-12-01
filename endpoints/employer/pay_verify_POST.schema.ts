@@ -6,7 +6,7 @@ export const schema = z.object({
 });
 
 export type InputType = z.infer<typeof schema>;
-export type OutputType = { status: "confirmed" | "pending" | "unknown" };
+export type OutputType = { status: "confirmed" | "pending" | "unknown"; detail?: string };
 
 export const postEmployerPayVerify = (body: InputType) =>
   apiCall<OutputType>("POST", "employer/pay_verify", schema.parse(body));
