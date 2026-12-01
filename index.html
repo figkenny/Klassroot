@@ -35,7 +35,6 @@ footer{text-align:center;padding:26px 16px 40px;color:#667;font-size:.9rem}
   <h1>Learn, teach and earn, all in one place</h1>
   <p>Live classes, courses, exams and past questions for Nigerian learners, with tutors, a wallet and a community.</p>
   <a class="btn" id="open" href="https://klassroot.com">Open Klassroot</a>
-  <span class="small">Taking you to the app in <b id="n">5</b> seconds. <a href="#" id="stop">Stay on this page</a></span>
 </header>
 
 <main>
@@ -58,19 +57,5 @@ footer{text-align:center;padding:26px 16px 40px;color:#667;font-size:.9rem}
   &copy; Klassroot &middot; <a href="https://klassroot.com">klassroot.com</a>
 </footer>
 
-<script>
-(function(){
-  var url="https://klassroot.com";
-  var left=5,timer=null,n=document.getElementById("n");
-  timer=setInterval(function(){
-    left--; n.textContent=left;
-    if(left<=0){clearInterval(timer);location.href=url;}
-  },1000);
-  document.getElementById("stop").addEventListener("click",function(e){
-    e.preventDefault();clearInterval(timer);
-    this.parentNode.textContent="Tap the yellow button when you are ready.";
-  });
-})();
-</script>
 </body>
 </html> 
