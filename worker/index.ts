@@ -12,6 +12,7 @@ import * as profile from "../firebase/endpoints/profile";
 import * as classes from "../firebase/endpoints/classes";
 import * as chat from "../firebase/endpoints/chat";
 import * as groups from "../firebase/endpoints/groups";
+import * as kp from "../firebase/endpoints/kp";
 import * as courses from "../firebase/endpoints/courses";
 import * as earning from "../firebase/endpoints/earning";
 import * as jobs from "../firebase/endpoints/jobs";
@@ -157,6 +158,8 @@ export const ROUTES: Record<string, Handler> = {
   "POST /_api/group/message": groups.groupMessage,
   "POST /_api/group/react": groups.groupReact,
   "POST /_api/group/send": groups.groupSend,
+  "GET /_api/kp/summary": kp.kpSummaryEp,
+  "POST /_api/kp/lock": kp.kpLock,
   "GET /_api/class/list": classes.classList,
   "GET /_api/class/mine": classes.classMine,
   "POST /_api/class/create": classes.classCreate,

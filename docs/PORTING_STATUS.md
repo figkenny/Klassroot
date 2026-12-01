@@ -1,6 +1,6 @@
 # Porting status
 
-176 of 269 endpoints are ported to Firestore (generated from `worker/index.ts`; regenerate with `python3 scripts/porting_status.py`).
+177 of 269 endpoints are ported to Firestore (generated from `worker/index.ts`; regenerate with `python3 scripts/porting_status.py`).
 
 | Group | Ported | Remaining | Lines left |
 |---|---|---|---|
@@ -19,7 +19,7 @@
 | income | 2 | 0 | 0 |
 | invite | 4 | 0 | 0 |
 | jobs | 8 | 0 | 0 |
-| kp | 1 | 1 | 54 |
+| kp | 2 | 0 | 0 |
 | news | 1 | 0 | 0 |
 | notifications | 2 | 0 | 0 |
 | paystack | 1 | 0 | 0 |
@@ -48,7 +48,5 @@
 **ai**: ai/class_questions, ai/classwork, ai/lesson, ai/questions, ai/research, ai/teach
 
 **root**: claim, claim, setup
-
-**kp**: kp/summary
 
 **sponsor**: sponsor/logo_upload, sponsor/mine, sponsor/request

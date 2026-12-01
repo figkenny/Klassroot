@@ -107,3 +107,9 @@ The test bundle swaps in small stand-ins for `jose`, `bcryptjs` and `superjson` 
 - Live pushes (`channels.user`) are still a no-op until the realtime step; the app shows new messages when it next loads or polls.
 - Last-seen time reads each person's newest session; searching people by name reads up to 3000 users. Both are fine at today's size and can be tightened later.
 - New indexes added to `firestore.indexes.json` (messages by pair/participants/sender/recipient, groupMessages, chatGroupMembers). Deploy them before testing chat.
+
+## Done: Klassroot Points engine, points screen and locking (kp/summary, kp/lock)
+- `firebase/kp.ts`. Tests: `kp.test.ts` (5). Finished days are settled the first time anyone opens the points screen, as before. Every payout has a fixed document ID (`{day}_{kind}_{userId}`), so a day that is interrupted half-way is finished on the next visit without paying anyone twice (`kpDays/{day}` is `settling` until done; a claim older than 5 minutes is retried).
+- Each day's scoring reads that day's lesson progress, quizzes, exams, class posts, past-question attempts and chat. At season start (every 120 days) it reads the whole points ledger once to expire a tenth of unlocked points.
+- The points screen re-computes today's score on each visit (as before); this is the heaviest read in the app, so cache it if Firestore reads become a cost.
+- New: `kpDays` is part of the data move (export, import, `kpDays/{day}` with `emitted`), plus two indexes.

@@ -70,6 +70,7 @@ export const C = {
   groupMessages: "groupMessages",
   chatReports: "chatReports",
   staffAliases: "staffAliases",
+  kpCredibility: "kpCredibility",
 } as const;
 
 export const id = {
