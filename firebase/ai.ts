@@ -42,7 +42,11 @@ export async function runAi(ctx: Ctx, args: { actor: Actor; kind: string; instru
     });
     if (res.status === 429) throw new HttpError(429, "The assistant is busy. Please wait a minute and try again.");
     if (res.status === 402 || res.status === 401 || res.status === 403) throw new AiUnavailableError();
-    if (!res.ok) throw new Error(`ai ${res.status}`);
+    if (!res.ok) {
+      const detail = String(((await res.json().catch(() => ({}))) as { error?: { message?: string } }).error?.message ?? "").slice(0, 200);
+      console.error("ai call refused", res.status, detail);
+      throw new HttpError(502, `The assistant couldn't finish that (${res.status}${detail ? `: ${detail}` : ""}). Please try again.`);
+    }
     body = (await res.json()) as { content?: Block[] };
   } catch (e) {
     if (e instanceof HttpError) throw e;
