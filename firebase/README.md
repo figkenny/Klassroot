@@ -126,3 +126,4 @@ The test bundle swaps in small stand-ins for `jose`, `bcryptjs` and `superjson` 
 ## Done: AI helper and past-questions admin
 - `ai.ts` is the one place that talks to the AI (Anthropic API, secret `ANTHROPIC_API_KEY`, default model `claude-haiku-5-5`, optional `AI_MODEL`). Tutors keep their daily limit (30), admins have none; every call is logged in `aiUsage`. Web search is used only where the old code asked for it.
 - `adminPq.ts` (prices, overview, question bank, AI drafts) and `adminQuiz.ts` (quiz questions list, AI drafts). Changing the bank clears `pqCatalog/main`, so the student catalog is rebuilt on the next visit.
+- `tutorAssistant.ts` holds the 6 Tutor Assistant endpoints (class questions, class posts, lesson drafts, exam questions, research, teach). Class ones are for that class's tutor only; the rest for approved tutors and admins.

@@ -19,6 +19,7 @@ import * as adminMoney from "../firebase/endpoints/adminMoney";
 import * as adminContent from "../firebase/endpoints/adminContent";
 import * as adminTutors from "../firebase/endpoints/adminTutors";
 import * as adminPq from "../firebase/endpoints/adminPq";
+import * as tutorAssistant from "../firebase/endpoints/tutorAssistant";
 import * as adminOps from "../firebase/endpoints/adminOps";
 import * as courses from "../firebase/endpoints/courses";
 import * as earning from "../firebase/endpoints/earning";
@@ -232,6 +233,12 @@ export const ROUTES: Record<string, Handler> = {
   "POST /_api/admin/pq_ai": adminPq.pqAiPost,
   "POST /_api/admin/quiz_ai": adminPq.quizAiPost,
   "GET /_api/admin/quiz_questions": adminPq.quizQuestionsGet,
+  "POST /_api/ai/class_questions": tutorAssistant.classQuestionsPost,
+  "POST /_api/ai/classwork": tutorAssistant.classworkPost,
+  "POST /_api/ai/lesson": tutorAssistant.lessonPost,
+  "POST /_api/ai/questions": tutorAssistant.questionsPost,
+  "POST /_api/ai/research": tutorAssistant.researchPost,
+  "POST /_api/ai/teach": tutorAssistant.teachPost,
   "GET /_api/kp/summary": kp.kpSummaryEp,
   "POST /_api/kp/lock": kp.kpLock,
   "GET /_api/class/list": classes.classList,

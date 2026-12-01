@@ -1,12 +1,12 @@
 # Porting status
 
-244 of 269 endpoints are ported to Firestore (generated from `worker/index.ts`; regenerate with `python3 scripts/porting_status.py`).
+250 of 269 endpoints are ported to Firestore (generated from `worker/index.ts`; regenerate with `python3 scripts/porting_status.py`).
 
 | Group | Ported | Remaining | Lines left |
 |---|---|---|---|
 | _realtime | 0 | 3 | 131 |
 | admin | 68 | 10 | 699 |
-| ai | 0 | 6 | 257 |
+| ai | 6 | 0 | 0 |
 | auth | 7 | 0 | 0 |
 | bank | 2 | 0 | 0 |
 | chat | 10 | 0 | 0 |
@@ -44,8 +44,6 @@
 **_realtime**: _realtime/lastseen, _realtime/send, _realtime/token
 
 **admin**: admin/quiz, admin/quiz_bracket, admin/quiz_bracket, admin/sponsor, admin/sponsors, admin/video_image, admin/video_outline, admin/video_publish, admin/video_scenes, admin/video_upload
-
-**ai**: ai/class_questions, ai/classwork, ai/lesson, ai/questions, ai/research, ai/teach
 
 **root**: claim, claim, setup
 
