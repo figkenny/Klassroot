@@ -1,0 +1,12 @@
+# Cloudflare Worker for Klassroot on Firebase. Secrets are NOT written here: add them in the Cloudflare dashboard
+# (Workers > klassroot > Settings > Variables and Secrets) or with `wrangler secret put NAME`.
+#   FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY, JWT_SECRET,
+#   PAYSTACK_SECRET_KEY, FLUTTERWAVE_SECRET_KEY, ADMIN_SETUP_KEY
+name = "klassroot-firebase"
+main = "worker/index.ts"
+compatibility_date = "2025-06-01"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"

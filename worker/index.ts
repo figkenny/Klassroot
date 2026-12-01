@@ -1,0 +1,33 @@
+// Cloudflare Worker entry: serves the API at /_api/* from Firestore and everything else from the built website.
+// Endpoints are added to ROUTES one group at a time as they are ported from the old SQL version.
+import { makeCtx, type Ctx, type Env } from "../firebase/context";
+import * as auth from "../firebase/endpoints/auth";
+
+type Handler = (request: Request, ctx: Ctx) => Promise<Response>;
+
+export const ROUTES: Record<string, Handler> = {
+  "POST /_api/auth/login_with_password": auth.login,
+  "GET /_api/auth/session": auth.session,
+  "POST /_api/auth/logout": auth.logout,
+};
+
+type WorkerEnv = Env & { ASSETS: { fetch: (r: Request) => Promise<Response> } };
+
+export default {
+  async fetch(request: Request, env: WorkerEnv): Promise<Response> {
+    const url = new URL(request.url);
+    if (url.pathname.startsWith("/_api/")) {
+      const handler = ROUTES[`${request.method} ${url.pathname}`];
+      if (!handler) {
+        return new Response(JSON.stringify({ error: "Not ported to Firebase yet" }), { status: 501, headers: { "Content-Type": "application/json" } });
+      }
+      return handler(request, makeCtx(env));
+    }
+    // the website: try the file, otherwise fall back to the app's start page (single-page app)
+    const res = await env.ASSETS.fetch(request);
+    if (res.status === 404 && request.method === "GET" && !url.pathname.includes(".")) {
+      return env.ASSETS.fetch(new Request(new URL("/", request.url), request));
+    }
+    return res;
+  },
+};
