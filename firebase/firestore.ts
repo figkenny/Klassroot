@@ -190,7 +190,8 @@ export class Firestore {
     let message = res.statusText;
     let code: string | undefined;
     try {
-      const j = (await res.json()) as { error?: { message?: string; status?: string } };
+      const raw = (await res.json()) as { error?: { message?: string; status?: string } } | { error?: { message?: string; status?: string } }[];
+      const j = Array.isArray(raw) ? raw[0] ?? {} : raw;
       message = j.error?.message ?? message;
       code = j.error?.status;
     } catch {
