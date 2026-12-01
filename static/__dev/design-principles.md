@@ -1,5 +1,0 @@
-Distinctive thread: "Klassroot" - a bright, confident work-meets-money look. Glossy royal-blue hero surfaces with soft gold and green glows, white cards, chunky rounded corners and pill-shaped controls.
-Mode: light only.
-Pacing: compact and mobile-first. Most users are on Android phones, so tap targets are large, cards stack, lists are dense but readable, and a bottom navigation bar (Home, Chat, Alerts, Profile) appears on small screens.
-Colour roles: BLUE (#1d5bf0, navy #0a2a8a) = brand, primary buttons, active tabs, own chat bubbles. GOLD (#ffc928 gradient) = money (balances, task prices) and highlights (unread counters, the ARENA logo pill, avatars in the header). GREEN (#12a150) = success, online, call buttons, approved states. Red only for rejections and errors.
-Shared pieces: --gradient-hero (blue to green) for the header, landing showcase and footer, --gradient-brand for active tabs and own bubbles, --gradient-gold for money. Bricolage Grotesque everywhere with heavy weights for numbers; tabular-nums on all money.

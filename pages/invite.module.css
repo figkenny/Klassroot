@@ -1,8 +1,0 @@
-.page { max-width: 560px; margin: 0 auto; padding: 1.25rem var(--spacing-4) var(--spacing-12); display: flex; flex-direction: column; gap: var(--spacing-4); }
-.top { display: flex; justify-content: space-between; align-items: center; }
-.brand { text-decoration: none; display: inline-flex; }
-.card { background: var(--card); border: 1.5px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow); padding: 1.25rem; display: flex; flex-direction: column; gap: var(--spacing-3); }
-.title { margin: 0; font-size: 1.5rem; font-weight: 800; line-height: 1.2; }
-.lead { margin: 0; color: var(--muted-foreground); line-height: 1.5; }
-.price { font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--primary); }
-.row { display: flex; gap: var(--spacing-2); flex-wrap: wrap; }
