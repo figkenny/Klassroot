@@ -1,11 +1,11 @@
 # Porting status
 
-264 of 269 endpoints are ported to Firestore (generated from `worker/index.ts`; regenerate with `python3 scripts/porting_status.py`).
+269 of 269 endpoints are ported to Firestore (generated from `worker/index.ts`; regenerate with `python3 scripts/porting_status.py`).
 
 | Group | Ported | Remaining | Lines left |
 |---|---|---|---|
 | _realtime | 3 | 0 | 0 |
-| admin | 76 | 2 | 94 |
+| admin | 78 | 0 | 0 |
 | ai | 6 | 0 | 0 |
 | auth | 7 | 0 | 0 |
 | bank | 2 | 0 | 0 |
@@ -30,7 +30,7 @@
 | refund | 2 | 0 | 0 |
 | review | 3 | 0 | 0 |
 | services | 3 | 0 | 0 |
-| sponsor | 0 | 3 | 78 |
+| sponsor | 3 | 0 | 0 |
 | study | 8 | 0 | 0 |
 | support | 8 | 0 | 0 |
 | transfer | 3 | 0 | 0 |
@@ -40,7 +40,3 @@
 | worker | 7 | 0 | 0 |
 
 ## Not ported yet
-
-**admin**: admin/sponsor, admin/sponsors
-
-**sponsor**: sponsor/logo_upload, sponsor/mine, sponsor/request

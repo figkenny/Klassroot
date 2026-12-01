@@ -114,7 +114,7 @@ The test bundle swaps in small stand-ins for `jose`, `bcryptjs` and `superjson` 
 - The points screen re-computes today's score on each visit (as before); this is the heaviest read in the app, so cache it if Firestore reads become a cost.
 - New: `kpDays` is part of the data move (export, import, `kpDays/{day}` with `emitted`), plus two indexes.
 
-## Done: admin (so far 76 of 77 endpoints)
+## Done: admin (all 77 endpoints)
 
 Quiz competitions (`adminQuizRun.ts`): create, questions, enrolment, qualifying round, bracket, rounds, prizes, cancel/refund, delete. Big steps run in several commits and can be repeated safely (fixed document IDs, fixed ledger IDs for prizes and refunds); if building the bracket or closing a round is interrupted, press the same button again. Old group-format competitions cannot be run (cancel them to refund). Import now also sets counters for pqQuestions, newsPictures, courseOutcomes and the quiz tables, and carries quizDraws.
 
@@ -135,3 +135,9 @@ Quiz competitions (`adminQuizRun.ts`): create, questions, enrolment, qualifying 
 ## Done: live channel (realtime)
 
 Chat messages, class board updates and the green "online" dots use one Durable Object (`RealtimeHub`, binding `REALTIME`, declared in `wrangler.toml`; the first deploy creates it from the migration). The browser connects to `/_realtime/ws?token=...`; the token is signed with JWT_SECRET and lists only the channels that person may use (their inbox, their classes, the online roster). Rules live in `firebase/realtimeCore.ts` (tested); `worker/realtimeHub.ts` only connects real sockets. Notes: one hub for everyone (fine for thousands of connected people; split by channel later if needed); a person removed from a class keeps listening until their socket reconnects (about an hour); online dots send live join/leave instead of the old 30-second batches; last-seen times are kept in the hub's storage; `_realtime/send` stays disabled as before (the server publishes).
+
+## Done: sponsored quizzes (sponsor/mine, sponsor/request, sponsor/logo_upload, admin/sponsor, admin/sponsors)
+
+`firebase/sponsor.ts`, test `sponsor.test.ts`. A member's fund is taken from their wallet when they ask (fixed ledger ID `sponsorhold_{id}`); rejecting returns it once (`sponsorrefund_{id}`); approving or an admin "create" makes a free knockout competition holding the fund (the quiz engine pays 75% to winners, 25% to Klassroot, and refunds the sponsor if it is cancelled). New collection `quizSponsorships` is part of the data move (export, import, counters).
+
+**All 269 endpoints are now ported.** Left to build: scheduled jobs (job auto-release and points settlement already run when screens open), and the "open tasks money = 0" check before cutover.

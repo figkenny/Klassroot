@@ -21,6 +21,7 @@ import * as adminTutors from "../firebase/endpoints/adminTutors";
 import * as adminQuizRun from "../firebase/endpoints/adminQuizRun";
 import * as realtimeEp from "../firebase/endpoints/realtime";
 import { verifyRealtimeToken } from "../firebase/realtime";
+import * as sponsorEp from "../firebase/endpoints/sponsor";
 import * as adminPq from "../firebase/endpoints/adminPq";
 import * as tutorAssistant from "../firebase/endpoints/tutorAssistant";
 import * as claim from "../firebase/endpoints/claim";
@@ -242,6 +243,11 @@ export const ROUTES: Record<string, Handler> = {
   "POST /_api/_realtime/token": realtimeEp.tokenPost,
   "POST /_api/_realtime/lastseen": realtimeEp.lastSeenPost,
   "POST /_api/_realtime/send": realtimeEp.sendPost,
+  "POST /_api/sponsor/logo_upload": sponsorEp.logoUploadPost,
+  "GET /_api/sponsor/mine": sponsorEp.minePost,
+  "POST /_api/sponsor/request": sponsorEp.requestPost,
+  "GET /_api/admin/sponsors": sponsorEp.adminSponsorsGet,
+  "POST /_api/admin/sponsor": sponsorEp.adminSponsorPost,
   "POST /_api/admin/quiz_ai": adminPq.quizAiPost,
   "GET /_api/admin/quiz_questions": adminPq.quizQuestionsGet,
   "POST /_api/ai/class_questions": tutorAssistant.classQuestionsPost,
