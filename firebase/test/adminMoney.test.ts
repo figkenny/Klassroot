@@ -1,0 +1,84 @@
+import assert from "node:assert/strict";
+import { makeCtx } from "../context";
+import { adminOverview, decideWithdrawal, depositList, earnings, ownerWithdraw, ownerWithdrawStatus, ownerWithdrawals, payoutList, refundList, incomeRows } from "../adminMoney";
+import { postLedger } from "../money";
+import { makeFakeFirebase } from "./fakeFirestore";
+
+let passed = 0;
+const test = async (name: string, fn: () => Promise<void>) => { await fn(); passed++; console.log(`  ok  ${name}`); };
+const run = async () => {
+  const fb = await makeFakeFirebase();
+  const ctx = makeCtx({ ...fb.env, JWT_SECRET: "s".repeat(32) }, fb.fetchImpl);
+  const u = (id: number, name: string, extra: Record<string, unknown> = {}) => fb.seed(`users/${id}`, { id, email: `${name}@x.com`, emailLower: `${name}@x.com`, displayName: name, avatarUrl: null, role: "user", accountType: "worker", suspendedUntil: null, removedAt: null, ...extra });
+  u(1, "ada"); u(2, "bola"); u(3, "boss", { role: "admin" }); u(4, "chi", { accountType: "employer" });
+  const now = new Date();
+  fb.seed("classrooms/1", { id: 1, tutorId: 2, title: "WAEC Maths" });
+  fb.seed("classEnrollments/1_1", { id: 1, classroomId: 1, studentId: 1, priceKobo: 100_000, tutorKobo: 70_000, feeKobo: 30_000, createdAt: now });
+  fb.seed("courses/5", { id: 5, creatorId: 3, title: "Own course", examFeeKobo: 20_000, certificateFeeKobo: 10_000 });
+  fb.seed("courseEnrollments/5_1", { id: 1, courseId: 5, studentId: 1, priceKobo: 50_000, creatorKobo: 0, examPaid: true, examCreatorKobo: 0, certificatePaid: false, certCreatorKobo: 0, createdAt: now });
+  fb.seed("jobs/1", { id: 1, title: "Logo", posterId: 4, workerId: 1, priceKobo: 200_000, feeKobo: 20_000, status: "paid", paidAt: now });
+  fb.seed("withdrawals/1", { id: 1, userId: 1, amountKobo: 105_000, feeKobo: 5_000, bankName: "GTB", accountNumber: "0123456789", accountName: "Ada", status: "paid", createdAt: now, processedAt: now, method: "bank" });
+  fb.seed("withdrawals/2", { id: 2, userId: 4, amountKobo: 50_000, feeKobo: 0, bankName: "GTB", accountNumber: "0123456780", accountName: "Chi", status: "pending", createdAt: now, processedAt: null });
+  fb.seed("tutorRecruitCommissions/a", { id: 1, status: "paid", title: "Tutor earning", tutorId: 2, recruiterId: 1, earnedKobo: 10_000, source: "fee", commissionKobo: 500, createdAt: now });
+  fb.seed("deposits/KR-1", { id: 1, userId: 4, amountKobo: 300_000, reference: "KR-1", provider: "paystack", status: "confirmed", createdAt: now, processedAt: now, providerTxId: "1" });
+  fb.seed("deposits/KR-2", { id: 2, userId: 1, amountKobo: 100_000, reference: "KR-2", provider: "paystack", status: "rejected", createdAt: now, processedAt: now, providerTxId: null });
+  fb.seed("refundRequests/1", { id: 1, studentId: 1, kind: "class", title: "WAEC Maths", amountKobo: 100_000, reason: "Tutor absent", status: "pending", adminNote: null, createdAt: now });
+  fb.seed("refundRequests/2", { id: 2, studentId: 4, kind: "course", title: "X", amountKobo: 5_000, reason: "r", status: "approved", adminNote: "ok", createdAt: now });
+  await postLedger(ctx.fs, [{ userId: 1, kind: "deposit", amountKobo: 100_000 }, { userId: 1, kind: "course_payment", amountKobo: -20_000, note: "Exam fee: Own course" }, { userId: 4, kind: "deposit", amountKobo: 300_000 }]);
+  const admin = { id: 3 };
+  console.log("admin money");
+  await test("owner earnings are rebuilt from the payment records, line by line", async () => {
+    const rows = await incomeRows(ctx, true);
+    const by = (s: string) => rows.filter((r) => r.source === s);
+    assert.equal(by("class")[0].share, 30_000); assert.equal(by("class")[0].toName, "bola");
+    assert.equal(by("course")[0].share, 50_000); assert.match(by("course")[0].note, /Your own course/);
+    assert.equal(by("exam")[0].gross, 20_000); assert.equal(by("exam")[0].share, 20_000);
+    assert.equal(by("job")[0].share, 20_000); assert.equal(by("withdrawal_fee")[0].share, 5_000);
+    assert.equal(by("tutor_recruit")[0].share, -500);
+    const e = await earnings(ctx, { source: "all", q: "", page: 1 });
+    assert.equal(e.summary.allKobo, 30_000 + 50_000 + 20_000 + 20_000 + 5_000 - 500);
+    assert.equal(e.summary.todayKobo, e.summary.allKobo);
+    assert.equal(e.bySource.find((b) => b.source === "class")!.percent, 30);
+    assert.equal((await earnings(ctx, { source: "job", q: "", page: 1 })).total, 1);
+    assert.equal((await earnings(ctx, { source: "all", q: "waec", page: 1 })).total, 1);
+    assert.equal((await earnings(ctx, { source: "all", q: "", page: 1, from: "2000-01-01", to: "2000-01-02" })).total, 0);
+  });
+  await test("owner withdrawals can never exceed what has been earned", async () => {
+    const earned = 30_000 + 50_000 + 20_000 + 20_000 + 5_000 - 500;
+    const bank = { bankName: "GTB", accountNumber: "0123456789", accountName: "Owner" };
+    await assert.rejects(ownerWithdraw(ctx, admin, { amountKobo: earned + 1, ...bank }), /up to/);
+    const { id } = await ownerWithdraw(ctx, admin, { amountKobo: 100_000, ...bank });
+    let o = await ownerWithdrawals(ctx);
+    assert.equal(o.availableKobo, earned - 100_000); assert.equal(o.items[0].status, "pending");
+    await assert.rejects(ownerWithdraw(ctx, admin, { amountKobo: earned - 100_000 + 1, ...bank }), /up to/);
+    await ownerWithdrawStatus(ctx, admin, { id, action: "cancel" });
+    o = await ownerWithdrawals(ctx);
+    assert.equal(o.availableKobo, earned);
+    await assert.rejects(ownerWithdrawStatus(ctx, admin, { id, action: "paid" }), /no longer waiting/);
+  });
+  await test("dashboard: members, money in and out, waiting withdrawals", async () => {
+    const o = await adminOverview(ctx);
+    assert.deepEqual([o.stats.workers, o.stats.employers], [2, 1]);
+    assert.equal(o.stats.paidOutKobo, 105_000); assert.equal(o.stats.depositedKobo, 300_000);
+    assert.equal(o.withdrawals.length, 1); assert.equal(o.withdrawals[0].userName, "chi");
+    assert.equal(o.payments.paystackConnected, false);
+    assert.ok(o.stats.ownerAvailableKobo > 0);
+  });
+  await test("deposit and payout lists search and add up", async () => {
+    const d = await depositList(ctx, { status: "confirmed", q: "", page: 1 });
+    assert.deepEqual([d.total, d.sumKobo, d.items[0].userName], [1, 300_000, "chi"]);
+    assert.equal((await depositList(ctx, { status: "all", q: "kr-2", page: 1 })).items[0].status, "rejected");
+    const p = await payoutList(ctx, { q: "0123456789" });
+    assert.deepEqual([p.count, p.totalKobo, p.payouts[0].amountKobo, p.payouts[0].feeKobo], [1, 105_000, 100_000, 5_000]);
+  });
+  await test("approving or rejecting a withdrawal; refunds listed pending first", async () => {
+    await decideWithdrawal(ctx, admin, { id: 2, approve: false });
+    assert.equal(fb.read("withdrawals/2")!.status, "rejected");
+    await assert.rejects(decideWithdrawal(ctx, admin, { id: 2, approve: true }), /Already processed/);
+    await assert.rejects(decideWithdrawal(ctx, admin, { id: 99, approve: true }), /not found/);
+    const r = await refundList(ctx);
+    assert.deepEqual(r.items.map((x) => [x.id, x.status, x.studentName]), [[1, "pending", "ada"], [2, "approved", "chi"]]);
+  });
+  console.log(`\n${passed} passed`);
+};
+run().catch((e) => { console.error("FAILED:", e); process.exit(1); });

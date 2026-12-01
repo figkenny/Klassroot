@@ -1,0 +1,21 @@
+import { schema as earningsSchema } from "../../endpoints/admin/earnings_GET.schema";
+import { schema as depositsSchema } from "../../endpoints/admin/deposits_GET.schema";
+import { schema as depositSchema } from "../../endpoints/admin/deposit_POST.schema";
+import { schema as payoutsSchema } from "../../endpoints/admin/payouts_GET.schema";
+import { schema as withdrawalSchema } from "../../endpoints/admin/withdrawal_POST.schema";
+import { schema as ownerWithdrawSchema } from "../../endpoints/admin/owner_withdraw_POST.schema";
+import { schema as ownerStatusSchema } from "../../endpoints/admin/owner_withdraw_status_POST.schema";
+import { adminOverview, decideDeposit, decideWithdrawal, depositList, earnings, ownerWithdraw, ownerWithdrawStatus, ownerWithdrawals, payoutList, refundList } from "../adminMoney";
+import type { Ctx } from "../context";
+import { runEndpoint } from "../runEndpoint";
+
+export const overviewGet = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "admin" }, () => adminOverview(ctx));
+export const earningsGet = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "admin", schema: earningsSchema }, (_a, i) => earnings(ctx, i));
+export const depositsGet = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "admin", schema: depositsSchema }, (_a, i) => depositList(ctx, i));
+export const depositPost = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "admin", schema: depositSchema }, (a, i) => decideDeposit(ctx, a, i));
+export const payoutsGet = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "admin", schema: payoutsSchema }, (_a, i) => payoutList(ctx, i));
+export const withdrawalPost = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "admin", schema: withdrawalSchema }, (a, i) => decideWithdrawal(ctx, a, i));
+export const ownerWithdrawPost = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "admin", schema: ownerWithdrawSchema }, (a, i) => ownerWithdraw(ctx, a, i));
+export const ownerWithdrawStatusPost = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "admin", schema: ownerStatusSchema }, (a, i) => ownerWithdrawStatus(ctx, a, i));
+export const ownerWithdrawalsGet = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "admin" }, () => ownerWithdrawals(ctx));
+export const refundsGet = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "admin" }, () => refundList(ctx));

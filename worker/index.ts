@@ -15,6 +15,7 @@ import * as groups from "../firebase/endpoints/groups";
 import * as kp from "../firebase/endpoints/kp";
 import * as adminStaff from "../firebase/endpoints/adminStaff";
 import * as adminMembers from "../firebase/endpoints/adminMembers";
+import * as adminMoney from "../firebase/endpoints/adminMoney";
 import * as courses from "../firebase/endpoints/courses";
 import * as earning from "../firebase/endpoints/earning";
 import * as jobs from "../firebase/endpoints/jobs";
@@ -184,6 +185,16 @@ export const ROUTES: Record<string, Handler> = {
   "POST /_api/admin/user_reset_link": adminMembers.userResetLinkPost,
   "GET /_api/admin/money_user": adminMembers.moneyUserGet,
   "GET /_api/admin/money_users": adminMembers.moneyUsersGet,
+  "GET /_api/admin/overview": adminMoney.overviewGet,
+  "GET /_api/admin/earnings": adminMoney.earningsGet,
+  "GET /_api/admin/deposits": adminMoney.depositsGet,
+  "POST /_api/admin/deposit": adminMoney.depositPost,
+  "GET /_api/admin/payouts": adminMoney.payoutsGet,
+  "POST /_api/admin/withdrawal": adminMoney.withdrawalPost,
+  "POST /_api/admin/owner_withdraw": adminMoney.ownerWithdrawPost,
+  "POST /_api/admin/owner_withdraw_status": adminMoney.ownerWithdrawStatusPost,
+  "GET /_api/admin/owner_withdrawals": adminMoney.ownerWithdrawalsGet,
+  "GET /_api/admin/refunds": adminMoney.refundsGet,
   "GET /_api/kp/summary": kp.kpSummaryEp,
   "POST /_api/kp/lock": kp.kpLock,
   "GET /_api/class/list": classes.classList,
