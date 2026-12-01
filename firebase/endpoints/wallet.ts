@@ -49,3 +49,11 @@ export const kpLock = (r: Request, ctx: Ctx) =>
     });
     return { ok: true as const };
   });
+
+// Reports: earnings, spending, invites.
+import { incomeSummary, myReferrals, referralNetwork, spendingSummary, tutorRecruits } from "../reports";
+export const incomeMine = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "member" }, (actor) => incomeSummary(ctx, actor.id));
+export const incomeSpending = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "member" }, (actor) => spendingSummary(ctx, actor.id));
+export const referralsMine = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "any" }, (actor) => myReferrals(ctx, actor.id));
+export const referralsNetwork = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "any" }, (actor) => referralNetwork(ctx, actor));
+export const referralsTutorRecruits = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "any" }, (actor) => tutorRecruits(ctx, actor.id));

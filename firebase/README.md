@@ -41,6 +41,9 @@ secrets live in Cloudflare. See `docs/FIREBASE_MIGRATION_PLAN.md` and `docs/FIRE
 - Tests: `firebase/test/wallet.test.ts` (11 tests).
 - Waiting for the points engine (scheduled job): `kp/summary`.
 
+## Done (Phase 4d: reports)
+- `reports.ts`, `aliases.ts`: `income/mine`, `income/spending`, `referrals/mine`, `referrals/network`, `referrals/tutor_recruits` (totals summed by Firestore). Tests: `firebase/test/reports.test.ts`.
+
 ## Done (Phase 5a: data move)
 - `migrate/export.sh` (old database → JSON files), `migrate/import.ts` + `migrate/cli.ts` (checks, `--dry-run`, writes, then proves every wallet equals its ledger history). Safe to re-run.
 - Tests: `firebase/test/migrate.test.ts` (8 tests). Step-by-step: `docs/DEPLOY_CHECKLIST.md`.
