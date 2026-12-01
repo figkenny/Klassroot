@@ -28,3 +28,7 @@ new_sqlite_classes = ["RealtimeHub"]
 # Every hour: pay jobs whose poster stayed silent for 3 days, settle finished points days.
 [triggers]
 crons = ["7 * * * *"]
+
+# Firebase "Web API key": not a secret (it is public in every Firebase app). Lets sign-in check passwords through Firebase Auth.
+[vars]
+FIREBASE_API_KEY = "AIzaSyD7ronN2g-r5kNpsH5gZBgCWTLNhXDV3ow"
