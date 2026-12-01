@@ -93,6 +93,25 @@ const run = async () => {
     assert.equal((fb.read("userSecrets/7") as { passwordHash: string }).passwordHash, FB_MARKER);
   });
 
+  console.log("Cloudflare rule");
+  await test("the default fetch works when called as a method (Workers throw 'Illegal invocation' otherwise)", async () => {
+    const real = globalThis.fetch;
+    let called = 0;
+    globalThis.fetch = function (this: unknown) {
+      if (this !== undefined && this !== globalThis) throw new TypeError("Illegal invocation");
+      called++;
+      return Promise.resolve(new Response("{}"));
+    } as typeof fetch;
+    try {
+      const c = makeCtx(base);
+      await c.fetch("https://example.test/");
+      await (c.fs as unknown as { fetchImpl: typeof fetch }).fetchImpl("https://example.test/");
+      assert.equal(called, 2);
+    } finally {
+      globalThis.fetch = real;
+    }
+  });
+
   console.log("moving old passwords");
   await test("bcrypt passwords are sent to Firebase Auth and replaced by the marker; people already moved are skipped", async () => {
     fb.seed("users/21", { id: 21, email: "Old@Example.com", emailLower: "old@example.com" });

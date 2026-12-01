@@ -93,10 +93,14 @@ const pemToDer = (pem: string): ArrayBuffer => {
   return out.buffer;
 };
 
+// Cloudflare's built-in fetch refuses to run when it is called as a method of another object ("Illegal invocation"),
+// and the app keeps fetch inside objects (ctx.fetch, Firestore). So the default is a plain wrapper.
+export const platformFetch: typeof fetch = (input, init) => fetch(input, init);
+
 type Token = { value: string; expiresAt: number };
 const tokenCache = new Map<string, Token>();
 
-export async function getAccessToken(env: FirebaseEnv, fetchImpl: typeof fetch = fetch, scope = "https://www.googleapis.com/auth/datastore"): Promise<string> {
+export async function getAccessToken(env: FirebaseEnv, fetchImpl: typeof fetch = platformFetch, scope = "https://www.googleapis.com/auth/datastore"): Promise<string> {
   const cacheKey = `${env.FIREBASE_CLIENT_EMAIL}|${scope}`;
   const cached = tokenCache.get(cacheKey);
   const now = Math.floor(Date.now() / 1000);
@@ -167,7 +171,7 @@ export type WriteOp =
 // ── client ──────────────────────────────────────────────────────────────────
 export class Firestore {
   private base: string;
-  constructor(private env: FirebaseEnv, private fetchImpl: typeof fetch = fetch) {
+  constructor(private env: FirebaseEnv, private fetchImpl: typeof fetch = platformFetch) {
     this.base = `projects/${env.FIREBASE_PROJECT_ID}/databases/(default)/documents`;
   }
 
