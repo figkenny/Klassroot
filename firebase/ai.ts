@@ -1,5 +1,5 @@
 // The Tutor Assistant's AI calls (replaces @floot/ai). Uses Google Gemini when the secret GEMINI_API_KEY is set (it has a free tier),
-// otherwise the Anthropic API with ANTHROPIC_API_KEY. Default models: gemini-2.5-flash / claude-haiku-5-5; set AI_MODEL to change it. Tutors have a daily limit, admins none.
+// otherwise the Anthropic API with ANTHROPIC_API_KEY. Default models: gemini-3.8-flash / claude-haiku-5-5; set AI_MODEL to change it. Tutors have a daily limit, admins none.
 import { AI_DAILY_LIMIT } from "../helpers/aiParse";
 import { HttpError } from "../helpers/HttpError";
 import { C } from "./collections";
@@ -30,14 +30,15 @@ type GeminiPart = { text?: string; inlineData?: { mimeType: string; data: string
 
 // One Gemini call. `parts` is the user's message (text and/or an image).
 export async function geminiGenerate(ctx: Ctx, a: { system: string; parts: GeminiPart[]; maxTokens: number; webSearch?: boolean }): Promise<{ text: string; sources: string[] }> {
-  const model = ctx.env.AI_MODEL || "gemini-2.5-flash";
+  const model = ctx.env.AI_MODEL || "gemini-3.8-flash";
   const res = await ctx.fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
     method: "POST",
     headers: { "content-type": "application/json", "x-goog-api-key": ctx.env.GEMINI_API_KEY as string },
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: a.system }] },
       contents: [{ role: "user", parts: a.parts }],
-      generationConfig: { maxOutputTokens: a.maxTokens, ...(/2\.5/.test(model) ? { thinkingConfig: { thinkingBudget: 0 } } : {}) },
+      // newer models "think" first and that counts against the limit, so leave room for it
+      generationConfig: { maxOutputTokens: a.maxTokens + (/2\.5/.test(model) ? 0 : 4000), ...(/2\.5/.test(model) ? { thinkingConfig: { thinkingBudget: 0 } } : {}) },
       // the photo check must be able to look at adult pictures in order to refuse them
       safetySettings: ["HARM_CATEGORY_HARASSMENT", "HARM_CATEGORY_HATE_SPEECH", "HARM_CATEGORY_SEXUALLY_EXPLICIT", "HARM_CATEGORY_DANGEROUS_CONTENT"].map((category) => ({ category, threshold: "BLOCK_NONE" })),
       ...(a.webSearch ? { tools: [{ google_search: {} }] } : {}),

@@ -29,7 +29,7 @@ const run = async () => {
     assert.deepEqual(out.sources, ["https://a.test/x", "https://b.test/y"]);
     assert.equal(seen!.key, "G-KEY");
     assert.ok(!seen!.url.includes("G-KEY"));
-    assert.ok(seen!.url.includes("models/gemini-2.5-flash:generateContent"));
+    assert.ok(seen!.url.includes("models/gemini-3.8-flash:generateContent"));
     assert.equal(seen!.body.systemInstruction.parts[0].text, "Be brief.");
     assert.equal(seen!.body.contents[0].parts[0].text, "Write a lesson");
     assert.deepEqual(seen!.body.tools, [{ google_search: {} }]);

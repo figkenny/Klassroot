@@ -23,7 +23,7 @@ export type Env = FirebaseEnv & {
   OPENAI_API_KEY?: string; // only for the Video studio's pictures (Anthropic has no picture maker); see firebase/adminVideo.ts
   IMAGE_MODEL?: string;
   IMAGE_MODEL_BETTER?: string;
-  AI_MODEL?: string; // optional: overrides the model used by the Tutor Assistant (default gemini-2.5-flash with Gemini, claude-haiku-5-5 with Anthropic)
+  AI_MODEL?: string; // optional: overrides the model used by the Tutor Assistant (default gemini-3.8-flash with Gemini, claude-haiku-5-5 with Anthropic)
   ANDROID_KEYSTORE_B64?: string; // the Android app signing key (shown only to the admin, firebase/adminOps.ts)
   ANDROID_KEY_PASSWORD?: string;
   MEDIA_CHECK?: string; // set to "off" only to switch the adult-content check off on purpose
