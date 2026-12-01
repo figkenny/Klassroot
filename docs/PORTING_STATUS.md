@@ -1,11 +1,11 @@
 # Porting status
 
-177 of 269 endpoints are ported to Firestore (generated from `worker/index.ts`; regenerate with `python3 scripts/porting_status.py`).
+195 of 269 endpoints are ported to Firestore (generated from `worker/index.ts`; regenerate with `python3 scripts/porting_status.py`).
 
 | Group | Ported | Remaining | Lines left |
 |---|---|---|---|
 | _realtime | 0 | 3 | 131 |
-| admin | 1 | 77 | 3383 |
+| admin | 19 | 59 | 2940 |
 | ai | 0 | 6 | 257 |
 | auth | 7 | 0 | 0 |
 | bank | 2 | 0 | 0 |
@@ -43,7 +43,7 @@
 
 **_realtime**: _realtime/lastseen, _realtime/send, _realtime/token
 
-**admin**: admin/agent_add, admin/agent_remove, admin/agents, admin/alias, admin/aliases, admin/android_key, admin/audit, admin/backup, admin/chat_report, admin/chat_reports, admin/course_decide, admin/courses, admin/deposit, admin/deposits, admin/earnings, admin/finance_add, admin/finance_remove, admin/finance_team, admin/import, admin/invite_setting, admin/invite_setting, admin/job_resolve, admin/jobs, admin/kp, admin/kp_pool, admin/kp_rate, admin/money_user, admin/money_users, admin/news, admin/news_delete, admin/news_picture_delete, admin/news_picture_save, admin/news_picture_upload, admin/news_pictures, admin/news_save, admin/overview, admin/owner_withdraw, admin/owner_withdraw_status, admin/owner_withdrawals, admin/payouts, admin/pq_ai, admin/pq_overview, admin/pq_prices, admin/pq_questions, admin/pq_questions_delete, admin/pq_questions_save, admin/quiz, admin/quiz_ai, admin/quiz_bracket, admin/quiz_bracket, admin/quiz_questions, admin/referral_setting, admin/refunds, admin/settings, admin/sponsor, admin/sponsors, admin/tasks, admin/tutor_decide, admin/tutor_fee, admin/tutor_grant, admin/tutor_recruit_setting, admin/tutor_recruit_setting, admin/tutor_recruits, admin/tutors, admin/user, admin/user_reset_link, admin/user_status, admin/users, admin/video_image, admin/video_outline, admin/video_publish, admin/video_scenes, admin/video_upload, admin/voucher_cancel, admin/vouchers, admin/vouchers_create, admin/withdrawal
+**admin**: admin/android_key, admin/backup, admin/chat_report, admin/chat_reports, admin/course_decide, admin/courses, admin/deposit, admin/deposits, admin/earnings, admin/import, admin/job_resolve, admin/jobs, admin/money_user, admin/money_users, admin/news, admin/news_delete, admin/news_picture_delete, admin/news_picture_save, admin/news_picture_upload, admin/news_pictures, admin/news_save, admin/overview, admin/owner_withdraw, admin/owner_withdraw_status, admin/owner_withdrawals, admin/payouts, admin/pq_ai, admin/pq_overview, admin/pq_prices, admin/pq_questions, admin/pq_questions_delete, admin/pq_questions_save, admin/quiz, admin/quiz_ai, admin/quiz_bracket, admin/quiz_bracket, admin/quiz_questions, admin/refunds, admin/sponsor, admin/sponsors, admin/tasks, admin/tutor_decide, admin/tutor_fee, admin/tutor_grant, admin/tutor_recruits, admin/tutors, admin/user, admin/user_reset_link, admin/user_status, admin/users, admin/video_image, admin/video_outline, admin/video_publish, admin/video_scenes, admin/video_upload, admin/voucher_cancel, admin/vouchers, admin/vouchers_create, admin/withdrawal
 
 **ai**: ai/class_questions, ai/classwork, ai/lesson, ai/questions, ai/research, ai/teach
 

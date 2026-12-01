@@ -30,7 +30,7 @@ async function requireStaff(ctx: Ctx, actor: { id: number; role: string }) {
   return a;
 }
 // The agent with the fewest unresolved complaints right now (null when the team is empty).
-async function pickAgent(ctx: Ctx): Promise<number | null> {
+export async function pickAgent(ctx: Ctx): Promise<number | null> {
   const agents = await ctx.fs.query<{ userId: number }>(C.supportAgents, { limit: 100 });
   let best: { id: number; load: number } | null = null;
   for (const a of agents) {

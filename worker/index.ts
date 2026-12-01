@@ -13,6 +13,7 @@ import * as classes from "../firebase/endpoints/classes";
 import * as chat from "../firebase/endpoints/chat";
 import * as groups from "../firebase/endpoints/groups";
 import * as kp from "../firebase/endpoints/kp";
+import * as adminStaff from "../firebase/endpoints/adminStaff";
 import * as courses from "../firebase/endpoints/courses";
 import * as earning from "../firebase/endpoints/earning";
 import * as jobs from "../firebase/endpoints/jobs";
@@ -158,6 +159,24 @@ export const ROUTES: Record<string, Handler> = {
   "POST /_api/group/message": groups.groupMessage,
   "POST /_api/group/react": groups.groupReact,
   "POST /_api/group/send": groups.groupSend,
+  "POST /_api/admin/agent_add": adminStaff.agentAddEp,
+  "POST /_api/admin/agent_remove": adminStaff.agentRemoveEp,
+  "GET /_api/admin/agents": adminStaff.agentsEp,
+  "POST /_api/admin/alias": adminStaff.aliasEp,
+  "GET /_api/admin/aliases": adminStaff.aliasesEp,
+  "GET /_api/admin/audit": adminStaff.auditEp,
+  "POST /_api/admin/finance_add": adminStaff.financeAddEp,
+  "POST /_api/admin/finance_remove": adminStaff.financeRemoveEp,
+  "GET /_api/admin/finance_team": adminStaff.financeTeamEp,
+  "GET /_api/admin/invite_setting": adminStaff.inviteSettingGet,
+  "POST /_api/admin/invite_setting": adminStaff.inviteSettingPost,
+  "POST /_api/admin/referral_setting": adminStaff.referralSettingPost,
+  "GET /_api/admin/tutor_recruit_setting": adminStaff.recruitSettingGet,
+  "POST /_api/admin/tutor_recruit_setting": adminStaff.recruitSettingPost,
+  "POST /_api/admin/settings": adminStaff.settingsPost,
+  "GET /_api/admin/kp": adminStaff.kpGet,
+  "POST /_api/admin/kp_pool": adminStaff.kpPoolPost,
+  "POST /_api/admin/kp_rate": adminStaff.kpRatePost,
   "GET /_api/kp/summary": kp.kpSummaryEp,
   "POST /_api/kp/lock": kp.kpLock,
   "GET /_api/class/list": classes.classList,
