@@ -57,3 +57,32 @@ export const incomeSpending = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { ru
 export const referralsMine = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "any" }, (actor) => myReferrals(ctx, actor.id));
 export const referralsNetwork = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "any" }, (actor) => referralNetwork(ctx, actor));
 export const referralsTutorRecruits = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "any" }, (actor) => tutorRecruits(ctx, actor.id));
+
+// Invitations
+import superjson from "superjson";
+import { schema as invitePreviewSchema } from "../../endpoints/invite/preview_GET.schema";
+import { schema as inviteTouchSchema } from "../../endpoints/invite/touch_POST.schema";
+import { parseReferralCode } from "../../helpers/referralCode";
+import type { UserDoc } from "../auth";
+import { getInviteBps, loadInviteItem, myInviteEarnings, recordTouch, settleAndNotify } from "../invites";
+export const inviteMine = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "any" }, (actor) => myInviteEarnings(ctx, actor.id));
+export const inviteSettle = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "any" }, (actor) => settleAndNotify(ctx, actor.id));
+export const inviteTouch = (r: Request, ctx: Ctx) =>
+  runEndpoint(r, ctx, { rule: "any", schema: inviteTouchSchema }, async (actor, input) => {
+    const t = await recordTouch(ctx, actor.id, { code: input.code, kind: input.kind, targetId: input.id });
+    return { recorded: t.recorded, reason: "reason" in t ? t.reason : undefined, title: "title" in t ? t.title : undefined };
+  });
+// Public card shown when someone opens an invite link (no sign-in needed): title, price, organiser and the inviter's first name only.
+export async function invitePreview(request: Request, ctx: Ctx): Promise<Response> {
+  const reply = (data: unknown, status = 200) => new Response(superjson.stringify(data), { status });
+  try {
+    const input = invitePreviewSchema.parse(Object.fromEntries(new URL(request.url).searchParams));
+    const item = await loadInviteItem(ctx, input.kind, input.id);
+    if (!item) return reply({ error: "This invitation is no longer available." }, 404);
+    const inviterId = input.ref ? parseReferralCode(input.ref) : null;
+    const inviter = inviterId ? (await ctx.fs.get<UserDoc>(`users/${inviterId}`))?.data : null;
+    return reply({ kind: input.kind, id: item.id, title: item.title, priceKobo: item.priceKobo, by: item.creatorName, open: item.open, inviterName: inviter ? inviter.displayName.split(" ")[0] : null, percent: (await getInviteBps(ctx)) / 100 });
+  } catch {
+    return reply({ error: "This invitation link isn't valid." }, 400);
+  }
+}

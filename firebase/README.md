@@ -44,6 +44,10 @@ secrets live in Cloudflare. See `docs/FIREBASE_MIGRATION_PLAN.md` and `docs/FIRE
 ## Done (Phase 4d: reports)
 - `reports.ts`, `aliases.ts`: `income/mine`, `income/spending`, `referrals/mine`, `referrals/network`, `referrals/tutor_recruits` (totals summed by Firestore). Tests: `firebase/test/reports.test.ts`.
 
+## Done (Phase 4e: invitations)
+- `invites.ts`: `invite/mine`, `invite/preview` (public), `invite/settle`, `invite/touch`. A commission document's ID is `<kind>_<enrollment number>`, so each paid enrollment earns at most once; refunds take it back. Tests: `firebase/test/invites.test.ts`.
+- Quiz invites need quiz entries stored as `quizEntries/<competitionId>_<userId>` (to be ported with the quiz group).
+
 ## Done (Phase 5a: data move)
 - `migrate/export.sh` (old database → JSON files), `migrate/import.ts` + `migrate/cli.ts` (checks, `--dry-run`, writes, then proves every wallet equals its ledger history). Safe to re-run.
 - Tests: `firebase/test/migrate.test.ts` (8 tests). Step-by-step: `docs/DEPLOY_CHECKLIST.md`.

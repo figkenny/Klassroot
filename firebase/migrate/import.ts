@@ -11,7 +11,7 @@ import type { LedgerKind } from "../../helpers/schema";
 
 export type Row = Record<string, unknown>;
 export type Tables = Partial<Record<
-  "users" | "userPasswords" | "ledgerEntries" | "deposits" | "withdrawals" | "walletTransfers" | "bankAccounts" | "referrals" | "financeTeam" | "supportAgents" | "tutorApplications" | "fraudFlags" | "appSettings" | "classrooms" | "classroomEnrollments" | "courses" | "courseEnrollments" | "courseLessons" | "lessonProgress" | "certificates" | "kpLedger" | "kpLocks" | "tutorRecruitCommissions" | "giftVouchers" | "voucherCashouts" | "refundRequests" | "examAttempts",
+  "users" | "userPasswords" | "ledgerEntries" | "deposits" | "withdrawals" | "walletTransfers" | "bankAccounts" | "referrals" | "financeTeam" | "supportAgents" | "tutorApplications" | "fraudFlags" | "appSettings" | "classrooms" | "classroomEnrollments" | "courses" | "courseEnrollments" | "courseLessons" | "lessonProgress" | "certificates" | "kpLedger" | "kpLocks" | "tutorRecruitCommissions" | "giftVouchers" | "voucherCashouts" | "refundRequests" | "examAttempts" | "inviteTouches" | "inviteCommissions",
   Row[]
 >>;
 
@@ -117,6 +117,9 @@ export function buildPlan(tables: Tables): Plan {
   }
   for (const a of rows(tables, "examAttempts")) add(`${C.examAttempts}/${a.id}`, { ...a, id: num(a.id) });
   const kpLocks = rows(tables, "kpLocks");
+  for (const t of rows(tables, "inviteTouches")) add(`${C.inviteTouches}/${t.id}`, { ...t, inviteeId: num(t.inviteeId), inviterId: num(t.inviterId), targetId: num(t.targetId) });
+  // an invite commission's document ID is "<kind>_<enrollment number>", which is what makes each enrollment earn only once
+  for (const c of rows(tables, "inviteCommissions")) add(`${C.inviteCommissions}/${c.kind}_${c.enrollmentRef}`, { ...c });
 
   // next free number for each kind of record that gets numeric IDs
   for (const [name, rs] of [["users", users], ["deposits", deposits], ["withdrawals", withdrawals], ["walletTransfers", transfers], ["classEnrollments", classEnrolls], ["courseEnrollments", courseEnrolls], ["giftVouchers", vouchers], ["voucherCashouts", cashouts], ["refundRequests", refunds], ["kpLocks", kpLocks]] as const) {

@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { Firestore } from "../firestore";
 import { buildPlan, verifyImport, writePlan, type Tables } from "./import";
 
-const NAMES = ["users", "userPasswords", "ledgerEntries", "deposits", "withdrawals", "walletTransfers", "bankAccounts", "referrals", "financeTeam", "supportAgents", "tutorApplications", "fraudFlags", "appSettings", "classrooms", "classroomEnrollments", "courses", "courseEnrollments", "courseLessons", "lessonProgress", "certificates", "kpLedger", "kpLocks", "tutorRecruitCommissions", "giftVouchers", "voucherCashouts", "refundRequests", "examAttempts"] as const;
+const NAMES = ["users", "userPasswords", "ledgerEntries", "deposits", "withdrawals", "walletTransfers", "bankAccounts", "referrals", "financeTeam", "supportAgents", "tutorApplications", "fraudFlags", "appSettings", "classrooms", "classroomEnrollments", "courses", "courseEnrollments", "courseLessons", "lessonProgress", "certificates", "kpLedger", "kpLocks", "tutorRecruitCommissions", "giftVouchers", "voucherCashouts", "refundRequests", "examAttempts", "inviteTouches", "inviteCommissions"] as const;
 
 async function main() {
   const dir = process.argv[2];
