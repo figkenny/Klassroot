@@ -34,19 +34,39 @@ jobs:
           open("wrangler.toml", "w").write(s)
           PY
           grep -c r2_buckets wrangler.toml || true
+      - name: Find the Cloudflare account
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          GIVEN: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          TOKEN="$(printf '%s' "$TOKEN" | tr -d '[:space:]')"
+          test -n "$TOKEN" || { echo "The secret CLOUDFLARE_API_TOKEN is empty."; exit 1; }
+          echo "::add-mask::$TOKEN"
+          echo "Token check:"
+          curl -sS https://api.cloudflare.com/client/v4/user/tokens/verify -H "Authorization: Bearer $TOKEN" | jq -c '{success, status: .result.status, errors: [.errors[]?.message]}'
+          echo "Accounts this token can use:"
+          curl -sS https://api.cloudflare.com/client/v4/accounts -H "Authorization: Bearer $TOKEN" | tee "$RUNNER_TEMP/acc.json" | jq -r '.result[]? | "  \(.name)  \(.id)"'
+          jq -r '.errors[]?.message' "$RUNNER_TEMP/acc.json" | sed 's/^/  error: /'
+          N="$(jq '.result | length' "$RUNNER_TEMP/acc.json" 2>/dev/null || echo 0)"
+          GIVEN="$(printf '%s' "$GIVEN" | tr -d '[:space:]')"
+          if [ "$N" = "1" ]; then ID="$(jq -r '.result[0].id' "$RUNNER_TEMP/acc.json")"
+          elif [ -n "$GIVEN" ]; then ID="$GIVEN"
+          else echo "Could not pick an account. Add the secret CLOUDFLARE_ACCOUNT_ID."; exit 1; fi
+          if [ -n "$GIVEN" ] && [ "$GIVEN" != "$ID" ]; then echo "NOTE: the CLOUDFLARE_ACCOUNT_ID secret ($GIVEN) is not the account the token belongs to. Using $ID."; fi
+          echo "Using account $ID"
+          echo "CF_ACCOUNT=$ID" >> "$GITHUB_ENV"
+          echo "CF_TOKEN_CLEAN=$TOKEN" >> "$GITHUB_ENV"
       - name: Deploy
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ env.CF_TOKEN_CLEAN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ env.CF_ACCOUNT }}
         run: |
-          test -n "$CLOUDFLARE_API_TOKEN" || { echo "The secret CLOUDFLARE_API_TOKEN is empty."; exit 1; }
-          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "The secret CLOUDFLARE_ACCOUNT_ID is empty."; exit 1; }
           if [ "${{ inputs.files }}" = "true" ]; then npx wrangler r2 bucket create klassroot-files || true; fi
           npx wrangler deploy
       - name: Set the secrets
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ env.CF_TOKEN_CLEAN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ env.CF_ACCOUNT }}
           KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           PAYSTACK: ${{ secrets.PAYSTACK_SECRET_KEY }}
           ADMIN: ${{ secrets.ADMIN_SETUP_KEY }}
