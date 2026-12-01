@@ -10,3 +10,8 @@ compatibility_flags = ["nodejs_compat"]
 [assets]
 directory = "./dist"
 binding = "ASSETS"
+
+# Uploaded files (photos, videos, CVs, job deliveries). Create it once: wrangler r2 bucket create klassroot-files
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "klassroot-files"

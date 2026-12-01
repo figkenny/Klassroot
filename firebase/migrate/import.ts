@@ -11,12 +11,12 @@ import type { LedgerKind } from "../../helpers/schema";
 
 export type Row = Record<string, unknown>;
 export type Tables = Partial<Record<
-  "users" | "userPasswords" | "ledgerEntries" | "deposits" | "withdrawals" | "walletTransfers" | "bankAccounts" | "referrals" | "financeTeam" | "supportAgents" | "tutorApplications" | "fraudFlags" | "appSettings" | "classrooms" | "classroomEnrollments" | "courses" | "courseEnrollments" | "courseLessons" | "lessonProgress" | "certificates" | "kpLedger" | "kpLocks" | "tutorRecruitCommissions" | "giftVouchers" | "voucherCashouts" | "refundRequests" | "examAttempts" | "inviteTouches" | "inviteCommissions",
+  "users" | "userPasswords" | "ledgerEntries" | "deposits" | "withdrawals" | "walletTransfers" | "bankAccounts" | "referrals" | "financeTeam" | "supportAgents" | "tutorApplications" | "fraudFlags" | "appSettings" | "classrooms" | "classroomEnrollments" | "courses" | "courseEnrollments" | "courseLessons" | "lessonProgress" | "certificates" | "kpLedger" | "kpLocks" | "tutorRecruitCommissions" | "giftVouchers" | "voucherCashouts" | "refundRequests" | "examAttempts" | "inviteTouches" | "inviteCommissions" | "jobs" | "jobBids",
   Row[]
 >>;
 
 const camel = (k: string) => k.replace(/_([a-z0-9])/g, (_, c: string) => c.toUpperCase());
-const DATE_KEY = /(At|Until|Date)$/;
+const DATE_KEY = /(At|Until|Date|neededBy)$/;
 // Rows from the export have snake_case names and text dates; the app expects camelCase names and real dates.
 export const normalizeRow = (r: Row): Row =>
   Object.fromEntries(Object.entries(r).map(([k, v]) => [camel(k), DATE_KEY.test(camel(k)) && typeof v === "string" ? new Date(v) : v]));
@@ -121,8 +121,13 @@ export function buildPlan(tables: Tables): Plan {
   // an invite commission's document ID is "<kind>_<enrollment number>", which is what makes each enrollment earn only once
   for (const c of rows(tables, "inviteCommissions")) add(`${C.inviteCommissions}/${c.kind}_${c.enrollmentRef}`, { ...c });
 
+  const jobs = rows(tables, "jobs");
+  for (const j of jobs) add(`${C.jobs}/${j.id}`, { ...j, id: num(j.id), posterId: num(j.posterId), workerId: j.workerId == null ? null : num(j.workerId), revisions: num(j.revisions ?? 0) });
+  const jobBids = rows(tables, "jobBids");
+  for (const b of jobBids) add(`${C.jobBids}/${b.jobId}_${b.workerId}`, { ...b, id: num(b.id), jobId: num(b.jobId), workerId: num(b.workerId), hours: num(b.hours) });
+
   // next free number for each kind of record that gets numeric IDs
-  for (const [name, rs] of [["users", users], ["deposits", deposits], ["withdrawals", withdrawals], ["walletTransfers", transfers], ["classEnrollments", classEnrolls], ["courseEnrollments", courseEnrolls], ["giftVouchers", vouchers], ["voucherCashouts", cashouts], ["refundRequests", refunds], ["kpLocks", kpLocks]] as const) {
+  for (const [name, rs] of [["users", users], ["deposits", deposits], ["withdrawals", withdrawals], ["walletTransfers", transfers], ["classEnrollments", classEnrolls], ["courseEnrollments", courseEnrolls], ["giftVouchers", vouchers], ["voucherCashouts", cashouts], ["refundRequests", refunds], ["kpLocks", kpLocks], ["jobs", jobs], ["jobBids", jobBids]] as const) {
     add(`counters/${name}`, { next: maxId(rs) + 1 });
   }
   return { docs, counts, wallets, problems };

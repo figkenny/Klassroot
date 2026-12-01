@@ -4,7 +4,9 @@ import { makeCtx, type Ctx, type Env } from "../firebase/context";
 import * as auth from "../firebase/endpoints/auth";
 import * as account from "../firebase/endpoints/account";
 import * as learning from "../firebase/endpoints/learning";
+import * as jobs from "../firebase/endpoints/jobs";
 import * as wallet from "../firebase/endpoints/wallet";
+import * as storage from "../firebase/storage";
 import * as money from "../firebase/endpoints/money";
 
 type Handler = (request: Request, ctx: Ctx) => Promise<Response>;
@@ -46,6 +48,16 @@ export const ROUTES: Record<string, Handler> = {
   "GET /_api/invite/preview": wallet.invitePreview,
   "POST /_api/invite/settle": wallet.inviteSettle,
   "POST /_api/invite/touch": wallet.inviteTouch,
+  "POST /_api/jobs/act": jobs.jobsAct,
+  "POST /_api/jobs/bid": jobs.jobsBid,
+  "POST /_api/jobs/create": jobs.jobsCreate,
+  "GET /_api/jobs/detail": jobs.jobsDetail,
+  "GET /_api/jobs/download": jobs.jobsDownload,
+  "GET /_api/jobs/list": jobs.jobsList,
+  "GET /_api/jobs/mine": jobs.jobsMine,
+  "POST /_api/jobs/upload": jobs.jobsUpload,
+  "PUT /_api/files/put": storage.handlePut,
+  "GET /_api/files/get": storage.handleGetPrivate,
   "POST /_api/employer/pay": money.pay,
   "POST /_api/employer/pay_verify": money.payVerify,
   "POST /_api/paystack/webhook": money.paystackWebhook,
@@ -59,7 +71,7 @@ export default {
   async fetch(request: Request, env: WorkerEnv): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname.startsWith("/_api/")) {
-      const handler = ROUTES[`${request.method} ${url.pathname}`];
+      const handler = url.pathname.startsWith("/_api/files/public/") && request.method === "GET" ? storage.handleGetPublic : ROUTES[`${request.method} ${url.pathname}`];
       if (!handler) {
         return new Response(JSON.stringify({ error: "Not ported to Firebase yet" }), { status: 501, headers: { "Content-Type": "application/json" } });
       }

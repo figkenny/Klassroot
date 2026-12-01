@@ -1,6 +1,6 @@
 # Porting status
 
-41 of 269 endpoints are ported to Firestore (generated from `worker/index.ts`; regenerate with `python3 scripts/porting_status.py`).
+49 of 269 endpoints are ported to Firestore (generated from `worker/index.ts`; regenerate with `python3 scripts/porting_status.py`).
 
 | Group | Ported | Remaining | Lines left |
 |---|---|---|---|
@@ -18,7 +18,7 @@
 | group | 0 | 10 | 379 |
 | income | 2 | 0 | 0 |
 | invite | 4 | 0 | 0 |
-| jobs | 0 | 8 | 352 |
+| jobs | 8 | 0 | 0 |
 | kp | 1 | 1 | 54 |
 | news | 0 | 1 | 31 |
 | notifications | 0 | 2 | 59 |
@@ -60,8 +60,6 @@
 **finance**: finance/case, finance/case_create, finance/case_reply, finance/case_status, finance/cases, finance/queue
 
 **group**: group/create, group/detail, group/join, group/join_preview, group/link, group/list, group/members, group/message, group/react, group/send
-
-**jobs**: jobs/act, jobs/bid, jobs/create, jobs/detail, jobs/download, jobs/list, jobs/mine, jobs/upload
 
 **kp**: kp/summary
 

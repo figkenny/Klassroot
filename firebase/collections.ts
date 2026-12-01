@@ -35,6 +35,8 @@ export const C = {
   refundPending: "refundPending",
   examAttempts: "examAttempts",
   giftVouchers: "giftVouchers",
+  jobs: "jobs",
+  jobBids: "jobBids",
   inviteTouches: "inviteTouches",
   inviteCommissions: "inviteCommissions",
   quizCompetitions: "quizCompetitions",

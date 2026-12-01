@@ -1,7 +1,16 @@
 import { Firestore, type FirebaseEnv } from "./firestore";
 
 // Everything a Worker request needs. Secrets come from Cloudflare (wrangler secret / dashboard), never from the code.
+// The part of a Cloudflare R2 bucket the app uses (so tests can use a plain in-memory stand-in).
+export type R2Like = {
+  put(key: string, value: ArrayBuffer | ReadableStream | string, opts?: { httpMetadata?: { contentType?: string } }): Promise<unknown>;
+  get(key: string, opts?: { range?: { offset: number; length?: number } }): Promise<{ body: ReadableStream | null; size: number; httpMetadata?: { contentType?: string } } | null>;
+  head(key: string): Promise<{ size: number; httpMetadata?: { contentType?: string } } | null>;
+  delete(key: string): Promise<void>;
+};
+
 export type Env = FirebaseEnv & {
+  FILES?: R2Like; // R2 bucket for uploaded files (binding "FILES" in wrangler.toml)
   JWT_SECRET: string;
   PAYSTACK_SECRET_KEY?: string;
   FLUTTERWAVE_SECRET_KEY?: string;
