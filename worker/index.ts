@@ -4,6 +4,7 @@ import { makeCtx, type Ctx, type Env } from "../firebase/context";
 import * as auth from "../firebase/endpoints/auth";
 import * as account from "../firebase/endpoints/account";
 import * as learning from "../firebase/endpoints/learning";
+import * as tutor from "../firebase/endpoints/tutor";
 import * as misc from "../firebase/endpoints/misc";
 import * as profile from "../firebase/endpoints/profile";
 import * as classes from "../firebase/endpoints/classes";
@@ -100,6 +101,16 @@ export const ROUTES: Record<string, Handler> = {
   "GET /_api/review/pending": misc.reviewPending,
   "POST /_api/review/decide": misc.reviewDecide,
   "POST /_api/review/rate": misc.reviewRate,
+  "POST /_api/tutor/apply": tutor.tutorApply,
+  "GET /_api/tutor/status": tutor.tutorStatusEp,
+  "POST /_api/tutor/cv_upload": tutor.tutorCvUpload,
+  "POST /_api/tutor/training_start": tutor.tutorTrainingStart,
+  "POST /_api/tutor/fee_pay": tutor.tutorFeePay,
+  "GET /_api/tutor/my_profile": tutor.tutorMyProfile,
+  "GET /_api/tutor/profile": tutor.tutorProfileGet,
+  "POST /_api/tutor/profile": tutor.tutorProfileSave,
+  "POST /_api/tutor/sample_upload": tutor.tutorSampleUpload,
+  "GET /_api/tutor/appointment": tutor.tutorAppointment,
   "GET /_api/class/list": classes.classList,
   "GET /_api/class/mine": classes.classMine,
   "POST /_api/class/create": classes.classCreate,

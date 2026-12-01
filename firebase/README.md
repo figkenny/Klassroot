@@ -87,3 +87,9 @@ The test bundle swaps in small stand-ins for `jose`, `bcryptjs` and `superjson` 
 - A class post holds its own files, exam questions and comment summary, so the board loads from one query. Exam attempts are keyed `{assessmentId}_{studentId}` (one try each).
 - Live board updates (`firebase/realtime.ts`) are a no-op until the realtime Durable Object is built; clients still see changes on refresh.
 - Tests: `firebase/test/classes.test.ts` (7 tests); migrate test covers class posts.
+
+## Done: profile, notifications, news, services, tutor onboarding
+- `firebase/profile.ts`, `misc.ts` (notifications, news, services), `tutor.ts`. Tests: `member.test.ts` (6), `tutor.test.ts` (4).
+- Notifications carry a numeric `seq` (the id clients see). Services reuse the jobs escrow flow when hired.
+- Review endpoints are retired (tasks are gone): they answer 410 or an empty list.
+- Until the AI service is connected, a tutor application that waits out the review time goes straight to the admins; if no admin is online for 15 minutes it is approved on their behalf (as before).

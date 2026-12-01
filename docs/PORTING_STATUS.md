@@ -1,6 +1,6 @@
 # Porting status
 
-124 of 269 endpoints are ported to Firestore (generated from `worker/index.ts`; regenerate with `python3 scripts/porting_status.py`).
+134 of 269 endpoints are ported to Firestore (generated from `worker/index.ts`; regenerate with `python3 scripts/porting_status.py`).
 
 | Group | Ported | Remaining | Lines left |
 |---|---|---|---|
@@ -34,7 +34,7 @@
 | study | 0 | 8 | 69 |
 | support | 0 | 8 | 382 |
 | transfer | 3 | 0 | 0 |
-| tutor | 0 | 10 | 305 |
+| tutor | 10 | 0 | 0 |
 | voucher | 5 | 0 | 0 |
 | wallet | 1 | 0 | 0 |
 | worker | 7 | 0 | 0 |
@@ -62,5 +62,3 @@
 **study**: study/attempt, study/attempts, study/overview, study/progress, study/quiz_answer, study/quiz_start, study/review, study/review_answer
 
 **support**: support/assign, support/claim, support/create, support/desk, support/mine, support/reply, support/status, support/ticket
-
-**tutor**: tutor/apply, tutor/appointment, tutor/cv_upload, tutor/fee_pay, tutor/my_profile, tutor/profile, tutor/profile, tutor/sample_upload, tutor/status, tutor/training_start
