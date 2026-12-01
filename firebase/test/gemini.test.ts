@@ -50,6 +50,21 @@ const run = async () => {
     assert.equal(hasAi(none), false);
     await assert.rejects(() => runAi(none, { actor, kind: "draft", instructions: "x", input: "y" }), /temporarily unavailable/);
   });
+  await test("when Google is overloaded the app retries, then uses the backup model, then says it is busy", async () => {
+    const urls: string[] = [];
+    const f2: typeof fetch = async (input, init) => {
+      const url = String(input instanceof Request ? input.url : input);
+      if (!url.includes("generativelanguage")) return fb.fetchImpl(input, init);
+      urls.push(url.split("models/")[1].split(":")[0]);
+      return urls.length < 3 ? new Response("{}", { status: 503 }) : new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: "ok from backup" }] } }] }), { status: 200 });
+    };
+    const c2 = makeCtx({ ...fb.env, JWT_SECRET: "x".repeat(32), GEMINI_API_KEY: "G-KEY" }, f2);
+    const out = await geminiGenerate(c2, { system: "s", parts: [{ text: "hi" }], maxTokens: 10 });
+    assert.equal(out.text, "ok from backup");
+    assert.deepEqual(urls, ["gemini-3.8-flash", "gemini-3.8-flash", "gemini-flash-latest"]);
+    const busy = makeCtx({ ...fb.env, JWT_SECRET: "x".repeat(32), GEMINI_API_KEY: "G-KEY" }, (async (i: RequestInfo | URL, n?: RequestInit) => (String(i).includes("generativelanguage") ? new Response("{}", { status: 503 }) : fb.fetchImpl(i, n))) as typeof fetch);
+    await assert.rejects(() => geminiGenerate(busy, { system: "s", parts: [{ text: "hi" }], maxTokens: 10 }), /very busy/);
+  });
   await test("an image can be sent for the photo check", async () => {
     reply = { status: 200, body: { candidates: [{ content: { parts: [{ text: '{"adult": false}' }] } }] } };
     const out = await geminiGenerate(ctx, { system: "s", parts: [{ inlineData: { mimeType: "image/jpeg", data: "AAAA" } }, { text: "?" }], maxTokens: 60 });

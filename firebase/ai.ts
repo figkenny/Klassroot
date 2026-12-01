@@ -29,9 +29,8 @@ export const hasAi = (ctx: Ctx) => !!(ctx.env.GEMINI_API_KEY || ctx.env.ANTHROPI
 type GeminiPart = { text?: string; inlineData?: { mimeType: string; data: string } };
 
 // One Gemini call. `parts` is the user's message (text and/or an image).
-export async function geminiGenerate(ctx: Ctx, a: { system: string; parts: GeminiPart[]; maxTokens: number; webSearch?: boolean }): Promise<{ text: string; sources: string[] }> {
-  const model = ctx.env.AI_MODEL || "gemini-3.8-flash";
-  const res = await ctx.fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+async function geminiCall(ctx: Ctx, model: string, a: { system: string; parts: GeminiPart[]; maxTokens: number; webSearch?: boolean }): Promise<Response> {
+  return ctx.fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
     method: "POST",
     headers: { "content-type": "application/json", "x-goog-api-key": ctx.env.GEMINI_API_KEY as string },
     body: JSON.stringify({
@@ -44,7 +43,21 @@ export async function geminiGenerate(ctx: Ctx, a: { system: string; parts: Gemin
       ...(a.webSearch ? { tools: [{ google_search: {} }] } : {}),
     }),
   });
+}
+
+export async function geminiGenerate(ctx: Ctx, a: { system: string; parts: GeminiPart[]; maxTokens: number; webSearch?: boolean }): Promise<{ text: string; sources: string[] }> {
+  // When Google says a model is overloaded (503), wait a moment, try again, then try the backup model.
+  const models = ctx.env.AI_MODEL ? [ctx.env.AI_MODEL] : ["gemini-3.8-flash", "gemini-flash-latest"];
+  let res!: Response;
+  outer: for (const model of models) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      if (attempt > 0) await new Promise((r) => setTimeout(r, 800));
+      res = await geminiCall(ctx, model, a);
+      if (res.status !== 503 && res.status !== 500) break outer;
+    }
+  }
   if (res.status === 429) throw new HttpError(429, "The assistant is busy. Please wait a minute and try again.");
+  if (res.status === 503 || res.status === 500) throw new HttpError(503, "The assistant is very busy right now. Please try again in a minute.");
   if (!res.ok) {
     const detail = String(((await res.json().catch(() => ({}))) as { error?: { message?: string } }).error?.message ?? "").slice(0, 200);
     console.error("gemini call refused", res.status, detail);
