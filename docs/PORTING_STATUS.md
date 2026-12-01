@@ -1,6 +1,6 @@
 # Porting status
 
-59 of 269 endpoints are ported to Firestore (generated from `worker/index.ts`; regenerate with `python3 scripts/porting_status.py`).
+71 of 269 endpoints are ported to Firestore (generated from `worker/index.ts`; regenerate with `python3 scripts/porting_status.py`).
 
 | Group | Ported | Remaining | Lines left |
 |---|---|---|---|
@@ -23,9 +23,9 @@
 | news | 0 | 1 | 31 |
 | notifications | 0 | 2 | 59 |
 | paystack | 1 | 0 | 0 |
-| pq | 0 | 6 | 255 |
+| pq | 6 | 0 | 0 |
 | profile | 0 | 6 | 233 |
-| quiz | 0 | 6 | 312 |
+| quiz | 6 | 0 | 0 |
 | referrals | 3 | 0 | 0 |
 | refund | 2 | 0 | 0 |
 | review | 0 | 3 | 99 |
@@ -65,11 +65,7 @@
 
 **notifications**: notifications/list, notifications/read
 
-**pq**: pq/attempt, pq/overview, pq/save, pq/start, pq/submit, pq/subscribe
-
 **profile**: profile/avatar_remove, profile/avatar_save, profile/avatar_upload, profile/me, profile/public, profile/update
-
-**quiz**: quiz/join, quiz/list, quiz/match_play, quiz/my_bracket, quiz/play, quiz/standings
 
 **review**: review/decide, review/pending, review/rate
 

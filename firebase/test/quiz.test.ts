@@ -1,0 +1,70 @@
+import assert from "node:assert/strict";
+import { makeCtx } from "../context";
+import { postLedger, readWallet } from "../money";
+import { joinCompetition, listCompetitions, myBracket, playMatch, playRound, standings } from "../quiz";
+import { makeFakeFirebase } from "./fakeFirestore";
+
+let passed = 0;
+const test = async (name: string, fn: () => Promise<void>) => { await fn(); passed++; console.log(`  ok  ${name}`); };
+const run = async () => {
+  const fb = await makeFakeFirebase();
+  const ctx = makeCtx({ ...fb.env, JWT_SECRET: "s".repeat(32) }, fb.fetchImpl);
+  for (const [id, n] of [[1, "ada"], [2, "bayo"]] as const) fb.seed(`users/${id}`, { id, email: `${n}@x.com`, emailLower: `${n}@x.com`, displayName: n, role: "user", accountType: "worker", removedAt: null, suspendedUntil: null });
+  const ada = { id: 1, role: "user" }, bayo = { id: 2, role: "user" }, admin = { id: 99, role: "admin" };
+  await postLedger(ctx.fs, [{ userId: 1, kind: "deposit", amountKobo: 100_000 }]);
+  const comp = { id: 5, title: "Maths Cup", description: "d", entryFeeKobo: 20_000, sponsored: false, sponsorId: null, sponsorName: null, sponsorLogoUrl: null, stage: "registration", roundOpen: false, format: "groups", seeded: false, enrolmentClosedAt: null, enrolmentCount: 0, secondsPerRound: 60, groupSize: 10, advancePerState: 3, quarterAdvance: 8, semiAdvance: 4, totalCollectedKobo: 0 };
+  fb.seed("quizCompetitions/5", comp);
+  fb.seed("counters/quizEntries", { next: 1 });
+  console.log("quiz");
+  await test("joining charges the fee once and adds to the prize money", async () => {
+    await assert.rejects(joinCompetition(ctx, admin, 5), /Admins/);
+    await joinCompetition(ctx, ada, 5);
+    assert.equal((await readWallet(ctx.fs, 1)).balanceKobo, 80_000);
+    await assert.rejects(joinCompetition(ctx, ada, 5), /already entered/);
+    await assert.rejects(joinCompetition(ctx, bayo, 5), /Insufficient/);
+    assert.equal((await ctx.fs.get<{ totalCollectedKobo: number }>("quizCompetitions/5"))!.data.totalCollectedKobo, 20_000);
+    const l = await listCompetitions(ctx, ada);
+    assert.equal(l.competitions[0].entryCount, 1);
+    assert.equal(l.competitions[0].mine?.active, true);
+    assert.equal((await listCompetitions(ctx, bayo)).competitions[0].mine, null);
+  });
+  await test("a round is played once, marked on the server, and standings show after you finish", async () => {
+    fb.seed("quizCompetitions/5", { ...comp, stage: "state_round", roundOpen: true, totalCollectedKobo: 20_000 });
+    for (const [id, c] of [[1, 0], [2, 1]] as const) fb.seed(`quizQuestions/${id}`, { id, competitionId: 5, stage: "state_round", question: `q${id}`, options: ["a", "b"], correctIndex: c });
+    await assert.rejects(playRound(ctx, bayo, { action: "start", competitionId: 5 }), /not taking part/);
+    const s = (await playRound(ctx, ada, { action: "start", competitionId: 5 })) as { questions: { id: number }[] };
+    assert.equal(s.questions.length, 2);
+    assert.ok(!JSON.stringify(s).includes("correctIndex"));
+    await assert.rejects(standings(ctx, ada, 5), /Finish the round/);
+    const r = await playRound(ctx, ada, { action: "submit", competitionId: 5, answers: [{ questionId: 1, choice: 0 }, { questionId: 2, choice: 0 }] });
+    assert.deepEqual(r, { score: 1, total: 2 });
+    await assert.rejects(playRound(ctx, ada, { action: "submit", competitionId: 5, answers: [] }), /No active attempt/);
+    await assert.rejects(playRound(ctx, ada, { action: "start", competitionId: 5 }), /already played/);
+    const st = await standings(ctx, ada, 5);
+    assert.equal(st.rows[0].name, "ada");
+    assert.equal(st.rows[0].score, 1);
+    assert.equal((await standings(ctx, admin, 5)).rows.length, 1);
+  });
+  await test("a knockout match is timed per player and the bracket view hides opponent scores", async () => {
+    fb.seed("quizCompetitions/5", { ...comp, stage: "knockout", format: "knockout", roundOpen: true });
+    fb.seed("quizEntries/5_2", { id: 2, competitionId: 5, userId: 2, paidKobo: 0, active: true, groupNo: null, finalPosition: null, prizeKobo: 0 });
+    fb.seed("quizRounds/1", { id: 1, competitionId: 5, key: "r2", label: "Final", status: "open", position: 1, poolStage: "final" });
+    fb.seed("quizQuestions/9", { id: 9, competitionId: 5, stage: "final", question: "f", options: ["x", "y"], correctIndex: 1 });
+    const m = { id: 1, competitionId: 5, roundId: 1, isBye: false, status: "open", aEntryId: 1, bEntryId: 2, aSource: "", bSource: "", aStartedAt: null, bStartedAt: null, aSubmittedAt: null, bSubmittedAt: null, aScore: null, bScore: null, aTimeMs: null, bTimeMs: null, winnerEntryId: null, decidedBy: null };
+    fb.seed("quizMatches/1", m);
+    fb.seed("quizBrackets/5", { participantCount: 2 });
+    fb.seed("quizRankings/5_1", { rank: 1, score: 1, timeMs: 5000, played: true, tieNote: null, qualification: "direct", seed: 1 });
+    const q = (await playMatch(ctx, ada, { action: "start", competitionId: 5 })) as { roundLabel: string };
+    assert.equal(q.roundLabel, "Final");
+    await playMatch(ctx, ada, { action: "start", competitionId: 5 }); // starting again keeps the same clock
+    assert.deepEqual(await playMatch(ctx, ada, { action: "submit", competitionId: 5, answers: [{ questionId: 9, choice: 1 }] }), { score: 1, total: 1 });
+    await assert.rejects(playMatch(ctx, ada, { action: "start", competitionId: 5 }), /already played/);
+    const b = await myBracket(ctx, ada, 5);
+    assert.equal(b.bracketReady, true);
+    assert.equal(b.matches[0].state, "played");
+    assert.equal(b.matches[0].theirScore, null);
+    assert.equal(b.matches[0].opponent, "bayo");
+    assert.equal((await myBracket(ctx, { id: 7 }, 5)).status, "not_entered");
+  });
+};
+run().then(() => console.log(`\n${passed} passed`)).catch((e) => { console.error(e); process.exit(1); });

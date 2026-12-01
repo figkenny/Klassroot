@@ -11,3 +11,11 @@ Do this on your own computer. Keep klassroot.com on Floot until step 8.
 7. **Build and deploy to a test address**: `npm install && npm run build && npx wrangler deploy`. Test at `klassroot-firebase.<your-name>.workers.dev` with real accounts: sign in, deposit, transfer, withdraw (small amounts).
 8. **Switch over only when every endpoint you rely on is ported** (anything not ported answers "Not ported to Firebase yet"). Freeze Floot writes, run the export + import once more, then point klassroot.com at the Worker. Keep Floot untouched for a week as the way back.
 9. **Paystack**: set the webhook URL to `https://klassroot.com/_api/paystack/webhook`.
+
+## Before the switch: old "tasks" money
+Micro-tasks are switched off, but tasks that were funded earlier may still hold money. Run in the old database:
+`select count(*), coalesce(sum(price_kobo * slots_total),0) from tasks where status <> 'closed';`
+It must be 0 (close any open task from the old admin first). The new Worker has no task data.
+
+## Quiz and Past Questions
+The player side is ported. Running a quiz (rounds, brackets, prizes) and managing the question bank are admin features and arrive with the admin group. Until then, do not run a live competition on the new site.

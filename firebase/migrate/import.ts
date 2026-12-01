@@ -11,7 +11,7 @@ import type { LedgerKind } from "../../helpers/schema";
 
 export type Row = Record<string, unknown>;
 export type Tables = Partial<Record<
-  "users" | "userPasswords" | "ledgerEntries" | "deposits" | "withdrawals" | "walletTransfers" | "bankAccounts" | "referrals" | "financeTeam" | "supportAgents" | "tutorApplications" | "fraudFlags" | "appSettings" | "classrooms" | "classroomEnrollments" | "courses" | "courseEnrollments" | "courseLessons" | "lessonProgress" | "certificates" | "kpLedger" | "kpLocks" | "tutorRecruitCommissions" | "giftVouchers" | "voucherCashouts" | "refundRequests" | "examAttempts" | "inviteTouches" | "inviteCommissions" | "jobs" | "jobBids",
+  "users" | "userPasswords" | "ledgerEntries" | "deposits" | "withdrawals" | "walletTransfers" | "bankAccounts" | "referrals" | "financeTeam" | "supportAgents" | "tutorApplications" | "fraudFlags" | "appSettings" | "classrooms" | "classroomEnrollments" | "courses" | "courseEnrollments" | "courseLessons" | "lessonProgress" | "certificates" | "kpLedger" | "kpLocks" | "tutorRecruitCommissions" | "giftVouchers" | "voucherCashouts" | "refundRequests" | "examAttempts" | "inviteTouches" | "inviteCommissions" | "jobs" | "jobBids" | "quizCompetitions" | "quizEntries" | "quizAttempts" | "quizQuestions" | "quizRounds" | "quizMatches" | "quizBrackets" | "quizRankings" | "pqQuestions" | "pqAttempts" | "pqSubscriptions",
   Row[]
 >>;
 
@@ -22,6 +22,7 @@ export const normalizeRow = (r: Row): Row =>
   Object.fromEntries(Object.entries(r).map(([k, v]) => [camel(k), DATE_KEY.test(camel(k)) && typeof v === "string" ? new Date(v) : v]));
 const rows = (t: Tables, name: keyof Tables): Row[] => (t[name] ?? []).map(normalizeRow);
 const num = (v: unknown) => Number(v);
+const json = (v: unknown) => (typeof v === "string" ? JSON.parse(v) : v);
 
 export type Planned = { path: string; data: Record<string, unknown> };
 export type Plan = { docs: Planned[]; counts: Record<string, number>; wallets: Map<number, WalletDoc>; problems: string[] };
@@ -126,8 +127,26 @@ export function buildPlan(tables: Tables): Plan {
   const jobBids = rows(tables, "jobBids");
   for (const b of jobBids) add(`${C.jobBids}/${b.jobId}_${b.workerId}`, { ...b, id: num(b.id), jobId: num(b.jobId), workerId: num(b.workerId), hours: num(b.hours) });
 
+  const quizComps = rows(tables, "quizCompetitions");
+  for (const c of quizComps) add(`${C.quizCompetitions}/${c.id}`, { ...c, id: num(c.id) });
+  const quizEntries = rows(tables, "quizEntries");
+  for (const e of quizEntries) add(`${C.quizEntries}/${e.competitionId}_${e.userId}`, { ...e, id: num(e.id), competitionId: num(e.competitionId), userId: num(e.userId) });
+  for (const a of rows(tables, "quizAttempts")) add(`${C.quizAttempts}/${a.competitionId}_${a.userId}_${a.stage}`, { ...a, id: num(a.id), competitionId: num(a.competitionId), userId: num(a.userId) });
+  for (const q of rows(tables, "quizQuestions")) add(`${C.quizQuestions}/${q.id}`, { ...q, id: num(q.id), competitionId: num(q.competitionId), options: json(q.options) });
+  for (const r of rows(tables, "quizRounds")) add(`${C.quizRounds}/${r.id}`, { ...r, id: num(r.id), competitionId: num(r.competitionId) });
+  for (const m of rows(tables, "quizMatches")) add(`${C.quizMatches}/${m.id}`, { ...m, id: num(m.id), competitionId: num(m.competitionId), roundId: num(m.roundId) });
+  for (const b of rows(tables, "quizBrackets")) add(`${C.quizBrackets}/${b.competitionId}`, { ...b, competitionId: num(b.competitionId) });
+  for (const r of rows(tables, "quizRankings")) add(`${C.quizRankings}/${r.competitionId}_${r.entryId}`, { ...r, competitionId: num(r.competitionId), entryId: num(r.entryId) });
+  // each past question gets a random number, which is how random questions are picked without reading the whole bank
+  const pqQuestions = rows(tables, "pqQuestions");
+  for (const q of pqQuestions) add(`pqQuestions/${q.id}`, { ...q, id: num(q.id), options: json(q.options), rnd: Math.random() });
+  const pqAttempts = rows(tables, "pqAttempts");
+  for (const a of pqAttempts) add(`pqAttempts/${a.id}`, { ...a, id: num(a.id), userId: num(a.userId), subjects: json(a.subjects), questionIds: json(a.questionIds), answers: json(a.answers), result: json(a.result) });
+  const pqSubs = rows(tables, "pqSubscriptions");
+  for (const x of pqSubs) add(`pqSubscriptions/${x.id}`, { ...x, id: num(x.id), userId: num(x.userId) });
+
   // next free number for each kind of record that gets numeric IDs
-  for (const [name, rs] of [["users", users], ["deposits", deposits], ["withdrawals", withdrawals], ["walletTransfers", transfers], ["classEnrollments", classEnrolls], ["courseEnrollments", courseEnrolls], ["giftVouchers", vouchers], ["voucherCashouts", cashouts], ["refundRequests", refunds], ["kpLocks", kpLocks], ["jobs", jobs], ["jobBids", jobBids]] as const) {
+  for (const [name, rs] of [["users", users], ["deposits", deposits], ["withdrawals", withdrawals], ["walletTransfers", transfers], ["classEnrollments", classEnrolls], ["courseEnrollments", courseEnrolls], ["giftVouchers", vouchers], ["voucherCashouts", cashouts], ["refundRequests", refunds], ["kpLocks", kpLocks], ["jobs", jobs], ["jobBids", jobBids], ["quizEntries", quizEntries], ["pqAttempts", pqAttempts], ["pqSubscriptions", pqSubs]] as const) {
     add(`counters/${name}`, { next: maxId(rs) + 1 });
   }
   return { docs, counts, wallets, problems };

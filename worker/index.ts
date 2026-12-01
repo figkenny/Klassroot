@@ -6,6 +6,8 @@ import * as account from "../firebase/endpoints/account";
 import * as learning from "../firebase/endpoints/learning";
 import * as earning from "../firebase/endpoints/earning";
 import * as jobs from "../firebase/endpoints/jobs";
+import * as pq from "../firebase/endpoints/pq";
+import * as quiz from "../firebase/endpoints/quiz";
 import * as wallet from "../firebase/endpoints/wallet";
 import * as storage from "../firebase/storage";
 import * as money from "../firebase/endpoints/money";
@@ -67,6 +69,18 @@ export const ROUTES: Record<string, Handler> = {
   "POST /_api/employer/deposit": earning.employerDeposit,
   "POST /_api/employer/task_status": earning.employerTaskStatus,
   "GET /_api/employer/dashboard": earning.employerDashboard,
+  "POST /_api/quiz/join": quiz.quizJoin,
+  "GET /_api/quiz/list": quiz.quizList,
+  "POST /_api/quiz/play": quiz.quizPlay,
+  "POST /_api/quiz/match_play": quiz.quizMatchPlay,
+  "GET /_api/quiz/standings": quiz.quizStandings,
+  "GET /_api/quiz/my_bracket": quiz.quizMyBracket,
+  "GET /_api/pq/attempt": pq.pqAttempt,
+  "GET /_api/pq/overview": pq.pqOverview,
+  "POST /_api/pq/save": pq.pqSave,
+  "POST /_api/pq/start": pq.pqStart,
+  "POST /_api/pq/submit": pq.pqSubmit,
+  "POST /_api/pq/subscribe": pq.pqSubscribe,
   "PUT /_api/files/put": storage.handlePut,
   "GET /_api/files/get": storage.handleGetPrivate,
   "POST /_api/employer/pay": money.pay,

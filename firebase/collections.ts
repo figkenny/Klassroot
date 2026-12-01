@@ -41,6 +41,12 @@ export const C = {
   inviteCommissions: "inviteCommissions",
   quizCompetitions: "quizCompetitions",
   quizEntries: "quizEntries",
+  quizAttempts: "quizAttempts",
+  quizQuestions: "quizQuestions",
+  quizRounds: "quizRounds",
+  quizMatches: "quizMatches",
+  quizBrackets: "quizBrackets",
+  quizRankings: "quizRankings",
   voucherAttempts: "voucherAttempts",
   voucherCashouts: "voucherCashouts",
 } as const;
