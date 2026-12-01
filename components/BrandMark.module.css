@@ -1,0 +1,30 @@
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  font-size: 1.375rem;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  color: var(--navy);
+}
+
+.onDark {
+  color: #ffffff;
+}
+
+.emblem {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background-color: #ffffff;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: auto 108%;
+  box-shadow: 0 2px 8px rgba(10, 42, 138, 0.18);
+}
+
+.word {
+  white-space: nowrap;
+}

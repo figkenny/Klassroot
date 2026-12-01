@@ -1,0 +1,16 @@
+.tick {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  border-radius: var(--radius-full);
+  background: #ffffff;
+  transition: color 0.3s ease;
+}
+
+.blue {
+  color: #1d5bf0;
+}
+
+.green {
+  color: #12a150;
+}

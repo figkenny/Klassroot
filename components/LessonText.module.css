@@ -1,0 +1,40 @@
+.root {
+  font-size: 1rem;
+  line-height: 1.75;
+  word-break: break-word;
+}
+
+.root > :first-child {
+  margin-top: 0;
+}
+
+.root > :last-child {
+  margin-bottom: 0;
+}
+
+.heading {
+  margin: 1.4em 0 0.5em;
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--primary);
+  text-underline-offset: 5px;
+  text-decoration-thickness: 2px;
+}
+
+.para {
+  margin: 0 0 1em;
+}
+
+.list {
+  margin: 0 0 1em;
+  padding-left: 1.5em;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35em;
+}
+
+.list li::marker {
+  font-weight: 800;
+  color: var(--primary);
+}

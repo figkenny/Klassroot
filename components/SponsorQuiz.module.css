@@ -1,0 +1,43 @@
+.form { display: flex; flex-direction: column; gap: var(--spacing-3); }
+.field { display: flex; flex-direction: column; gap: var(--spacing-1); }
+.label { font-size: 0.8125rem; font-weight: 700; }
+.muted { color: var(--muted-foreground); font-size: 0.875rem; margin: 0; }
+.split { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--spacing-2); }
+.splitBox { background: var(--muted); border-radius: var(--radius-md); padding: var(--spacing-3); display: flex; flex-direction: column; gap: 2px; font-size: 0.75rem; font-weight: 700; }
+.splitBox b { font-size: 1.125rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.win b { color: var(--success); }
+.keep b { color: var(--primary); }
+.list { display: flex; flex-direction: column; gap: var(--spacing-2); }
+.item { border: 1.5px solid var(--border); border-radius: var(--radius-md); padding: var(--spacing-3); display: flex; flex-direction: column; gap: var(--spacing-2); }
+.itemHead { display: flex; justify-content: space-between; gap: var(--spacing-2); align-items: flex-start; }
+.itemWho { display: flex; gap: var(--spacing-2); align-items: center; min-width: 0; }
+.itemTitle { margin: 0; font-weight: 800; }
+.money { font-weight: 800; font-variant-numeric: tabular-nums; }
+.row { display: flex; gap: var(--spacing-2); flex-wrap: wrap; align-items: center; }
+.sponsor { display: inline-flex; align-items: center; gap: 6px; font-size: 0.875rem; color: var(--muted-foreground); margin: 0; }
+.sponsor b { color: var(--foreground); }
+
+.hero { position: relative; overflow: hidden; background: var(--gradient-hero); color: #fff; border-radius: var(--radius-lg); padding: 1.25rem var(--spacing-4); display: flex; flex-direction: column; gap: var(--spacing-3); box-shadow: var(--shadow-md); }
+.hero::after { content: ""; position: absolute; right: -60px; top: -60px; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 201, 40, 0.45), transparent 70%); pointer-events: none; }
+.heroTag { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; background: rgba(255, 255, 255, 0.16); border-radius: 999px; padding: 4px 12px; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; position: relative; }
+.heroTitle { margin: 0; font-size: 1.75rem; line-height: 1.1; font-weight: 800; position: relative; }
+.heroText { margin: 0; line-height: 1.55; opacity: 0.95; position: relative; }
+.perks { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--spacing-2); position: relative; }
+.perk { background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.22); border-radius: var(--radius-md); padding: var(--spacing-3); display: flex; flex-direction: column; gap: 4px; font-size: 0.8125rem; line-height: 1.4; }
+.perk svg { color: #ffc928; }
+.perk b { font-size: 0.9375rem; }
+.perk span { opacity: 0.9; }
+.heroCta { align-self: flex-start; background: var(--gradient-gold); color: #3b2a00; font-weight: 800; position: relative; }
+
+.logoRow { display: flex; align-items: center; gap: var(--spacing-3); flex-wrap: wrap; }
+.logoWrap { position: relative; display: inline-flex; }
+.logoPreview { width: 64px; height: 64px; object-fit: cover; border-radius: var(--radius-md); border: 1.5px solid var(--border); background: #fff; }
+.logoEmpty { width: 64px; height: 64px; border-radius: var(--radius-md); border: 1.5px dashed var(--border); display: inline-flex; align-items: center; justify-content: center; color: var(--muted-foreground); }
+.logoX { position: absolute; top: -6px; right: -6px; width: 22px; height: 22px; border-radius: 50%; border: none; background: var(--destructive, #dc2626); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+
+.preview { background: var(--surface); border: 1.5px dashed var(--primary); border-radius: var(--radius-md); padding: var(--spacing-3); display: flex; flex-direction: column; gap: 4px; }
+.previewTag { font-size: 0.6875rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted-foreground); }
+.previewTopic { font-size: 1.0625rem; font-weight: 800; }
+.previewBy { display: inline-flex; align-items: center; gap: 8px; font-size: 0.875rem; color: var(--muted-foreground); }
+.previewBy b { color: var(--foreground); }
+.previewLogo { width: 28px; height: 28px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border); background: #fff; flex-shrink: 0; }

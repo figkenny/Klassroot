@@ -1,0 +1,13 @@
+.page {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: var(--spacing-3) var(--spacing-4) var(--spacing-12);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+}
+
+.muted {
+  color: var(--muted-foreground);
+  margin: 0;
+}

@@ -1,0 +1,141 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+}
+
+.head {
+  background: var(--gradient-hero);
+  color: #ffffff;
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  box-shadow: var(--shadow-md);
+}
+
+.title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.meta {
+  font-size: 0.875rem;
+  opacity: 0.9;
+}
+
+.dot {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: #4ade80;
+  margin-right: 2px;
+}
+
+.card {
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow);
+  padding: var(--spacing-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.avatar {
+  width: 2rem;
+  height: 2rem;
+}
+
+.small {
+  width: 1.625rem;
+  height: 1.625rem;
+}
+
+.name {
+  font-weight: 800;
+}
+
+.time {
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.body {
+  white-space: pre-wrap;
+  word-break: break-word;
+  line-height: 1.55;
+}
+
+.comments {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  border-top: 1px solid var(--border);
+  padding-top: var(--spacing-3);
+}
+
+.comment {
+  display: flex;
+  gap: var(--spacing-2);
+  align-items: flex-start;
+}
+
+.bubble {
+  flex: 1;
+  min-width: 0;
+  background: var(--surface);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-2) var(--spacing-3);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bubbleTutor {
+  background: color-mix(in srgb, var(--accent) 22%, var(--card));
+}
+
+.row {
+  display: flex;
+  gap: var(--spacing-2);
+  align-items: flex-end;
+}
+
+.grow {
+  flex: 1;
+}
+
+.muted {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+
+.ai {
+  background: var(--surface);
+  border: 1.5px dashed var(--primary);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+.count {
+  width: 5rem;
+}

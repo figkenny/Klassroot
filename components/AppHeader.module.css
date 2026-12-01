@@ -1,0 +1,220 @@
+.header {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+  margin-bottom: var(--spacing-4);
+  padding: var(--spacing-4);
+  border-radius: var(--radius-lg);
+  background: var(--gradient-hero);
+  color: #ffffff;
+  box-shadow: var(--shadow-lg);
+}
+
+/* soft gold + green glows for depth */
+.header::before,
+.header::after {
+  content: "";
+  position: absolute;
+  border-radius: var(--radius-full);
+  pointer-events: none;
+}
+
+.header::before {
+  width: 220px;
+  height: 220px;
+  right: -70px;
+  top: -90px;
+  background: radial-gradient(circle, rgba(255, 201, 40, 0.55), transparent 68%);
+}
+
+.header::after {
+  width: 200px;
+  height: 200px;
+  left: -80px;
+  bottom: -110px;
+  background: radial-gradient(circle, rgba(34, 192, 106, 0.5), transparent 68%);
+}
+
+.top,
+.welcome {
+  position: relative;
+  z-index: 1;
+}
+
+/* On small phones the logo plus the buttons don't fit on one line: let them wrap instead of
+   pushing the last button (Log out) off the edge where it can't be tapped. */
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-2) var(--spacing-3);
+}
+
+.brand {
+  text-decoration: none;
+  display: inline-flex;
+  min-width: 0;
+}
+
+.brand .brandMark {
+  font-size: 1.25rem;
+}
+
+/* Lagos date and time, right after the Klassroot name; a soft glass pill so it sits well on the blue card */
+.top .clock {
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  box-shadow: none;
+  backdrop-filter: blur(6px);
+}
+
+.right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--spacing-2);
+  margin-left: auto;
+}
+
+@media (max-width: 420px) {
+  .brand .brandMark {
+    font-size: 1.0625rem;
+  }
+}
+
+.headerBtn {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  backdrop-filter: blur(6px);
+}
+
+.headerBtn:hover {
+  background: rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+}
+
+.messagesButton {
+  position: relative;
+  overflow: visible;
+}
+
+.unread {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  box-sizing: border-box;
+  border-radius: var(--radius-full);
+  background: var(--gradient-gold);
+  color: #3b2a00;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  line-height: 18px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+.welcome {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(8px);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-3);
+}
+
+.avatar {
+  width: 3rem;
+  height: 3rem;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+}
+
+.avatarFallback {
+  background: var(--gradient-gold);
+  color: #3b2a00;
+  font-weight: 800;
+  font-size: 1rem;
+}
+
+.who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.hello {
+  font-size: 0.75rem;
+  opacity: 0.8;
+}
+
+.nameRow {
+  display: block;
+  min-width: 0;
+}
+
+/* the verified mark flows inline, so it sits right after the last name even when the name wraps */
+.tick {
+  display: inline-block;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.name {
+  min-width: 0;
+  font-weight: 800;
+  font-size: 1.1875rem;
+  line-height: 1.15;
+  /* show the full name; wrap only between names, so each name stays whole on one line */
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+.role {
+  align-self: flex-start;
+  margin-top: 3px;
+  background: rgba(18, 161, 80, 0.9);
+  color: #ffffff;
+  border-radius: var(--radius-full);
+  padding: 1px 9px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.balanceBox {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.balanceLabel {
+  font-size: 0.6875rem;
+  opacity: 0.8;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.balance {
+  background: var(--gradient-gold);
+  color: #3b2a00;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  border-radius: var(--radius-full);
+  padding: 4px 12px;
+  white-space: nowrap;
+  box-shadow: 0 3px 10px rgba(255, 184, 0, 0.4);
+}

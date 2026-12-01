@@ -1,0 +1,30 @@
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+}
+
+.stars {
+  display: flex;
+  justify-content: center;
+  gap: var(--spacing-1);
+}
+
+.star {
+  all: unset;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: var(--radius-md);
+}
+
+.star:focus-visible {
+  box-shadow: var(--shadow-focus);
+}
+
+.on {
+  color: var(--accent);
+}
+
+.off {
+  color: var(--border);
+}
