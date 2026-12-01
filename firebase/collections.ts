@@ -15,6 +15,10 @@ export const C = {
   courses: "courses",
   courseEnrollments: "courseEnrollments",
   appSettings: "appSettings",
+  fraudFlags: "fraudFlags",
+  walletTransfers: "walletTransfers",
+  bankAccounts: "bankAccounts",
+  auditLog: "auditLog",
 } as const;
 
 export const id = {

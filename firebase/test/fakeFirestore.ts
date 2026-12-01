@@ -21,6 +21,22 @@ export const makeFakeFirebase = async () => {
   const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
   const err = (status: number, st: string, message: string) => json({ error: { code: status, status: st, message } }, status);
 
+  // A stand-in for Paystack: tests decide what Paystack "says" about each reference.
+  const paystackPaid = new Map<string, { id: number; amount: number; currency: string; status: string }>();
+  const paystackLog: string[] = [];
+  const paystackMock = (url: string, method: string, body: unknown): Response => {
+    paystackLog.push(`${method} ${url.replace("https://api.paystack.co", "")}`);
+    const path = url.replace("https://api.paystack.co", "");
+    if (path === "/transaction/initialize") return json({ status: true, data: { authorization_url: `https://checkout.test/${(body as { reference: string }).reference}` } });
+    if (path.startsWith("/transaction/verify/")) {
+      const ref = decodeURIComponent(path.split("/").pop()!);
+      const t = paystackPaid.get(ref);
+      return t ? json({ status: true, data: { reference: ref, ...t } }) : json({ status: false, message: "Transaction reference not found" }, 404);
+    }
+    if (path.startsWith("/bank/resolve")) return json({ status: true, data: { account_name: "VERIFIED NAME" } });
+    return json({ status: false, message: "unsupported" }, 400);
+  };
+
   const fetchImpl: typeof fetch = async (input, init) => {
     const url = String(input);
     const method = init?.method ?? "GET";
@@ -29,6 +45,7 @@ export const makeFakeFirebase = async () => {
       calls.push("token");
       return json({ access_token: "fake-token", expires_in: 3600 });
     }
+    if (url.startsWith("https://api.paystack.co")) return paystackMock(url, method, body);
     const auth = (init?.headers as Record<string, string> | undefined)?.authorization;
     if (auth !== "Bearer fake-token") return err(401, "UNAUTHENTICATED", "bad token");
     const rest = url.split("/documents")[1] ?? "";
@@ -71,14 +88,22 @@ export const makeFakeFirebase = async () => {
       let out = [...docs.keys()]
         .filter((p) => p.split("/").length === 2 && p.startsWith(`${coll}/`))
         .map((p) => ({ path: p, d: docs.get(p)! }))
-        .filter(({ d }) =>
-          filters.every((f: { fieldFilter: { field: { fieldPath: string }; op: string; value: FsValue } }) => {
-            const have = JSON.stringify(d.fields[f.fieldFilter.field.fieldPath]);
-            return f.fieldFilter.op === "EQUAL" && have === JSON.stringify(f.fieldFilter.value);
-          })
-        );
+        .filter(({ d }) => matches(d.fields, filters));
       if (q.limit) out = out.slice(0, q.limit);
       return json(out.length ? out.map(({ path }) => ({ document: doc(path) })) : [{ readTime: "now" }]);
+    }
+    if (rest.startsWith(":runAggregationQuery")) {
+      calls.push("aggregate");
+      const sq = body.structuredAggregationQuery;
+      const q = sq.structuredQuery;
+      const coll = q.from[0].collectionId;
+      const filters = q.where?.compositeFilter?.filters ?? (q.where ? [q.where] : []);
+      const rows = [...docs.entries()].filter(([p, d]) => p.split("/").length === 2 && p.startsWith(`${coll}/`) && matches(d.fields, filters));
+      const aggregateFields: Record<string, FsValue> = {};
+      for (const a of sq.aggregations) {
+        aggregateFields[a.alias] = { integerValue: String(a.sum ? rows.reduce((t, [, d]) => t + num(d.fields[a.sum.field.fieldPath]), 0) : rows.length) };
+      }
+      return json([{ result: { aggregateFields } }]);
     }
     // plain document reads
     const path = decodeURIComponent(rest.replace(/^\//, "").split("?")[0]);
@@ -89,8 +114,33 @@ export const makeFakeFirebase = async () => {
     return err(400, "INVALID_ARGUMENT", `unsupported ${method} ${rest}`);
   };
 
+  type F = { fieldFilter: { field: { fieldPath: string }; op: string; value: FsValue } };
+  const num = (v: FsValue | undefined) => Number((v as { integerValue?: string; doubleValue?: number } | undefined)?.integerValue ?? (v as { doubleValue?: number } | undefined)?.doubleValue ?? 0);
+  const comparable = (v: FsValue | undefined): number | string | boolean | null => {
+    const x = v as Record<string, unknown> | undefined;
+    if (!x) return null;
+    if ("timestampValue" in x) return new Date(x.timestampValue as string).getTime();
+    if ("integerValue" in x) return Number(x.integerValue);
+    if ("doubleValue" in x) return Number(x.doubleValue);
+    if ("stringValue" in x) return x.stringValue as string;
+    if ("booleanValue" in x) return x.booleanValue as boolean;
+    return null;
+  };
+  const matches = (fields: Record<string, FsValue>, filters: F[]) =>
+    filters.every(({ fieldFilter: f }) => {
+      const have = comparable(fields[f.field.fieldPath]);
+      if (f.op === "IN") return ((f.value as { arrayValue: { values: FsValue[] } }).arrayValue.values ?? []).some((v) => comparable(v) === have);
+      const want = comparable(f.value);
+      if (f.op === "EQUAL") return have === want;
+      if (have === null || want === null) return false;
+      if (f.op === "GREATER_THAN") return have > want;
+      if (f.op === "GREATER_THAN_OR_EQUAL") return have >= want;
+      if (f.op === "LESS_THAN") return have < want;
+      if (f.op === "LESS_THAN_OR_EQUAL") return have <= want;
+      return false;
+    });
   const pick = (fields: Record<string, FsValue>, keys: string[]) => Object.fromEntries(keys.filter((k) => k in fields).map((k) => [k, fields[k]]));
   const seed = (path: string, data: Record<string, unknown>) => docs.set(path, { fields: toFields(data), updateTime: new Date().toISOString() });
   const read = (path: string) => (docs.has(path) ? fromFields(docs.get(path)!.fields) : null);
-  return { env, fetchImpl, seed, read, has: (p: string) => docs.has(p), calls, docs };
+  return { env, fetchImpl, seed, read, has: (p: string) => docs.has(p), calls, docs, paystackPaid, paystackLog };
 };

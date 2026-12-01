@@ -13,9 +13,27 @@ secrets live in Cloudflare. See `docs/FIREBASE_MIGRATION_PLAN.md` and `docs/FIRE
 - `firestore.rules` (no browser access), `firestore.indexes.json`, `firebase.json`.
 - Tests: `firebase/test/auth.test.ts` (12 tests against an in-memory Firestore stand-in).
 
+## Done (Phase 3: money core)
+- `money.ts`: wallet + ledger. Every balance change is one Firestore transaction; a balance can never go below zero; `reconcileWallet` checks a wallet against the full history.
+- `deposits.ts` + `paystack.ts`: start a Paystack deposit, confirm it by asking Paystack directly (reference, NGN, amount), credit exactly once (fixed ledger ID `deposit_<reference>`), verify webhook signatures (HMAC-SHA512).
+- `withdrawals.ts`: request (payment-day, fraud risk, admin limits, bank name check, earned-money-only rule, new-account limit) and settle (paid / rejected with refund).
+- `transfers.ts`: member-to-member transfer, both wallets in one transaction, daily limits.
+- Endpoints in `worker/index.ts`: `employer/pay`, `employer/pay_verify`, `paystack/webhook`, `worker/withdraw`, `transfer/send`.
+- `notify.ts`, `counters.ts`: notifications as documents; numeric IDs from `counters/{name}`.
+- Tests: `firebase/test/money.test.ts` (19 tests, against the in-memory Firestore and a fake Paystack).
+
+## Not done in Phase 3 (known gaps)
+- Referral reward on a member's first deposit (`rewardReferral`) is not ported yet.
+- Notifications are saved but not pushed live to the phone (comes with the live-updates work).
+- `finance/pay` (the finance screen) and `transfer/lookup`, `transfer/history`, wallet/balance read endpoints, `worker/withdraw_alt` (PayPal/USDT) are not ported; `settleWithdrawal` is ready for the finance endpoint.
+- `counters/withdrawals` and `counters/walletTransfers` must be created by the data import, set above the biggest existing ID.
+- Daily transfer/withdrawal limits are counted just before the transaction, so two requests at the very same instant could slip one extra through.
+- New indexes are listed in `firestore.indexes.json` (deploy them before going live).
+- Nothing here has run against a real Firebase project or real Paystack yet.
+
 ## Not done yet
 - Registration, password reset, and the other ~265 endpoints (routes return 501 "Not ported to Firebase yet").
-- Money core (wallets, ledger, deposits, withdrawals), then classes, courses, exams, chat, quizzes, admin.
+- Classes, courses, exams, chat, quizzes, admin.
 - Files (Firebase Storage), live updates, background tasks, email, AI.
 - Data export from Floot and import into Firestore, with balance checks.
 
@@ -29,5 +47,5 @@ FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY, JWT_SECRET, PA
 
 ## Run the tests
 The test bundle swaps in small stand-ins for `jose`, `bcryptjs` and `superjson` when the package registry is unreachable:
-`esbuild firebase/test/auth.test.ts --bundle --platform=node --format=esm --alias:superjson=./firebase/test/shims/superjson.ts --alias:bcryptjs=./firebase/test/shims/bcryptjs.ts --alias:jose=./firebase/test/shims/jose.ts --outfile=/tmp/t.mjs && node /tmp/t.mjs`
+`esbuild firebase/test/<auth|money>.test.ts --bundle --platform=node --format=esm --alias:superjson=./firebase/test/shims/superjson.ts --alias:bcryptjs=./firebase/test/shims/bcryptjs.ts --alias:jose=./firebase/test/shims/jose.ts --outfile=/tmp/t.mjs && node /tmp/t.mjs`
 (With the real packages installed, `npx tsx firebase/test/auth.test.ts` works.)

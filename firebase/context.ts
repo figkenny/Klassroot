@@ -8,6 +8,7 @@ export type Env = FirebaseEnv & {
   ADMIN_SETUP_KEY?: string;
 };
 
-export type Ctx = { env: Env; fs: Firestore };
+// `fetch` is passed in (instead of used globally) so tests can stand in for Firestore and Paystack.
+export type Ctx = { env: Env; fs: Firestore; fetch: typeof fetch };
 
-export const makeCtx = (env: Env, fetchImpl: typeof fetch = fetch): Ctx => ({ env, fs: new Firestore(env, fetchImpl) });
+export const makeCtx = (env: Env, fetchImpl: typeof fetch = fetch): Ctx => ({ env, fs: new Firestore(env, fetchImpl), fetch: fetchImpl });
