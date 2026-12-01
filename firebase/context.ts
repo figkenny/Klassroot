@@ -17,6 +17,9 @@ export type Env = FirebaseEnv & {
   ADMIN_SETUP_KEY?: string;
   RESEND_API_KEY?: string; // email sending (password reset); see firebase/email.ts
   ANTHROPIC_API_KEY?: string; // checks chat photos for adult content (firebase/moderateMedia.ts)
+  OPENAI_API_KEY?: string; // only for the Video studio's pictures (Anthropic has no picture maker); see firebase/adminVideo.ts
+  IMAGE_MODEL?: string;
+  IMAGE_MODEL_BETTER?: string;
   AI_MODEL?: string; // optional: overrides the model used by the Tutor Assistant (default claude-haiku-5-5)
   ANDROID_KEYSTORE_B64?: string; // the Android app signing key (shown only to the admin, firebase/adminOps.ts)
   ANDROID_KEY_PASSWORD?: string;

@@ -21,6 +21,7 @@ import * as adminTutors from "../firebase/endpoints/adminTutors";
 import * as adminPq from "../firebase/endpoints/adminPq";
 import * as tutorAssistant from "../firebase/endpoints/tutorAssistant";
 import * as claim from "../firebase/endpoints/claim";
+import * as adminVideo from "../firebase/endpoints/adminVideo";
 import * as adminOps from "../firebase/endpoints/adminOps";
 import * as courses from "../firebase/endpoints/courses";
 import * as earning from "../firebase/endpoints/earning";
@@ -243,6 +244,11 @@ export const ROUTES: Record<string, Handler> = {
   "GET /_api/claim": claim.claimGet,
   "POST /_api/claim": claim.claimPost,
   "POST /_api/setup": claim.setupPost,
+  "POST /_api/admin/video_outline": adminVideo.videoOutlinePost,
+  "POST /_api/admin/video_scenes": adminVideo.videoScenesPost,
+  "POST /_api/admin/video_image": adminVideo.videoImagePost,
+  "POST /_api/admin/video_upload": adminVideo.videoUploadPost,
+  "POST /_api/admin/video_publish": adminVideo.videoPublishPost,
   "GET /_api/kp/summary": kp.kpSummaryEp,
   "POST /_api/kp/lock": kp.kpLock,
   "GET /_api/class/list": classes.classList,
