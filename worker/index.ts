@@ -14,6 +14,7 @@ import * as chat from "../firebase/endpoints/chat";
 import * as groups from "../firebase/endpoints/groups";
 import * as kp from "../firebase/endpoints/kp";
 import * as adminStaff from "../firebase/endpoints/adminStaff";
+import * as adminMembers from "../firebase/endpoints/adminMembers";
 import * as courses from "../firebase/endpoints/courses";
 import * as earning from "../firebase/endpoints/earning";
 import * as jobs from "../firebase/endpoints/jobs";
@@ -177,6 +178,12 @@ export const ROUTES: Record<string, Handler> = {
   "GET /_api/admin/kp": adminStaff.kpGet,
   "POST /_api/admin/kp_pool": adminStaff.kpPoolPost,
   "POST /_api/admin/kp_rate": adminStaff.kpRatePost,
+  "GET /_api/admin/user": adminMembers.userGet,
+  "GET /_api/admin/users": adminMembers.usersGet,
+  "POST /_api/admin/user_status": adminMembers.userStatusPost,
+  "POST /_api/admin/user_reset_link": adminMembers.userResetLinkPost,
+  "GET /_api/admin/money_user": adminMembers.moneyUserGet,
+  "GET /_api/admin/money_users": adminMembers.moneyUsersGet,
   "GET /_api/kp/summary": kp.kpSummaryEp,
   "POST /_api/kp/lock": kp.kpLock,
   "GET /_api/class/list": classes.classList,
