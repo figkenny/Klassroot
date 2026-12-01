@@ -2,7 +2,7 @@
 # (Workers > klassroot > Settings > Variables and Secrets) or with `wrangler secret put NAME`.
 #   FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY, JWT_SECRET,
 #   PAYSTACK_SECRET_KEY, FLUTTERWAVE_SECRET_KEY, ADMIN_SETUP_KEY
-name = "klassroot-firebase"
+name = "klassroot"
 main = "worker/index.ts"
 compatibility_date = "2025-06-01"
 compatibility_flags = ["nodejs_compat"]
