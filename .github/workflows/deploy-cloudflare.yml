@@ -1,0 +1,67 @@
+# Builds the app and puts it live on Cloudflare (klassroot.figkenny.workers.dev), then sets the Worker's secrets.
+# Run by hand: GitHub → Actions → "Deploy to Cloudflare" → Run workflow.
+# Repository secrets needed:
+#   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID  (from Cloudflare)
+#   FIREBASE_SERVICE_ACCOUNT                      (already there)
+#   PAYSTACK_SECRET_KEY, ADMIN_SETUP_KEY          (optional, set when you have them)
+# JWT_SECRET is made from the Firebase key, so it stays the same on every deploy.
+name: Deploy to Cloudflare
+on:
+  workflow_dispatch:
+    inputs:
+      files:
+        description: "Turn on file uploads (needs R2 switched on in Cloudflare, which asks for a card)"
+        type: boolean
+        default: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund --legacy-peer-deps
+      - run: npm run build
+      - name: Leave out file storage unless asked for
+        if: ${{ !inputs.files }}
+        run: |
+          python3 - <<'PY'
+          import re
+          s = open("wrangler.toml").read()
+          s = re.sub(r"\[\[r2_buckets\]\].*?(?=\n\n|\n\[|\Z)", "", s, flags=re.S)
+          open("wrangler.toml", "w").write(s)
+          PY
+          grep -c r2_buckets wrangler.toml || true
+      - name: Deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "The secret CLOUDFLARE_API_TOKEN is empty."; exit 1; }
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "The secret CLOUDFLARE_ACCOUNT_ID is empty."; exit 1; }
+          if [ "${{ inputs.files }}" = "true" ]; then npx wrangler r2 bucket create klassroot-files || true; fi
+          npx wrangler deploy
+      - name: Set the secrets
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          PAYSTACK: ${{ secrets.PAYSTACK_SECRET_KEY }}
+          ADMIN: ${{ secrets.ADMIN_SETUP_KEY }}
+        run: |
+          test -n "$KEY" || { echo "The secret FIREBASE_SERVICE_ACCOUNT is empty."; exit 1; }
+          JWT="$(printf '%s' "$KEY" | jq -r .private_key | openssl dgst -sha256 -hmac "klassroot-jwt-v1" -hex | awk '{print $NF}')"
+          echo "::add-mask::$JWT"
+          jq -n --arg key "$KEY" --arg jwt "$JWT" --arg paystack "$PAYSTACK" --arg admin "$ADMIN" '
+            ($key | fromjson) as $k
+            | {FIREBASE_PROJECT_ID: $k.project_id, FIREBASE_CLIENT_EMAIL: $k.client_email, FIREBASE_PRIVATE_KEY: $k.private_key, JWT_SECRET: $jwt}
+            + (if $paystack != "" then {PAYSTACK_SECRET_KEY: $paystack} else {} end)
+            + (if $admin != "" then {ADMIN_SETUP_KEY: $admin} else {} end)' > "$RUNNER_TEMP/secrets.json"
+          npx wrangler secret bulk "$RUNNER_TEMP/secrets.json"
+          rm "$RUNNER_TEMP/secrets.json"
+      - name: Check it answers
+        run: |
+          sleep 5
+          curl -fsS -o /dev/null -w "landing page: %{http_code}\n" https://klassroot.figkenny.workers.dev/ || true
