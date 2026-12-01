@@ -27,6 +27,9 @@ details{background:#fff;border-radius:14px;padding:14px 16px;margin-bottom:10px;
 summary{font-weight:700;cursor:pointer}
 details p{margin:8px 0 0;color:#44506b}
 footer{text-align:center;padding:26px 16px 40px;color:#667;font-size:.9rem}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn.alt{background:#fff;color:var(--navy)}
+.notice{margin:18px auto 0;background:rgba(255,255,255,.2);border-radius:12px;padding:10px 14px;max-width:420px;font-size:1rem}
 </style>
 </head>
 <body>
@@ -34,7 +37,8 @@ footer{text-align:center;padding:26px 16px 40px;color:#667;font-size:.9rem}
   <div class="logo">KLASSROOT</div>
   <h1>Learn, teach and earn, all in one place</h1>
   <p>Live classes, courses, exams and past questions for Nigerian learners, with tutors, a wallet and a community.</p>
-  <a class="btn" id="open" href="https://klassroot.com">Open Klassroot</a>
+  <div class="cta"><a class="btn" data-app="/register" href="#">Sign up free</a> <a class="btn alt" data-app="/login" href="#">Log in</a></div>
+  <p id="soon" class="notice" hidden>Sign up and log in open very soon on our new home. Please check back shortly.</p>
 </header>
 
 <main>
@@ -54,8 +58,20 @@ footer{text-align:center;padding:26px 16px 40px;color:#667;font-size:.9rem}
 </main>
 
 <footer>
-  &copy; Klassroot &middot; <a href="https://klassroot.com">klassroot.com</a>
+  &copy; Klassroot 
 </footer>
 
+<script>
+// Set APP_URL to the address of the Cloudflare app (for example "https://klassroot.com") when it is live.
+// While it is empty, the buttons show a short "opening soon" message instead of going anywhere.
+var APP_URL = "";
+document.querySelectorAll("[data-app]").forEach(function (a) {
+  a.addEventListener("click", function (e) {
+    e.preventDefault();
+    if (APP_URL) location.href = APP_URL.replace(/\/$/, "") + a.getAttribute("data-app");
+    else document.getElementById("soon").hidden = false;
+  });
+});
+</script>
 </body>
 </html> 
