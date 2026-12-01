@@ -20,6 +20,7 @@ import * as adminContent from "../firebase/endpoints/adminContent";
 import * as adminTutors from "../firebase/endpoints/adminTutors";
 import * as adminPq from "../firebase/endpoints/adminPq";
 import * as tutorAssistant from "../firebase/endpoints/tutorAssistant";
+import * as claim from "../firebase/endpoints/claim";
 import * as adminOps from "../firebase/endpoints/adminOps";
 import * as courses from "../firebase/endpoints/courses";
 import * as earning from "../firebase/endpoints/earning";
@@ -239,6 +240,9 @@ export const ROUTES: Record<string, Handler> = {
   "POST /_api/ai/questions": tutorAssistant.questionsPost,
   "POST /_api/ai/research": tutorAssistant.researchPost,
   "POST /_api/ai/teach": tutorAssistant.teachPost,
+  "GET /_api/claim": claim.claimGet,
+  "POST /_api/claim": claim.claimPost,
+  "POST /_api/setup": claim.setupPost,
   "GET /_api/kp/summary": kp.kpSummaryEp,
   "POST /_api/kp/lock": kp.kpLock,
   "GET /_api/class/list": classes.classList,
