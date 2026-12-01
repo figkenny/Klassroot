@@ -1,6 +1,6 @@
 # Porting status
 
-49 of 269 endpoints are ported to Firestore (generated from `worker/index.ts`; regenerate with `python3 scripts/porting_status.py`).
+59 of 269 endpoints are ported to Firestore (generated from `worker/index.ts`; regenerate with `python3 scripts/porting_status.py`).
 
 | Group | Ported | Remaining | Lines left |
 |---|---|---|---|
@@ -13,7 +13,7 @@
 | root | 1 | 3 | 114 |
 | class | 1 | 21 | 1342 |
 | course | 3 | 17 | 918 |
-| employer | 2 | 4 | 112 |
+| employer | 6 | 0 | 0 |
 | finance | 1 | 6 | 247 |
 | group | 0 | 10 | 379 |
 | income | 2 | 0 | 0 |
@@ -37,7 +37,7 @@
 | tutor | 0 | 10 | 305 |
 | voucher | 5 | 0 | 0 |
 | wallet | 1 | 0 | 0 |
-| worker | 1 | 6 | 255 |
+| worker | 7 | 0 | 0 |
 
 ## Not ported yet
 
@@ -54,8 +54,6 @@
 **class**: class/assessment, class/assessment_reset, class/assessment_start, class/assessment_submit, class/attachment_access, class/attachment_upload, class/board_delete, class/close, class/comment_create, class/create, class/lesson, class/lessons, class/list, class/mine, class/post_create, class/post_update, class/posts, class/remove_student, class/reopen, class/reschedule, class/students
 
 **course**: course/create, course/edit, course/exam_start, course/exam_submit, course/extras, course/extras, course/get, course/lesson_complete, course/list, course/mine, course/remove, course/review, course/review_delete, course/reviews, course/update, course/verify, course/video_upload
-
-**employer**: employer/dashboard, employer/deposit, employer/task_status, employer/tasks
 
 **finance**: finance/case, finance/case_create, finance/case_reply, finance/case_status, finance/cases, finance/queue
 
@@ -84,5 +82,3 @@
 **support**: support/assign, support/claim, support/create, support/desk, support/mine, support/reply, support/status, support/ticket
 
 **tutor**: tutor/apply, tutor/appointment, tutor/cv_upload, tutor/fee_pay, tutor/my_profile, tutor/profile, tutor/profile, tutor/sample_upload, tutor/status, tutor/training_start
-
-**worker**: worker/history, worker/payout_methods, worker/proof_upload, worker/submit, worker/tasks, worker/withdraw_alt

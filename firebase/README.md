@@ -79,5 +79,5 @@ FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY, JWT_SECRET, PA
 
 ## Run the tests
 The test bundle swaps in small stand-ins for `jose`, `bcryptjs` and `superjson` when the package registry is unreachable:
-`esbuild firebase/test/<auth|money|account|migrate|learning|wallet|reports|invites|storage|jobs>.test.ts --bundle --platform=node --format=esm --alias:superjson=./firebase/test/shims/superjson.ts --alias:bcryptjs=./firebase/test/shims/bcryptjs.ts --alias:jose=./firebase/test/shims/jose.ts --outfile=/tmp/t.mjs && node /tmp/t.mjs`
+`esbuild firebase/test/<auth|money|account|migrate|learning|wallet|reports|invites|storage|jobs|earning>.test.ts --bundle --platform=node --format=esm --alias:superjson=./firebase/test/shims/superjson.ts --alias:bcryptjs=./firebase/test/shims/bcryptjs.ts --alias:jose=./firebase/test/shims/jose.ts --outfile=/tmp/t.mjs && node /tmp/t.mjs`
 (With the real packages installed, `npx tsx firebase/test/auth.test.ts` works.)

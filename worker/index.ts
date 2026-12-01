@@ -4,6 +4,7 @@ import { makeCtx, type Ctx, type Env } from "../firebase/context";
 import * as auth from "../firebase/endpoints/auth";
 import * as account from "../firebase/endpoints/account";
 import * as learning from "../firebase/endpoints/learning";
+import * as earning from "../firebase/endpoints/earning";
 import * as jobs from "../firebase/endpoints/jobs";
 import * as wallet from "../firebase/endpoints/wallet";
 import * as storage from "../firebase/storage";
@@ -56,6 +57,16 @@ export const ROUTES: Record<string, Handler> = {
   "GET /_api/jobs/list": jobs.jobsList,
   "GET /_api/jobs/mine": jobs.jobsMine,
   "POST /_api/jobs/upload": jobs.jobsUpload,
+  "POST /_api/worker/withdraw_alt": earning.workerWithdrawAlt,
+  "GET /_api/worker/payout_methods": earning.workerPayoutMethods,
+  "GET /_api/worker/history": earning.workerHistory,
+  "GET /_api/worker/tasks": earning.workerTasks,
+  "POST /_api/worker/proof_upload": earning.workerProofUpload,
+  "POST /_api/worker/submit": earning.workerSubmit,
+  "POST /_api/employer/tasks": earning.employerTasks,
+  "POST /_api/employer/deposit": earning.employerDeposit,
+  "POST /_api/employer/task_status": earning.employerTaskStatus,
+  "GET /_api/employer/dashboard": earning.employerDashboard,
   "PUT /_api/files/put": storage.handlePut,
   "GET /_api/files/get": storage.handleGetPrivate,
   "POST /_api/employer/pay": money.pay,
