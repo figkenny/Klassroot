@@ -85,7 +85,7 @@ export async function requestWithdrawal(ctx: Ctx, actor: { id: number; displayNa
         throw new HttpError(400, "For your security, withdrawals above ₦50,000 to a newly added bank account are available 24 hours after you add it.");
       }
       const id = await nextNumericId(tx, "withdrawals");
-      tx.write({ type: "set", path: `${C.withdrawals}/${id}`, mustNotExist: true, data: { id, userId: actor.id, amountKobo: input.amountKobo, feeKobo: fee, bankName: input.bankName, accountNumber: input.accountNumber, accountName, status: "pending", createdAt: now, processedAt: null } });
+      tx.write({ type: "set", path: `${C.withdrawals}/${id}`, mustNotExist: true, data: { id, userId: actor.id, amountKobo: input.amountKobo, feeKobo: fee, bankName: input.bankName, bankCode, accountNumber: input.accountNumber, accountName, status: "pending", createdAt: now, processedAt: null } });
       await applyLedger(tx, [{ userId: actor.id, kind: "withdrawal", amountKobo: -input.amountKobo, note: `Withdrawal request (${WITHDRAWAL_FEE_PERCENT}% fee ${formatNaira(fee)})` }]);
     });
   } catch (e) {

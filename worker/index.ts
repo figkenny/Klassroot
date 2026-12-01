@@ -4,6 +4,7 @@ import { makeCtx, type Ctx, type Env } from "../firebase/context";
 import * as auth from "../firebase/endpoints/auth";
 import * as account from "../firebase/endpoints/account";
 import * as learning from "../firebase/endpoints/learning";
+import * as support from "../firebase/endpoints/support";
 import * as tutor from "../firebase/endpoints/tutor";
 import * as misc from "../firebase/endpoints/misc";
 import * as profile from "../firebase/endpoints/profile";
@@ -111,6 +112,20 @@ export const ROUTES: Record<string, Handler> = {
   "POST /_api/tutor/profile": tutor.tutorProfileSave,
   "POST /_api/tutor/sample_upload": tutor.tutorSampleUpload,
   "GET /_api/tutor/appointment": tutor.tutorAppointment,
+  "POST /_api/support/create": support.supportCreate,
+  "GET /_api/support/mine": support.supportMine,
+  "GET /_api/support/desk": support.supportDesk,
+  "GET /_api/support/ticket": support.supportTicket,
+  "POST /_api/support/reply": support.supportReply,
+  "POST /_api/support/status": support.supportStatus,
+  "POST /_api/support/claim": support.supportClaim,
+  "POST /_api/support/assign": support.supportAssign,
+  "POST /_api/finance/case_create": support.financeCaseCreateEp,
+  "GET /_api/finance/cases": support.financeCasesEp,
+  "GET /_api/finance/case": support.financeCaseGet,
+  "POST /_api/finance/case_reply": support.financeCaseReplyEp,
+  "POST /_api/finance/case_status": support.financeCaseStatusEp,
+  "GET /_api/finance/queue": support.financeQueueEp,
   "GET /_api/class/list": classes.classList,
   "GET /_api/class/mine": classes.classMine,
   "POST /_api/class/create": classes.classCreate,

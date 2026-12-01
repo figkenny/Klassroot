@@ -1,6 +1,6 @@
 # Porting status
 
-134 of 269 endpoints are ported to Firestore (generated from `worker/index.ts`; regenerate with `python3 scripts/porting_status.py`).
+148 of 269 endpoints are ported to Firestore (generated from `worker/index.ts`; regenerate with `python3 scripts/porting_status.py`).
 
 | Group | Ported | Remaining | Lines left |
 |---|---|---|---|
@@ -14,7 +14,7 @@
 | class | 22 | 0 | 0 |
 | course | 20 | 0 | 0 |
 | employer | 6 | 0 | 0 |
-| finance | 1 | 6 | 247 |
+| finance | 7 | 0 | 0 |
 | group | 0 | 10 | 379 |
 | income | 2 | 0 | 0 |
 | invite | 4 | 0 | 0 |
@@ -32,7 +32,7 @@
 | services | 3 | 0 | 0 |
 | sponsor | 0 | 3 | 78 |
 | study | 0 | 8 | 69 |
-| support | 0 | 8 | 382 |
+| support | 8 | 0 | 0 |
 | transfer | 3 | 0 | 0 |
 | tutor | 10 | 0 | 0 |
 | voucher | 5 | 0 | 0 |
@@ -51,8 +51,6 @@
 
 **root**: claim, claim, setup
 
-**finance**: finance/case, finance/case_create, finance/case_reply, finance/case_status, finance/cases, finance/queue
-
 **group**: group/create, group/detail, group/join, group/join_preview, group/link, group/list, group/members, group/message, group/react, group/send
 
 **kp**: kp/summary
@@ -60,5 +58,3 @@
 **sponsor**: sponsor/logo_upload, sponsor/mine, sponsor/request
 
 **study**: study/attempt, study/attempts, study/overview, study/progress, study/quiz_answer, study/quiz_start, study/review, study/review_answer
-
-**support**: support/assign, support/claim, support/create, support/desk, support/mine, support/reply, support/status, support/ticket

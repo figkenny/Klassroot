@@ -93,3 +93,6 @@ The test bundle swaps in small stand-ins for `jose`, `bcryptjs` and `superjson` 
 - Notifications carry a numeric `seq` (the id clients see). Services reuse the jobs escrow flow when hired.
 - Review endpoints are retired (tasks are gone): they answer 410 or an empty list.
 - Until the AI service is connected, a tutor application that waits out the review time goes straight to the admins; if no admin is online for 15 minutes it is approved on their behalf (as before).
+
+## Done: support desk, finance cases and the withdrawal queue
+- `firebase/support.ts`. Tests: `support.test.ts` (6). Withdrawal documents now carry `bankCode` (the import fills it for old ones from the saved bank account).

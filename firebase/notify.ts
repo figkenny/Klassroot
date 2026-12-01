@@ -41,3 +41,14 @@ export async function notifyAdmins(ctx: Ctx, n: NotificationInput): Promise<void
     console.error("notifyAdmins failed", e);
   }
 }
+
+// Tells everyone on the Finance team (except the person who caused it).
+export async function notifyFinanceTeam(ctx: Ctx, n: NotificationInput, exceptUserId?: number): Promise<void> {
+  try {
+    const team = await ctx.fs.query<{ userId: number }>("financeTeam", { limit: 100 });
+    const ids = team.map((t) => t.data.userId).filter((id) => id !== exceptUserId);
+    if (ids.length) await ctx.fs.commit(ids.map((id) => notificationWrite(id, n)));
+  } catch (e) {
+    console.error("notifyFinanceTeam failed", e);
+  }
+}

@@ -1,0 +1,90 @@
+import assert from "node:assert/strict";
+import { makeCtx } from "../context";
+import { assignTicket, claimTicket, createTicket, deskList, financeCaseCreate, financeCaseDetail, financeCaseReply, financeCaseStatus, financeCasesList, financeQueue, myTickets, replyTicket, setTicketStatus, ticketDetail } from "../support";
+import { makeFakeFirebase } from "./fakeFirestore";
+
+let passed = 0;
+const test = async (name: string, fn: () => Promise<void>) => { await fn(); passed++; console.log(`  ok  ${name}`); };
+const run = async () => {
+  const fb = await makeFakeFirebase();
+  const ctx = makeCtx({ ...fb.env, JWT_SECRET: "s".repeat(32) }, fb.fetchImpl);
+  const u = (id: number, name: string, extra: Record<string, unknown> = {}) => fb.seed(`users/${id}`, { id, email: `${name}@x.com`, emailLower: `${name}@x.com`, displayName: name, avatarUrl: null, role: "user", accountType: "worker", suspendedUntil: null, removedAt: null, ...extra });
+  u(1, "member"); u(2, "agent1"); u(3, "agent2"); u(4, "boss", { role: "admin" }); u(5, "fin"); u(6, "nobody");
+  fb.seed("supportAgents/2", { userId: 2 }); fb.seed("supportAgents/3", { userId: 3 });
+  fb.seed("financeTeam/5", { userId: 5, role: "head" });
+  const mk = (id: number, name: string, role = "user") => ({ id, displayName: name, email: `${name}@x.com`, role });
+  const member = mk(1, "member"), agent1 = mk(2, "agent1"), agent2 = mk(3, "agent2"), admin = mk(4, "boss", "admin"), fin = mk(5, "fin"), nobody = mk(6, "nobody");
+  const body = { kind: "support", category: "payment", subject: "Money missing", message: "My deposit has not shown for two days." };
+  let t1 = 0;
+  console.log("support");
+  await test("a complaint goes to the lightest agent and everyone is told", async () => {
+    t1 = (await createTicket(ctx, member, body)).id;
+    const a = await ticketDetail(ctx, member, t1);
+    assert.equal(a.assignedToId, 2);
+    const t2 = (await createTicket(ctx, nobody, body)).id;
+    assert.equal((await ticketDetail(ctx, nobody, t2)).assignedToId, 3, "second goes to the other agent");
+    assert.ok([...fb.docs.keys()].some((k) => k.startsWith("users/2/notifications/")));
+    assert.equal((await myTickets(ctx, member)).items.length, 1);
+    for (let i = 0; i < 4; i++) await createTicket(ctx, member, body);
+    await assert.rejects(createTicket(ctx, member, body), /several open requests/);
+  });
+  await test("only the owner, the handling agent and admins can open it", async () => {
+    await assert.rejects(ticketDetail(ctx, nobody, t1), /not found/);
+    await assert.rejects(ticketDetail(ctx, agent2, t1), /not found/);
+    assert.equal((await ticketDetail(ctx, agent1, t1)).canStaff, true);
+    assert.equal((await ticketDetail(ctx, admin, t1)).isAdmin, true);
+  });
+  await test("replies: staff reply starts work, member reply re-opens, resolve notifies", async () => {
+    await replyTicket(ctx, agent1, { ticketId: t1, body: "We are checking." });
+    let d = await ticketDetail(ctx, member, t1);
+    assert.equal(d.status, "in_progress"); assert.equal(d.messages.length, 2); assert.equal(d.messages[1].isStaff, true);
+    await assert.rejects(replyTicket(ctx, nobody, { ticketId: t1, body: "hi" }), /not found/);
+    await setTicketStatus(ctx, agent1, { ticketId: t1, status: "resolved" });
+    assert.equal((await ticketDetail(ctx, member, t1)).status, "resolved");
+    await replyTicket(ctx, member, { ticketId: t1, body: "Still not fixed" });
+    d = await ticketDetail(ctx, member, t1);
+    assert.equal(d.status, "open");
+  });
+  await test("desk views, counts, claim and admin reassign", async () => {
+    const desk = await deskList(ctx, agent1, "open");
+    assert.ok(desk.items.some((i) => i.id === t1)); assert.equal(desk.isAdmin, false);
+    assert.equal((await deskList(ctx, agent2, "mine")).items.every((i) => i.userName.length > 0), true);
+    await assert.rejects(deskList(ctx, member, "open"), /customer support team/);
+    await assignTicket(ctx, admin, { ticketId: t1, agentId: null });
+    assert.equal((await deskList(ctx, agent2, "unassigned")).counts.unassigned, 1);
+    await claimTicket(ctx, agent2, t1);
+    await assert.rejects(claimTicket(ctx, agent1, t1), /already took/);
+    await assert.rejects(assignTicket(ctx, admin, { ticketId: t1, agentId: 1 }), /isn't on the support team/);
+    assert.ok((await deskList(ctx, admin, "open")).counts.open >= 2);
+  });
+  console.log("finance cases");
+  await test("agent passes a payment complaint to Finance; they talk; it resolves", async () => {
+    await assert.rejects(financeCaseCreate(ctx, member, { subject: "Pay", body: "details here" }), /Only customer service/);
+    const { id } = await financeCaseCreate(ctx, agent1, { subject: "Withdrawal late", body: "Member waited 3 days", memberEmail: "member@x.com", withdrawalId: 7 });
+    assert.ok([...fb.docs.keys()].some((k) => k.startsWith("users/5/notifications/")));
+    const list = await financeCasesList(ctx, fin, {});
+    assert.equal(list.items.length, 1); assert.equal(list.isFinance, true); assert.match(list.items[0].lastMessage, /waited/);
+    assert.equal((await financeCasesList(ctx, agent2, {})).items.length, 0, "agents only see their own");
+    await financeCaseReply(ctx, fin, { caseId: id, body: "Paid today." });
+    const d = await financeCaseDetail(ctx, agent1, id);
+    assert.equal(d.messages.length, 2); assert.equal(d.messages[1].fromFinance, true); assert.equal(d.messages[1].mine, false);
+    await assert.rejects(financeCaseDetail(ctx, agent2, id), /not found/);
+    await assert.rejects(financeCaseStatus(ctx, agent1, { caseId: id, status: "resolved" }), /Finance Department/);
+    await financeCaseStatus(ctx, fin, { caseId: id, status: "resolved" });
+    assert.equal((await financeCasesList(ctx, fin, { status: "open" })).items.length, 0);
+    await financeCaseReply(ctx, agent1, { caseId: id, body: "Thanks, one more thing" });
+    assert.equal((await financeCasesList(ctx, fin, { status: "open" })).items.length, 1, "a reply re-opens it");
+  });
+  await test("withdrawal queue lists pending, oldest first, amounts net of fee", async () => {
+    const w = (id: number, status: string, at: number, extra = {}) => fb.seed(`withdrawals/${id}`, { id, userId: 1, amountKobo: 100_000, feeKobo: 5_000, bankName: "GTB", accountNumber: "0123456789", accountName: "Member", status, createdAt: new Date(at), processedAt: null, ...extra });
+    w(1, "pending", 2000, { bankCode: "058" }); w(2, "paid", 1000); w(3, "pending", 1000, { method: "paypal", payoutUsdMicro: "5000000" });
+    const q = await financeQueue(ctx, fin);
+    assert.deepEqual(q.items.map((i) => i.id), [3, 1]);
+    assert.equal(q.items[1].amountKobo, 95_000); assert.equal(q.items[1].requestedKobo, 100_000); assert.equal(q.items[1].bankCode, "058");
+    assert.equal(q.items[0].payoutUsd, 5); assert.equal(q.items[0].method, "paypal"); assert.equal(q.totalKobo, 190_000);
+    assert.equal(q.canPay, true);
+    await assert.rejects(financeQueue(ctx, member), /Finance Department/);
+  });
+  console.log(`${passed} passed`);
+};
+run().catch((e) => { console.error(e); process.exit(1); });
