@@ -11,6 +11,7 @@ export type R2Like = {
 
 export type Env = FirebaseEnv & {
   FILES?: R2Like; // R2 bucket for uploaded files (binding "FILES" in wrangler.toml)
+  REALTIME?: import("./realtime").HubNamespace; // Durable Object for live pushes (binding "REALTIME" in wrangler.toml)
   JWT_SECRET: string;
   PAYSTACK_SECRET_KEY?: string;
   FLUTTERWAVE_SECRET_KEY?: string;

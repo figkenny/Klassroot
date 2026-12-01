@@ -15,3 +15,12 @@ binding = "ASSETS"
 [[r2_buckets]]
 binding = "FILES"
 bucket_name = "klassroot-files"
+
+# Live pushes (chat, class boards, who is online): one Durable Object holds the open sockets.
+[[durable_objects.bindings]]
+name = "REALTIME"
+class_name = "RealtimeHub"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RealtimeHub"]

@@ -19,6 +19,8 @@ import * as adminMoney from "../firebase/endpoints/adminMoney";
 import * as adminContent from "../firebase/endpoints/adminContent";
 import * as adminTutors from "../firebase/endpoints/adminTutors";
 import * as adminQuizRun from "../firebase/endpoints/adminQuizRun";
+import * as realtimeEp from "../firebase/endpoints/realtime";
+import { verifyRealtimeToken } from "../firebase/realtime";
 import * as adminPq from "../firebase/endpoints/adminPq";
 import * as tutorAssistant from "../firebase/endpoints/tutorAssistant";
 import * as claim from "../firebase/endpoints/claim";
@@ -237,6 +239,9 @@ export const ROUTES: Record<string, Handler> = {
   "POST /_api/admin/quiz": adminQuizRun.quizPost,
   "GET /_api/admin/quiz_bracket": adminQuizRun.bracketGet,
   "POST /_api/admin/quiz_bracket": adminQuizRun.bracketPost,
+  "POST /_api/_realtime/token": realtimeEp.tokenPost,
+  "POST /_api/_realtime/lastseen": realtimeEp.lastSeenPost,
+  "POST /_api/_realtime/send": realtimeEp.sendPost,
   "POST /_api/admin/quiz_ai": adminPq.quizAiPost,
   "GET /_api/admin/quiz_questions": adminPq.quizQuestionsGet,
   "POST /_api/ai/class_questions": tutorAssistant.classQuestionsPost,
@@ -302,11 +307,22 @@ export const ROUTES: Record<string, Handler> = {
   "POST /_api/transfer/send": money.transferSend,
 };
 
+export { RealtimeHub } from "./realtimeHub";
+
 type WorkerEnv = Env & { ASSETS: { fetch: (r: Request) => Promise<Response> } };
 
 export default {
   async fetch(request: Request, env: WorkerEnv): Promise<Response> {
     const url = new URL(request.url);
+    // the live channel: check the token here, then hand the socket to the hub
+    if (url.pathname === "/_realtime/ws") {
+      const hub = env.REALTIME;
+      const auth = hub ? await verifyRealtimeToken(env.JWT_SECRET, url.searchParams.get("token") ?? "") : null;
+      if (!hub || !auth) return new Response("Not available", { status: hub ? 401 : 503 });
+      const headers = new Headers(request.headers);
+      headers.set("x-rt-auth", JSON.stringify(auth));
+      return hub.get(hub.idFromName("hub")).fetch(new Request("https://hub/connect", { headers }));
+    }
     if (url.pathname.startsWith("/_api/")) {
       const handler = url.pathname.startsWith("/_api/files/public/") && request.method === "GET" ? storage.handleGetPublic : ROUTES[`${request.method} ${url.pathname}`];
       if (!handler) {
