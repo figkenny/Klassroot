@@ -66,7 +66,6 @@ export const ROUTES: Record<string, Handler> = {
   "POST /_api/voucher/cashout": wallet.voucherCashout,
   "GET /_api/voucher/mine": wallet.voucherMine,
   "POST /_api/voucher/redeem": wallet.voucherRedeem,
-  "POST /_api/kp/lock": wallet.kpLock,
   "GET /_api/income/mine": wallet.incomeMine,
   "GET /_api/income/spending": wallet.incomeSpending,
   "GET /_api/referrals/mine": wallet.referralsMine,
