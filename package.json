@@ -55,5 +55,19 @@
     "tsx": "^4.20.3",
     "@hono/node-server": "^1.13.8",
     "hono": "^4.7.5"
+  },
+  "name": "klassroot",
+  "private": true,
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "deploy": "npm run build && wrangler deploy",
+    "preview": "wrangler dev"
+  },
+  "devDependencies": {
+    "wrangler": "^4.20.0",
+    "typescript": "^5.8.3",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0"
   }
 }
