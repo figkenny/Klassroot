@@ -1,0 +1,28 @@
+# Tries the chat member list and search against the real database (for finding why a search shows nobody).
+name: Try chat search
+on:
+  workflow_dispatch:
+    inputs:
+      actor:
+        description: "Member id to search as"
+        type: string
+        default: "2"
+      q:
+        description: "Text to search for"
+        type: string
+        default: "a"
+jobs:
+  try:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund --legacy-peer-deps
+      - env:
+          KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          ACTOR: ${{ inputs.actor }}
+          Q: ${{ inputs.q }}
+        run: npx tsx firebase/migrate/tryChat.ts
