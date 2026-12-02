@@ -23,17 +23,17 @@ jobs:
           [ -n "$ZID" ] || { echo "Token cannot see the klassroot.com zone (needs Zone > DNS > Edit and Zone > Read for it)."; exit 1; }
           echo "== DNS records"
           R=$(api "https://api.cloudflare.com/client/v4/zones/$ZID/dns_records?per_page=100"); echo "$R" | jq -c '{success,errors}'
-          echo "$R" | jq -r '.result[] | [.id,.type,.name,.content,(.proxied|tostring)] | @tsv'
+          echo "$R" | jq -r '.result[]? | [.id,.type,.name,.content,(.proxied|tostring)] | @tsv'
           echo "== worker domains"
           api "https://api.cloudflare.com/client/v4/accounts/$ACC/workers/domains" | jq -c '.result[]? | {hostname,service,zone_name}'
           if [ "$APPLY" = "true" ]; then
             echo "== deleting conflicting records for klassroot.com and www"
-            echo "$R" | jq -r '.result[] | select((.name=="klassroot.com" or .name=="www.klassroot.com") and (.type=="A" or .type=="AAAA" or .type=="CNAME")) | .id' | while read -r ID; do
+            echo "$R" | jq -r '.result[]? | select((.name=="klassroot.com" or .name=="www.klassroot.com") and (.type=="A" or .type=="AAAA" or .type=="CNAME")) | .id' | while read -r ID; do
               api -X DELETE "https://api.cloudflare.com/client/v4/zones/$ZID/dns_records/$ID" | jq -c '{success,errors}'
             done
             for H in klassroot.com www.klassroot.com; do
               echo "== attach $H"
               api -X PUT "https://api.cloudflare.com/client/v4/accounts/$ACC/workers/domains" \
-                --data "{\"hostname\":\"$H\",\"service\":\"klassroot\",\"zone_id\":\"$ZID\",\"environment\":\"production\"}" | jq -c '{success,errors,hostname:.result.hostname}'
+                --data "{\"hostname\":\"$H\",\"service\":\"klassroot\",\"zone_id\":\"$ZID\",\"environment\":\"production\",\"override_existing_dns_record\":true,\"override_existing_origin\":true}" | jq -c '{success,errors,hostname:.result.hostname}'
             done
           fi
