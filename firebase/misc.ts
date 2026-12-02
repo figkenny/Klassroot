@@ -28,9 +28,11 @@ export async function listNotifications(ctx: Ctx, actor: Actor, input: { before?
 }
 export async function markNotificationsRead(ctx: Ctx, actor: Actor, input: { id?: number; all?: boolean }) {
   if (!input.all && !input.id) return { ok: true as const };
-  const rows = await ctx.fs.query<NoteDoc>("notifications", { parent: `${C.users}/${actor.id}`, where: [["readAt", "==", null], ...(input.all ? [] : ([["seq", "==", input.id]] as [string, "==", unknown][]))], limit: 400 });
+  // one filter only (works with the built-in indexes); the unread ones are picked out here
+  const rows = await ctx.fs.query<NoteDoc>("notifications", { parent: `${C.users}/${actor.id}`, where: [input.all ? ["readAt", "==", null] : ["seq", "==", input.id]] as [string, "==", unknown][], limit: 400 });
   const now = new Date();
-  if (rows.length) await ctx.fs.commit(rows.map((d) => ({ type: "update" as const, path: d.path, data: { readAt: now } })));
+  const unread = rows.filter((d) => d.data.readAt === null);
+  if (unread.length) await ctx.fs.commit(unread.map((d) => ({ type: "update" as const, path: d.path, data: { readAt: now } })));
   return { ok: true as const };
 }
 

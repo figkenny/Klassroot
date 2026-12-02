@@ -1,9 +1,11 @@
 import { Helmet } from "react-helmet";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { AppHeader } from "../components/AppHeader";
 import { Button } from "../components/Button";
 import { Skeleton } from "../components/Skeleton";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "../components/Dialog";
 import { formatChatTime } from "../helpers/formatChatTime";
 import { getNotifications, type NotificationItem } from "../endpoints/notifications/list_GET.schema";
 import { postNotificationsRead } from "../endpoints/notifications/read_POST.schema";
@@ -23,17 +25,34 @@ export default function NotificationsPage() {
 
   const refreshAll = () => qc.invalidateQueries({ queryKey: ["notifications"] });
 
+  // the alert turns "read" on screen straight away (list + the bell's number), then the server confirms
+  const markLocally = (id: number | "all", wasUnread: number) => {
+    const fix = (d: any) =>
+      d && d.pages
+        ? { ...d, pages: d.pages.map((p: any, i: number) => ({ ...p, items: p.items.map((x: NotificationItem) => (id === "all" || x.id === id ? { ...x, read: true } : x)), unread: i === 0 ? Math.max(0, id === "all" ? 0 : p.unread - wasUnread) : p.unread })) }
+        : d && d.items
+          ? { ...d, items: d.items.map((x: NotificationItem) => (id === "all" || x.id === id ? { ...x, read: true } : x)), unread: Math.max(0, id === "all" ? 0 : d.unread - wasUnread) }
+          : d;
+    qc.setQueryData(["notifications", "all"], fix);
+    qc.setQueryData(["notifications", "first"], fix);
+  };
   const markRead = useMutation({
     mutationFn: postNotificationsRead,
-    onSuccess: refreshAll,
+    onMutate: (v: { id?: number; all?: boolean }) => (v.all ? markLocally("all", 0) : undefined),
+    onSettled: refreshAll,
   });
+  const [selected, setSelected] = useState<NotificationItem | null>(null);
 
   const items: NotificationItem[] = list.data?.pages.flatMap((p) => p.items) ?? [];
   const unread = list.data?.pages[0]?.unread ?? 0;
 
+  // tapping an alert shows the whole message; "Go to page" is a separate button
   const open = (n: NotificationItem) => {
-    if (!n.read) markRead.mutate({ id: n.id });
-    if (n.link) navigate(n.link);
+    setSelected({ ...n, read: true });
+    if (!n.read) {
+      markLocally(n.id, 1);
+      markRead.mutate({ id: n.id });
+    }
   };
 
   return (
@@ -68,7 +87,7 @@ export default function NotificationsPage() {
                 <span className={styles.dot} />
                 <span className={styles.text}>
                   <span className={styles.title}>{n.title}</span>
-                  {n.body && <span className={styles.body}>{n.body}</span>}
+                  {n.body && <span className={`${styles.body} ${styles.clamp}`}>{n.body}</span>}
                   <span className={styles.time}>{formatChatTime(n.createdAt)}</span>
                 </span>
               </button>
@@ -76,6 +95,26 @@ export default function NotificationsPage() {
           ))}
         </ul>
       )}
+
+      <Dialog open={!!selected} onOpenChange={(o) => !o && setSelected(null)}>
+        <DialogContent>
+          {selected && (
+            <>
+              <DialogHeader>
+                <DialogTitle>{selected.title}</DialogTitle>
+                <DialogDescription>{formatChatTime(selected.createdAt)}</DialogDescription>
+              </DialogHeader>
+              <p className={styles.fullBody}>{selected.body || "No more details for this alert."}</p>
+              <div className={styles.actions}>
+                {selected.link && (
+                  <Button onClick={() => { const to = selected.link as string; setSelected(null); navigate(to); }}>Go to page</Button>
+                )}
+                <Button variant="outline" onClick={() => setSelected(null)}>Close</Button>
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
 
       {list.hasNextPage && (
         <div className={styles.more}>
