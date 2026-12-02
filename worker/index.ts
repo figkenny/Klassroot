@@ -317,6 +317,25 @@ export { RealtimeHub } from "./realtimeHub";
 
 type WorkerEnv = Env & { ASSETS: { fetch: (r: Request) => Promise<Response> } };
 
+// The app's start page for any address that is not a file (/dashboard, /classes ...), answered with a plain 200 at the address that was
+// asked for. It must never turn into a redirect: a redirect would send a refresh to another address (for example the "Get the app" page).
+async function appShell(env: WorkerEnv, request: Request): Promise<Response> {
+  let path = "/app.html";
+  for (let hop = 0; hop < 4; hop++) {
+    const r = await env.ASSETS.fetch(new Request(new URL(path, request.url), { method: "GET", redirect: "manual" }));
+    if (r.status >= 300 && r.status < 400) {
+      const to = r.headers.get("location");
+      if (!to) break;
+      path = new URL(to, request.url).pathname; // follow it inside the Worker; the visitor stays where they are
+      continue;
+    }
+    const headers = new Headers(r.headers);
+    headers.set("cache-control", "no-cache");
+    return new Response(r.body, { status: r.status, headers });
+  }
+  return new Response("The app could not be loaded. Please refresh.", { status: 502 });
+}
+
 export default {
   // Cloudflare cron (see [triggers] in wrangler.toml): pays overdue jobs and settles finished points days.
   async scheduled(_event: unknown, env: WorkerEnv, execCtx: { waitUntil(p: Promise<unknown>): void }) {
@@ -343,9 +362,7 @@ export default {
     // the website: try the file, otherwise fall back to the app's start page (single-page app)
     // with html_handling "none" the landing page has to be asked for by its file name
     const res = await env.ASSETS.fetch(url.pathname === "/" ? new Request(new URL("/index.html", request.url), request) : request);
-    if (res.status === 404 && request.method === "GET" && !url.pathname.includes(".")) {
-      return env.ASSETS.fetch(new Request(new URL("/app.html", request.url), request));
-    }
+    if (res.status === 404 && request.method === "GET" && !url.pathname.includes(".")) return appShell(env, request);
     return res;
   },
 };
