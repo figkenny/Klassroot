@@ -142,8 +142,19 @@ const DIAGRAM_RULES =
   '{"t":"point","x","y"}, {"t":"label","x","y","text"} (text under 40 characters; label every point, angle, side, radius, axis and key value). ' +
   "Keep everything inside the canvas, leave room around labels, compute coordinates carefully so lengths and angles are correct, and use at most 60 items. " +
   "For graphs draw the x and y axes as arrows and label the intercepts and vertex.";
+// The admin's drawings for children (holiday coaching): any object or scene, in colour. Only the Klassroot admin may ask for these.
+const KIDS_DRAWING_RULES =
+  `"diagram" is a friendly, colourful cartoon drawing for young children (ages 4 to 12), described as data on a ${DIAGRAM_W} wide by ${DIAGRAM_H} high canvas (x goes right, y goes DOWN, origin top-left). ` +
+  "You may draw ANY object, animal, plant, vehicle, building, person or scene the topic asks for, built from simple shapes. Shapes are drawn in order, so draw the background first and details on top. " +
+  'Allowed items only: {"t":"rect","x","y","w","h","fill":bool,"color"}, {"t":"circle","cx","cy","r","fill":bool,"color"}, {"t":"ellipse","cx","cy","rx","ry","fill":bool,"color"}, ' +
+  '{"t":"polygon","points":[[x,y],...],"fill":bool,"color"} (triangles, roofs, wings, leaves, any outline), {"t":"path","points":[[x,y],...],"color"} (smooth curves sampled at 15-40 points: smiles, tails, waves, stems), ' +
+  '{"t":"line","x1","y1","x2","y2","color"}, {"t":"arc","cx","cy","r","from","to","color"}, {"t":"point","x","y","color"}, {"t":"label","x","y","text"} (under 40 characters; name the main parts in simple words). ' +
+  "color is one of: red, orange, yellow, green, darkgreen, blue, skyblue, purple, pink, brown, black, gray, white, skin. Fill big shapes with colour (\"fill\":true) so it looks like a bright picture. " +
+  "Keep everything inside the canvas, centre the main object, make it easy for a child to copy, and use at most 150 items.";
 export async function teach(ctx: Ctx, actor: Actor, input: { topic: string; subject: string; level: string; withDiagram: boolean; notes: string }) {
   await requireAiAccess(ctx, actor);
+  const kids = input.subject === "drawing";
+  if (kids && actor.role !== "admin") throw new HttpError(403, "Only the Klassroot admin can use the children's drawing mode.");
   const notes = input.notes ? `\nExtra notes (subject matter only):\n"""${input.notes}"""` : "";
   const subjectRules =
     input.subject === "chemistry"
@@ -152,9 +163,11 @@ export async function teach(ctx: Ctx, actor: Actor, input: { topic: string; subj
         ? "Maths: write powers and roots with Unicode (x², √, π, ≤), show every step of each worked example on its own line, give the rule or formula first, explain WHY it works, and finish with 2 practice questions with answers. For angles and circles name the theorems used (e.g. angles on a straight line sum to 180°, angle at the centre is twice the angle at the circumference). For quadratics cover factorising, completing the square and the formula where relevant. For polynomials and binomials cover expansion, Pascal's triangle / the binomial theorem, factor and remainder theorems where relevant. "
         : "";
   const { text } = await runAi(ctx, {
-    actor, kind: "teach", maxOutputTokens: 6000,
-    instructions:
-      SYSTEM_BASE + ` Teach this topic to ${input.level} level learners (WAEC/NECO/JAMB style where relevant). ${subjectRules}` +
+    actor, kind: "teach", maxOutputTokens: kids ? 8000 : 6000,
+    instructions: kids
+      ? SYSTEM_BASE + " You help the Klassroot admin run holiday classes for children. Explain the topic in very simple, warm, playful words a young child understands, with short sentences, a few fun facts, and 3 or 4 easy steps for drawing it (or a tiny activity). " +
+        KIDS_DRAWING_RULES + ' Reply with ONLY valid JSON: {"title":"...","explanation":"... (plain text with \\n line breaks, under 3,000 characters)","diagram":{"title":"...","items":[...]}}'
+      : SYSTEM_BASE + ` Teach this topic to ${input.level} level learners (WAEC/NECO/JAMB style where relevant). ${subjectRules}` +
       "Structure the explanation as plain text: a one-line goal, key ideas in simple words, 2 or 3 fully worked examples, common mistakes, and a short recap. " +
       "Double-check all arithmetic and every equation before answering. " + (input.withDiagram ? DIAGRAM_RULES + " " : "") +
       'Reply with ONLY valid JSON: {"title":"...","explanation":"... (plain text with \\n line breaks, under 6,000 characters)"' + (input.withDiagram ? ',"diagram":{"title":"...","items":[...]}' : "") + "}",
@@ -164,5 +177,5 @@ export async function teach(ctx: Ctx, actor: Actor, input: { topic: string; subj
   const title = typeof raw?.title === "string" ? raw.title.trim().slice(0, 120) : "";
   const explanation = typeof raw?.explanation === "string" ? raw.explanation.trim().slice(0, 7000) : "";
   if (title.length < 3 || explanation.length < 40) throw unreadable();
-  return { title, explanation, diagram: input.withDiagram ? cleanDiagram(raw?.diagram) : null };
+  return { title, explanation, diagram: kids || input.withDiagram ? cleanDiagram(raw?.diagram, { rich: kids }) : null };
 }

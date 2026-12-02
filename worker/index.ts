@@ -26,6 +26,7 @@ import { runFrequent, runScheduled } from "../firebase/scheduled";
 import * as adminPq from "../firebase/endpoints/adminPq";
 import * as tutorAssistant from "../firebase/endpoints/tutorAssistant";
 import * as claim from "../firebase/endpoints/claim";
+import * as holiday from "../firebase/endpoints/holiday";
 import * as adminVideo from "../firebase/endpoints/adminVideo";
 import * as adminOps from "../firebase/endpoints/adminOps";
 import * as courses from "../firebase/endpoints/courses";
@@ -226,6 +227,14 @@ export const ROUTES: Record<string, Handler> = {
   "POST /_api/admin/news_picture_delete": adminContent.newsPictureDeletePost,
   "GET /_api/admin/courses": adminContent.coursesGet,
   "POST /_api/admin/course_decide": adminContent.courseDecidePost,
+  "GET /_api/holiday/programs": holiday.programsGet,
+  "POST /_api/holiday/register": holiday.registerPost,
+  "POST /_api/holiday/verify": holiday.verifyPost,
+  "POST /_api/holiday/claim": holiday.claimPost,
+  "GET /_api/admin/holiday": holiday.adminGet,
+  "POST /_api/admin/holiday_program_save": holiday.adminSave,
+  "POST /_api/admin/holiday_add": holiday.adminAdd,
+  "POST /_api/admin/holiday_remind": holiday.adminRemind,
   "GET /_api/admin/tutors": adminTutors.tutorsGet,
   "POST /_api/admin/tutor_decide": adminTutors.tutorDecidePost,
   "POST /_api/admin/tutor_fee": adminTutors.tutorFeePost,

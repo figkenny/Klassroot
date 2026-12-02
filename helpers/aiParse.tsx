@@ -107,14 +107,24 @@ export const cleanOutline = (raw: unknown, maxCount: number): OutlineItem[] => {
 // page draws them itself. So nothing the model says can inject markup or scripts.
 export const DIAGRAM_W = 400;
 export const DIAGRAM_H = 300;
-export type DiagramItem =
+// A colour is optional on every shape and only used by the admin's children's drawings (see cleanDiagram).
+export const DIAGRAM_COLORS: Record<string, string> = {
+  red: "#e53935", orange: "#fb8c00", yellow: "#fdd835", green: "#43a047", darkgreen: "#2e7d32", blue: "#1e88e5", skyblue: "#81d4fa",
+  purple: "#8e24aa", pink: "#ec407a", brown: "#6d4c41", black: "#212121", gray: "#9e9e9e", white: "#ffffff", skin: "#f5c9a0",
+};
+type Colored = { color?: string };
+export type DiagramItem = (
   | { t: "line"; x1: number; y1: number; x2: number; y2: number; dashed: boolean; arrow: boolean }
   | { t: "circle"; cx: number; cy: number; r: number; fill: boolean }
+  | { t: "ellipse"; cx: number; cy: number; rx: number; ry: number; fill: boolean }
+  | { t: "rect"; x: number; y: number; w: number; h: number; fill: boolean }
   | { t: "arc"; cx: number; cy: number; r: number; from: number; to: number }
   | { t: "polygon"; points: [number, number][]; fill: boolean }
   | { t: "path"; points: [number, number][] }
   | { t: "point"; x: number; y: number }
-  | { t: "label"; x: number; y: number; text: string };
+  | { t: "label"; x: number; y: number; text: string }
+) &
+  Colored;
 export type Diagram = { title: string; items: DiagramItem[] };
 
 const num = (v: unknown, min: number, max: number): number | null =>
@@ -132,14 +142,16 @@ const pts = (v: unknown, max: number): [number, number][] | null => {
   return out;
 };
 
-export const cleanDiagram = (raw: unknown): Diagram | null => {
+// rich = the admin's drawings for children: any object, colours, ellipses and rectangles, up to 160 shapes.
+export const cleanDiagram = (raw: unknown, opts: { rich?: boolean } = {}): Diagram | null => {
   if (!raw || typeof raw !== "object") return null;
   const r = raw as { title?: unknown; items?: unknown };
   if (!Array.isArray(r.items)) return null;
   const items: DiagramItem[] = [];
-  for (const it of r.items.slice(0, 80)) {
+  for (const it of r.items.slice(0, opts.rich ? 160 : 80)) {
     if (!it || typeof it !== "object") continue;
     const o = it as Record<string, unknown>;
+    const before = items.length;
     if (o.t === "line") {
       const x1 = num(o.x1, 0, DIAGRAM_W), y1 = num(o.y1, 0, DIAGRAM_H), x2 = num(o.x2, 0, DIAGRAM_W), y2 = num(o.y2, 0, DIAGRAM_H);
       if (x1 !== null && y1 !== null && x2 !== null && y2 !== null) items.push({ t: "line", x1, y1, x2, y2, dashed: o.dashed === true, arrow: o.arrow === true });
@@ -159,7 +171,14 @@ export const cleanDiagram = (raw: unknown): Diagram | null => {
       const x = num(o.x, 0, DIAGRAM_W), y = num(o.y, 0, DIAGRAM_H);
       const text = asString(o.text, 40);
       if (x !== null && y !== null && text) items.push({ t: "label", x, y, text });
+    } else if (opts.rich && o.t === "ellipse") {
+      const cx = num(o.cx, 0, DIAGRAM_W), cy = num(o.cy, 0, DIAGRAM_H), rx = num(o.rx, 1, 300), ry = num(o.ry, 1, 300);
+      if (cx !== null && cy !== null && rx !== null && ry !== null) items.push({ t: "ellipse", cx, cy, rx, ry, fill: o.fill === true });
+    } else if (opts.rich && o.t === "rect") {
+      const x = num(o.x, 0, DIAGRAM_W), y = num(o.y, 0, DIAGRAM_H), w = num(o.w, 1, DIAGRAM_W), h = num(o.h, 1, DIAGRAM_H);
+      if (x !== null && y !== null && w !== null && h !== null) items.push({ t: "rect", x, y, w, h, fill: o.fill === true });
     }
+    if (opts.rich && items.length > before && typeof o.color === "string" && Object.prototype.hasOwnProperty.call(DIAGRAM_COLORS, o.color)) items[items.length - 1].color = o.color;
   }
   if (items.length === 0) return null;
   return { title: asString(r.title, 80), items };

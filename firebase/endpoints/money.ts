@@ -1,3 +1,4 @@
+import { confirmHolidayPayment } from "../holiday";
 import superjson from "superjson";
 import { HttpError } from "../../helpers/HttpError";
 import { schema as paySchema } from "../../endpoints/employer/pay_POST.schema";
@@ -46,7 +47,10 @@ export async function paystackWebhook(request: Request, ctx: Ctx): Promise<Respo
   try {
     const body = JSON.parse(raw) as { event?: string; data?: { reference?: string } };
     const reference = body?.data?.reference;
-    if (body?.event === "charge.success" && typeof reference === "string" && reference.length <= 64) await confirmDeposit(ctx, reference);
+    if (body?.event === "charge.success" && typeof reference === "string" && reference.length <= 64) {
+      if (reference.startsWith("HOL-")) await confirmHolidayPayment(ctx, reference);
+      else await confirmDeposit(ctx, reference);
+    }
   } catch (e) {
     console.error("webhook processing error", e);
     return json({ error: "Try again" }, 500); // lets Paystack send it again

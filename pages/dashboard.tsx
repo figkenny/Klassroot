@@ -1,6 +1,7 @@
 import { Helmet } from "react-helmet";
 import { Navigate } from "react-router-dom";
 import { AppHeader } from "../components/AppHeader";
+import { HolidayBanner } from "../components/HolidayBanner";
 import { InviteBanner } from "../components/InviteBanner";
 import { NewsBanner } from "../components/NewsBanner";
 import { EmployerView } from "../components/EmployerView";
@@ -22,6 +23,7 @@ export default function DashboardPage() {
       <AppHeader />
       {me && <NewsBanner />}
       {me && <InviteBanner />}
+      {me && <HolidayBanner />}
       {error && !me ? (
         <p className={styles.muted}>{(error as Error).message}</p>
       ) : !me ? (

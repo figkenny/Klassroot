@@ -1,0 +1,9 @@
+.banner { display: flex; align-items: center; gap: var(--spacing-3); padding: var(--spacing-3) var(--spacing-4); border-radius: var(--radius-lg); background: var(--gradient-brand); color: #ffffff; text-decoration: none; border: 2px solid #0b2a8a; box-shadow: var(--shadow-md); transition: transform 0.15s ease, box-shadow 0.15s ease; }
+.banner:hover { transform: translateY(-1px); box-shadow: var(--shadow-lg); }
+.banner:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.icon { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 14px; background: var(--gradient-gold); color: #0b2a8a; }
+.text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.title { font-weight: 900; font-size: 1.0625rem; line-height: 1.2; }
+.sub { font-size: 0.8125rem; font-weight: 600; opacity: 0.9; }
+.go { flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px; padding: 0.4rem 0.8rem; border-radius: 999px; background: #ffffff; color: #0b2a8a; font-weight: 800; font-size: 0.875rem; }
+@media (max-width: 380px) { .go { padding: 0.4rem; font-size: 0; } .go svg { width: 18px; height: 18px; } }

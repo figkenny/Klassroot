@@ -12,6 +12,7 @@ import { postAiQuestions, type OutputType as QuestionsOut } from "../endpoints/a
 import { postAiTeach, type OutputType as TeachOut } from "../endpoints/ai/teach_POST.schema";
 import { AiDiagram } from "./AiDiagram";
 import { PostToClass } from "./PostToClass";
+import { useAuth } from "../helpers/useAuth";
 import { useBatchedDrafting } from "../helpers/useBatchedDrafting";
 import styles from "./AiAssistant.module.css";
 
@@ -41,11 +42,13 @@ const Sources = ({ list }: { list: string[] }) =>
   );
 
 export const AiAssistant = () => {
+  const { authState } = useAuth();
+  const isAdmin = authState.type === "authenticated" && authState.user.role === "admin";
   const [tab, setTab] = useState<"research" | "lesson" | "exam" | "teach">("research");
 
   // teach & draw
   const [tTopic, setTTopic] = useState("");
-  const [tSubject, setTSubject] = useState<"maths" | "chemistry" | "science" | "other">("maths");
+  const [tSubject, setTSubject] = useState<"maths" | "chemistry" | "science" | "other" | "drawing">("maths");
   const [tLevel, setTLevel] = useState<"beginner" | "intermediate" | "advanced">("intermediate");
   const [tDiagram, setTDiagram] = useState(true);
   const [taught, setTaught] = useState<TeachOut | null>(null);
@@ -56,6 +59,13 @@ export const AiAssistant = () => {
     { label: "Polynomials", subject: "maths", topic: "Polynomials: addition, multiplication, division, factor and remainder theorems" },
     { label: "Binomials", subject: "maths", topic: "Binomial expansion using Pascal's triangle and the binomial theorem" },
     { label: "Chemical equations", subject: "chemistry", topic: "Writing and balancing chemical equations" },
+    ...(isAdmin
+      ? [
+          { label: "Draw a house", subject: "drawing" as const, topic: "A house with a garden" },
+          { label: "Draw a lion", subject: "drawing" as const, topic: "A friendly lion" },
+          { label: "Draw a car", subject: "drawing" as const, topic: "A bus on the road" },
+        ]
+      : []),
   ];
   const [notice, setNotice] = useState<string | null>(null);
   const onError = aiErrorHandler(setNotice);
@@ -216,6 +226,7 @@ export const AiAssistant = () => {
                 <option value="chemistry">Chemistry</option>
                 <option value="science">Other science</option>
                 <option value="other">Other</option>
+                {isAdmin && <option value="drawing">Drawing for children (any object, in colour)</option>}
               </select>
             </div>
             <div>

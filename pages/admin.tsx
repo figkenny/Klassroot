@@ -46,6 +46,7 @@ import { AuditLogView } from "../components/AuditLogView";
 import { AdminSupport } from "../components/AdminSupport";
 import { AdminFinance } from "../components/AdminFinance";
 import { AdminTutors } from "../components/AdminTutors";
+import { AdminHoliday } from "../components/AdminHoliday";
 import { AdminTutorRecruits } from "../components/AdminTutorRecruits";
 import { AdminMemberMoney } from "../components/AdminMemberMoney";
 import { AdminPayouts } from "../components/AdminPayouts";
@@ -227,6 +228,7 @@ export default function AdminPage() {
                 { value: "finance", label: "Finance Department", icon: Banknote, group: "Money" },
                 { value: "tutors", label: "Tutors", icon: GraduationCap, group: "Learning" },
                 { value: "tutor-recruits", label: "Tutor recruits", icon: GraduationCap, group: "Learning" },
+                { value: "holiday", label: "Holiday coaching", icon: GraduationCap, group: "Learning" },
                 { value: "courses", label: "Courses", icon: BookOpen, group: "Learning" },
                 { value: "ai", label: "Tutor Assistant", icon: Sparkles, group: "Learning" },
                 { value: "pq", label: "Past Questions", icon: FileText, group: "Learning" },
@@ -473,6 +475,9 @@ export default function AdminPage() {
 
             <TabsContent value="tutors">
               <AdminTutors />
+            </TabsContent>
+            <TabsContent value="holiday">
+              <AdminHoliday />
             </TabsContent>
             <TabsContent value="kp">
               <AdminKp />

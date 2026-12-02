@@ -1,0 +1,17 @@
+.wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: var(--spacing-4); }
+.card { width: 100%; max-width: 460px; background: var(--card); border: 1.5px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); padding: var(--spacing-8) var(--spacing-6); display: flex; flex-direction: column; align-items: center; gap: var(--spacing-3); text-align: center; }
+.icon { width: 64px; height: 64px; border-radius: var(--radius-full); display: flex; align-items: center; justify-content: center; }
+.ok { background: color-mix(in srgb, var(--success) 16%, var(--card)); color: var(--success); }
+.wait { background: color-mix(in srgb, var(--primary) 14%, var(--card)); color: var(--primary); }
+.bad { background: color-mix(in srgb, var(--error) 14%, var(--card)); color: var(--error); }
+.title { margin: 0; font-size: 1.5rem; font-weight: 800; text-wrap: balance; }
+.text { margin: 0; color: var(--muted-foreground); }
+.details { width: 100%; display: grid; grid-template-columns: auto 1fr; gap: var(--spacing-2) var(--spacing-4); text-align: left; margin: var(--spacing-2) 0; padding: var(--spacing-4); background: var(--muted); border-radius: var(--radius); font-size: 0.92rem; }
+.details dt { color: var(--muted-foreground); }
+.details dd { margin: 0; font-weight: 600; min-width: 0; word-break: break-word; }
+.ref { font-family: var(--font-family-monospace); font-size: 0.85rem; }
+.full { width: 100%; }
+.channel { width: 100%; display: flex; flex-direction: column; gap: var(--spacing-3); padding: var(--spacing-4); border: 1.5px solid color-mix(in srgb, var(--primary) 35%, var(--border)); border-radius: var(--radius); background: color-mix(in srgb, var(--primary) 6%, var(--card)); text-align: left; }
+.channelHead { display: flex; align-items: center; gap: var(--spacing-2); color: var(--primary); }
+.channelText { margin: 0; font-size: 0.92rem; color: var(--muted-foreground); display: flex; align-items: center; gap: var(--spacing-2); }
+.error { margin: 0; font-size: 0.92rem; color: var(--error); }

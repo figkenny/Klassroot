@@ -1,5 +1,5 @@
 import type { Diagram } from "../helpers/aiParse";
-import { DIAGRAM_H, DIAGRAM_W } from "../helpers/aiParse";
+import { DIAGRAM_COLORS, DIAGRAM_H, DIAGRAM_W } from "../helpers/aiParse";
 import styles from "./AiAssistant.module.css";
 
 const rad = (d: number) => (d * Math.PI) / 180;
@@ -15,11 +15,20 @@ export const AiDiagram = ({ diagram }: { diagram: Diagram }) => (
       </defs>
       <g stroke="currentColor" strokeWidth={1.6} fill="none" strokeLinecap="round" strokeLinejoin="round">
         {diagram.items.map((it, i) => {
+          // a colour (children's drawings) paints the outline, and the inside too when the shape is filled
+          const hex = it.color ? DIAGRAM_COLORS[it.color] : undefined;
+          const stroke = hex ?? undefined;
+          const solid = (filled: boolean) => (filled ? (hex ?? "currentColor") : "none");
+          const solidOpacity = (filled: boolean) => (filled ? (hex ? 1 : 0.12) : undefined);
           switch (it.t) {
             case "line":
-              return <line key={i} x1={it.x1} y1={it.y1} x2={it.x2} y2={it.y2} strokeDasharray={it.dashed ? "5 4" : undefined} markerEnd={it.arrow ? "url(#aiArrow)" : undefined} />;
+              return <line key={i} stroke={stroke} x1={it.x1} y1={it.y1} x2={it.x2} y2={it.y2} strokeDasharray={it.dashed ? "5 4" : undefined} markerEnd={it.arrow ? "url(#aiArrow)" : undefined} />;
             case "circle":
-              return <circle key={i} cx={it.cx} cy={it.cy} r={it.r} fill={it.fill ? "currentColor" : "none"} fillOpacity={it.fill ? 0.12 : undefined} />;
+              return <circle key={i} stroke={stroke} cx={it.cx} cy={it.cy} r={it.r} fill={solid(it.fill)} fillOpacity={solidOpacity(it.fill)} />;
+            case "ellipse":
+              return <ellipse key={i} stroke={stroke} cx={it.cx} cy={it.cy} rx={it.rx} ry={it.ry} fill={solid(it.fill)} fillOpacity={solidOpacity(it.fill)} />;
+            case "rect":
+              return <rect key={i} stroke={stroke} x={it.x} y={it.y} width={it.w} height={it.h} rx={4} fill={solid(it.fill)} fillOpacity={solidOpacity(it.fill)} />;
             case "arc": {
               // y is down on screen, so negate the angle to make 0 = right and counter-clockwise positive
               const a0 = -rad(it.from), a1 = -rad(it.to);
@@ -27,14 +36,14 @@ export const AiDiagram = ({ diagram }: { diagram: Diagram }) => (
               const x1 = it.cx + it.r * Math.cos(a1), y1 = it.cy + it.r * Math.sin(a1);
               const sweep = it.to >= it.from ? 0 : 1;
               const large = Math.abs(it.to - it.from) > 180 ? 1 : 0;
-              return <path key={i} d={`M${x0},${y0} A${it.r},${it.r} 0 ${large} ${sweep} ${x1},${y1}`} />;
+              return <path key={i} stroke={stroke} d={`M${x0},${y0} A${it.r},${it.r} 0 ${large} ${sweep} ${x1},${y1}`} />;
             }
             case "polygon":
-              return <polygon key={i} points={it.points.map((p) => p.join(",")).join(" ")} fill={it.fill ? "currentColor" : "none"} fillOpacity={it.fill ? 0.12 : undefined} />;
+              return <polygon key={i} stroke={stroke} points={it.points.map((p) => p.join(",")).join(" ")} fill={solid(it.fill)} fillOpacity={solidOpacity(it.fill)} />;
             case "path":
-              return <polyline key={i} points={it.points.map((p) => p.join(",")).join(" ")} />;
+              return <polyline key={i} stroke={stroke} points={it.points.map((p) => p.join(",")).join(" ")} />;
             case "point":
-              return <circle key={i} cx={it.x} cy={it.y} r={3} fill="currentColor" stroke="none" />;
+              return <circle key={i} cx={it.x} cy={it.y} r={3} fill={hex ?? "currentColor"} stroke="none" />;
             default:
               return null;
           }

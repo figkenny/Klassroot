@@ -12,6 +12,8 @@ export const C = {
   withdrawals: "withdrawals",
   classrooms: "classrooms",
   classEnrollments: "classEnrollments",
+  holidayPrograms: "holidayPrograms",
+  holidayRegistrations: "holidayRegistrations",
   courses: "courses",
   courseEnrollments: "courseEnrollments",
   appSettings: "appSettings",

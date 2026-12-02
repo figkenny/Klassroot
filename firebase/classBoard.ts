@@ -150,7 +150,7 @@ export async function lessonDetail(ctx: Ctx, actor: Actor, postId: number) {
   }
   return {
     attachments: (p.attachments ?? []).map((f) => ({ id: f.id, kind: f.kind === "pdf" ? ("pdf" as const) : ("video" as const), fileName: f.fileName, sizeBytes: f.sizeBytes })),
-    diagram: cleanDiagram(p.diagram), id: p.id, classId: p.classroomId, kind: asLessonKind(p.kind), title: lessonTitle(p.title, p.body), subject: p.subject?.trim() || a.cls.subject, topic: p.topic?.trim() || GENERAL_TOPIC,
+    diagram: cleanDiagram(p.diagram, { rich: true }), id: p.id, classId: p.classroomId, kind: asLessonKind(p.kind), title: lessonTitle(p.title, p.body), subject: p.subject?.trim() || a.cls.subject, topic: p.topic?.trim() || GENERAL_TOPIC,
     body: p.body, createdAt: p.createdAt.toISOString(), author: author(p.authorId), canDelete: mod, canComment: a.canComment, isTutor: a.isTutor, assessment,
     comments: comments.map((c) => ({ id: c.id, body: c.body, createdAt: c.createdAt.toISOString(), author: author(c.authorId), canDelete: mod || c.authorId === actor.id })),
   };
@@ -218,7 +218,7 @@ export async function createPost(ctx: Ctx, actor: Actor, input: { classId: numbe
   if (!a.isTutor) throw new HttpError(403, "Only the tutor can post in this classroom.");
   const kind = input.kind ?? "other";
   if (input.assessment && !canHaveAssessment(kind)) throw new HttpError(400, "Only classwork, tests and homework can have questions.");
-  const diagram = input.diagram ? cleanDiagram(input.diagram) : null;
+  const diagram = input.diagram ? cleanDiagram(input.diagram, { rich: actor.role === "admin" }) : null; // colours and extra shapes: the admin's children's drawings only
   const files = await checkedFiles(ctx, a.cls.id, actor.id, input.attachments ?? []);
   const recent = await ctx.fs.aggregate(C.classroomPosts, { where: [["authorId", "==", actor.id], ["createdAt", ">", new Date(Date.now() - 60_000)]] }, [{ alias: "n", count: true }]);
   if (recent.n >= 5) throw new HttpError(429, "You're posting too quickly. Please wait a minute.");
