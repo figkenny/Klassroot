@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { ChevronRight, Lock } from "lucide-react";
 import type { PqBody } from "../helpers/pastQuestions";
 import type { OutputType as Overview } from "../endpoints/pq/overview_GET.schema";
@@ -19,14 +19,15 @@ const Logo = ({ k }: { k: PqBody }) => {
   return <img className={styles.logo} src={`/_cdn/static/exam-${k}.png`} alt="" onError={() => setOk(false)} />;
 };
 
-export const ExamCards = ({ data, locked, onPick }: { data: Overview; locked: boolean; onPick: (b: PqBody) => void }) => (
+export const ExamCards = ({ data, locked, onPick, under }: { data: Overview; locked: boolean; onPick: (b: PqBody) => void; under?: ReactNode }) => (
   <div className={styles.grid}>
     {EXAMS.map((e) => {
       const cat = data.catalog.find((c) => c.body === e.key);
       const subjects = cat?.subjects.length ?? 0;
       const questions = cat?.subjects.reduce((n, s) => n + s.count, 0) ?? 0;
       return (
-        <button key={e.key} type="button" className={`${styles.card} ${styles[e.key]}`} disabled={locked} onClick={() => onPick(e.key)} aria-label={`${e.short} past questions`}>
+        <div key={e.key} className={styles.cell}>
+        <button type="button" className={`${styles.card} ${styles[e.key]}`} disabled={locked} onClick={() => onPick(e.key)} aria-label={`${e.short} past questions`}>
           <span className={styles.shapes} aria-hidden="true" />
           <span className={styles.top}>
             <Logo k={e.key} />
@@ -40,6 +41,8 @@ export const ExamCards = ({ data, locked, onPick }: { data: Overview; locked: bo
           </span>
           <span className={styles.blurb}>{e.blurb}</span>
         </button>
+        {under}
+        </div>
       );
     })}
   </div>

@@ -37,3 +37,5 @@
 .post_utme { --a: #9333ea; --b: #581c87; }
 
 /* the open exam's banner */
+
+.cell { display: flex; flex-direction: column; gap: var(--spacing-3); min-width: 0; }

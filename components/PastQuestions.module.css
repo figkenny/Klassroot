@@ -226,3 +226,9 @@
 
 .examTitle { margin: 0; font-size: 1.35rem; font-weight: 900; letter-spacing: 0.02em; }
 .examFull { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted-foreground); letter-spacing: 0; }
+
+.bold { font-weight: 700; color: var(--foreground); }
+.plansUnder { display: flex; flex-direction: column; gap: var(--spacing-2); }
+.planMini { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px var(--spacing-2); padding: var(--spacing-2) var(--spacing-3); border: 1.5px solid var(--border); border-radius: 16px; background: var(--card); }
+.planMini .muted { grid-column: 1 / -1; }
+.planMini .price { font-weight: 800; }

@@ -16,7 +16,7 @@ export const Panel = ({
   title?: string;
   icon?: LucideIcon;
   tone?: Tone;
-  description?: string;
+  description?: ReactNode;
   children: ReactNode;
   className?: string;
 }) => (

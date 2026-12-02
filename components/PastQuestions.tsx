@@ -30,10 +30,9 @@ import styles from "./PastQuestions.module.css";
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-NG", { timeZone: "Africa/Lagos", day: "numeric", month: "short", year: "numeric" });
 
-const Plans = ({ data }: { data: Overview }) => {
+const usePqBuy = () => {
   const qc = useQueryClient();
-  const { data: me } = useMe();
-  const buy = useMutation({
+  return useMutation({
     mutationFn: postPqSubscribe,
     onSuccess: () => {
       toast.success("You're subscribed. Good luck with the practice!");
@@ -43,35 +42,47 @@ const Plans = ({ data }: { data: Overview }) => {
     },
     onError: (e: Error) => toast.error(e.message),
   });
+};
+
+// The subscription buttons with their amounts (one subscription opens every exam). Shown under each exam card.
+const PlanButtons = ({ data, buy }: { data: Overview; buy: ReturnType<typeof usePqBuy> }) => {
+  const { data: me } = useMe();
+  const balance = me?.balanceKobo ?? 0;
+  if (data.isAdmin) return null;
+  return (
+    <div className={styles.plansUnder}>
+      {data.prices.map((p) => (
+        <div key={p.months} className={styles.planMini}>
+          <span className={styles.strong}>{planLabel(p.months)}</span>
+          <span className={styles.price}>{formatNaira(p.priceKobo)}</span>
+          <Button
+            size="sm"
+            variant={data.subscribed ? "outline" : "primary"}
+            disabled={buy.isPending || balance < p.priceKobo}
+            onClick={() => window.confirm(`Pay ${formatNaira(p.priceKobo)} for ${planLabel(p.months)} of Past Questions? It opens WAEC, NECO, JAMB and Post-UTME.`) && buy.mutate({ months: p.months })}
+          >
+            {buy.isPending ? "Paying…" : data.subscribed ? "Add time" : "Subscribe"}
+          </Button>
+          {balance < p.priceKobo && <span className={styles.muted}>Add funds in Wallet first</span>}
+        </div>
+      ))}
+    </div>
+  );
+};
+
+const Plans = ({ data }: { data: Overview }) => {
+  const { data: me } = useMe();
   const balance = me?.balanceKobo ?? 0;
   return (
-    <Panel title={data.subscribed ? "Your subscription" : "Subscribe to practise"} icon={Crown} tone="gold" description="WAEC, NECO, JAMB and Post-UTME practice and mock exams.">
+    <Panel title={data.subscribed ? "Your subscription" : "Subscribe to practise"} icon={Crown} tone="gold" description={<b>WAEC, NECO, JAMB and Post-UTME practice and mock exams.</b>}>
       <div className={styles.col}>
         {data.subscribed && data.expiresAt ? (
-          <p className={styles.muted}>{data.isAdmin ? "Admin accounts always have access." : `Active until ${day(data.expiresAt)}. Buying again adds time on top of what is left.`}</p>
+          <p className={`${styles.muted} ${styles.bold}`}>{data.isAdmin ? "Admin accounts always have access." : `Active until ${day(data.expiresAt)}. Buying again adds time on top of what is left.`}</p>
         ) : (
-          <p className={styles.muted}>
+          <p className={`${styles.muted} ${styles.bold}`}>
             WAEC, NECO, JAMB and Post-UTME practice with timed CBT mock exams, scoring, and the reason behind every answer. Pay from your wallet balance (now {formatNaira(balance)}).
-            Your old results stay available even after a plan ends.
+            Your old results stay available even after a plan ends. One subscription opens all four exams.
           </p>
-        )}
-        {!(data.isAdmin) && (
-          <div className={styles.plans}>
-            {data.prices.map((p) => (
-              <div key={p.months} className={styles.plan}>
-                <span className={styles.strong}>{planLabel(p.months)}</span>
-                <span className={styles.price}>{formatNaira(p.priceKobo)}</span>
-                <Button
-                  variant={data.subscribed ? "outline" : "primary"}
-                  disabled={buy.isPending || balance < p.priceKobo}
-                  onClick={() => window.confirm(`Pay ${formatNaira(p.priceKobo)} for ${planLabel(p.months)} of Past Questions?`) && buy.mutate({ months: p.months })}
-                >
-                  {buy.isPending ? "Paying…" : data.subscribed ? "Add time" : "Subscribe"}
-                </Button>
-                {balance < p.priceKobo && <span className={styles.muted}>Add funds in Wallet first</span>}
-              </div>
-            ))}
-          </div>
         )}
       </div>
     </Panel>
@@ -208,6 +219,7 @@ export const PastQuestions = () => {
   if (openId !== null) return <PqRunner id={openId} onClose={() => setOpenId(null)} />;
   if (!d) return <Skeleton style={{ height: 200 }} />;
 
+  const buy = usePqBuy();
   const info = EXAMS.find((e) => e.key === exam);
   const attempts = exam ? d.attempts.filter((a) => a.body === exam) : d.attempts;
 
@@ -225,7 +237,7 @@ export const PastQuestions = () => {
         <>
           <Plans data={d} />
           <h2 className={styles.examTitle}>Choose your exam</h2>
-          <ExamCards data={d} locked={!d.subscribed} onPick={setExam} />
+          <ExamCards data={d} locked={!d.subscribed} onPick={setExam} under={d.subscribed ? undefined : <PlanButtons data={d} buy={buy} />} />
           {!d.subscribed && (
             <p className={styles.muted}><Lock size={14} /> Subscribe above to unlock timed CBT mock exams, practice by subject and year, instant scoring, and the reason behind each answer.</p>
           )}
