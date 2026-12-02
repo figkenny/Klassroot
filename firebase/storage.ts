@@ -5,19 +5,18 @@
 //   publicUrl()       the permanent link to a public file
 // Files are stored under "public/<name>" or "private/<name>". The signing secret is JWT_SECRET.
 import { hmacSha256Hex, timingSafeEqual } from "./crypto";
-import type { Ctx } from "./context";
+import type { Ctx, R2Like } from "./context";
+import { FALLBACK_MAX_BYTES, FirestoreFiles } from "./firestoreFiles";
 
 export type Visibility = "public" | "private";
 const SLOT_MINUTES = 15;
-const bucket = (ctx: Ctx) => {
-  if (!ctx.env.FILES) throw new Error("File storage is not set up (R2 binding FILES)");
-  return ctx.env.FILES;
-};
+// R2 when the bucket is set up; otherwise small files are kept in Firestore (see firestoreFiles.ts).
+const bucket = (ctx: Ctx): R2Like => ctx.env.FILES ?? new FirestoreFiles(ctx.fs);
 const objectKey = (v: Visibility, name: string) => `${v}/${name}`;
 const q = (o: Record<string, string | number>) => new URLSearchParams(Object.entries(o).map(([k, v]) => [k, String(v)])).toString();
 
 export async function uploadSlot(ctx: Ctx, a: { visibility: Visibility; filename: string; contentType: string; sizeBytes: number }) {
-  if (!ctx.env.FILES || a.filename.includes("..")) return { ok: false as const };
+  if (a.filename.includes("..") || (!ctx.env.FILES && a.sizeBytes > FALLBACK_MAX_BYTES)) return { ok: false as const };
   const exp = Date.now() + SLOT_MINUTES * 60_000;
   const sig = await hmacSha256Hex(ctx.env.JWT_SECRET, `put|${a.visibility}|${a.filename}|${a.contentType}|${a.sizeBytes}|${exp}`);
   return { ok: true as const, presignedUrl: `/_api/files/put?${q({ v: a.visibility, k: a.filename, ct: a.contentType, s: a.sizeBytes, e: exp, sig })}`, headers: { "Content-Type": a.contentType } as Record<string, string> };
