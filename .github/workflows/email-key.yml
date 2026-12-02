@@ -1,0 +1,48 @@
+# Checks that password-reset email can work, and copies the RESEND_API_KEY GitHub secret into the live Worker.
+# Run by hand: GitHub → Actions → "Set email key" → Run workflow. No redeploy needed.
+name: Set email key
+on:
+  workflow_dispatch:
+jobs:
+  key:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Find the Cloudflare account
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          GIVEN: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          TOKEN="$(printf '%s' "$TOKEN" | tr -d '[:space:]')"
+          echo "::add-mask::$TOKEN"
+          N=$(curl -s https://api.cloudflare.com/client/v4/accounts -H "Authorization: Bearer $TOKEN" | tee acc.json | jq '.result | length')
+          if [ "$N" = "1" ]; then ID=$(jq -r '.result[0].id' acc.json); else ID="$(printf '%s' "$GIVEN" | tr -d '[:space:]')"; fi
+          echo "CF_ACCOUNT=$ID" >> "$GITHUB_ENV"; echo "CF_TOKEN_CLEAN=$TOKEN" >> "$GITHUB_ENV"
+      - name: Check the GitHub secret
+        env:
+          RESEND: ${{ secrets.RESEND_API_KEY }}
+        run: |
+          RESEND="$(printf '%s' "$RESEND" | tr -d '[:space:]')"
+          if [ -z "$RESEND" ]; then
+            echo "::error::The GitHub secret RESEND_API_KEY is missing or empty. Add it in Settings → Secrets and variables → Actions, then run this again."; exit 1
+          fi
+          case "$RESEND" in re_*) echo "GitHub secret RESEND_API_KEY: present (starts with re_, ${#RESEND} characters)";; *) echo "::error::RESEND_API_KEY does not start with re_ — it was pasted wrong."; exit 1;; esac
+      - name: Check the key works with Resend
+        env:
+          RESEND: ${{ secrets.RESEND_API_KEY }}
+        run: |
+          RESEND="$(printf '%s' "$RESEND" | tr -d '[:space:]')"
+          CODE=$(curl -s -o out.json -w '%{http_code}' -X POST https://api.resend.com/emails \
+            -H "Authorization: Bearer $RESEND" -H "Content-Type: application/json" \
+            -d '{"from":"Klassroot <noreply@mail.klassroot.com>","to":"delivered@resend.dev","subject":"Klassroot key check","text":"Key check from GitHub Actions."}')
+          echo "Resend answered $CODE: $(cat out.json)"
+          [ "$CODE" = "200" ] || { echo "::error::Resend refused the key. Make a new sending key in Resend and update the GitHub secret."; exit 1; }
+      - name: Put the key into the Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ env.CF_TOKEN_CLEAN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ env.CF_ACCOUNT }}
+          RESEND: ${{ secrets.RESEND_API_KEY }}
+        run: |
+          echo "Secrets the Worker had before:"; npx --yes wrangler secret list --name klassroot | jq -r '.[].name' | sed 's/^/  /'
+          printf '%s' "$RESEND" | tr -d '[:space:]' | npx --yes wrangler secret put RESEND_API_KEY --name klassroot
+          echo "Secrets the Worker has now:"; npx --yes wrangler secret list --name klassroot | jq -r '.[].name' | sed 's/^/  /'
