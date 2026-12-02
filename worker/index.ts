@@ -238,6 +238,8 @@ export const ROUTES: Record<string, Handler> = {
   "GET /_api/admin/tutors": adminTutors.tutorsGet,
   "POST /_api/admin/tutor_decide": adminTutors.tutorDecidePost,
   "POST /_api/admin/tutor_fee": adminTutors.tutorFeePost,
+  "GET /_api/admin/tutor_reminders": adminTutors.tutorRemindersGet,
+  "POST /_api/admin/tutor_remind": adminTutors.tutorRemindPost,
   "POST /_api/admin/tutor_grant": adminTutors.tutorGrantPost,
   "GET /_api/admin/tutor_recruits": adminTutors.tutorRecruitsGet,
   "GET /_api/admin/pq_overview": adminPq.pqOverviewGet,

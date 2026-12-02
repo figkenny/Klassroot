@@ -46,6 +46,7 @@ import { AuditLogView } from "../components/AuditLogView";
 import { AdminSupport } from "../components/AdminSupport";
 import { AdminFinance } from "../components/AdminFinance";
 import { AdminTutors } from "../components/AdminTutors";
+import { AdminTutorReminders } from "../components/AdminTutorReminders";
 import { AdminHoliday } from "../components/AdminHoliday";
 import { AdminTutorRecruits } from "../components/AdminTutorRecruits";
 import { AdminMemberMoney } from "../components/AdminMemberMoney";
@@ -474,6 +475,7 @@ export default function AdminPage() {
             </TabsContent>
 
             <TabsContent value="tutors">
+              <AdminTutorReminders />
               <AdminTutors />
             </TabsContent>
             <TabsContent value="holiday">
