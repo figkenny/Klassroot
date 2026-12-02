@@ -1,0 +1,23 @@
+# Shows one person's wallet, deposits and latest money entries (for finding missing money). GitHub → Actions → "Look up a member's money".
+name: Look up a member's money
+on:
+  workflow_dispatch:
+    inputs:
+      email:
+        description: "The member's email"
+        type: string
+        required: true
+jobs:
+  lookup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund --legacy-peer-deps
+      - env:
+          KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          EMAIL: ${{ inputs.email }}
+        run: npx tsx firebase/migrate/lookupMoney.ts
