@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Input } from "../components/Input";
 import { Skeleton } from "../components/Skeleton";
 import { SiteFooter } from "../components/SiteFooter";
+import { HolidayShare } from "../components/HolidayShare";
 import { Textarea } from "../components/Textarea";
 import { getHolidayPrograms, type HolidayProgram } from "../endpoints/holiday/programs_GET.schema";
 import { postHolidayRegister } from "../endpoints/holiday/register_POST.schema";
@@ -35,7 +36,9 @@ export default function HolidayPage() {
 
       <header className={styles.nav}>
         <Link to="/" aria-label="Klassroot home"><BrandMark /></Link>
-        <Button asChild variant="outline" size="sm"><a href="#programmes">See classes</a></Button>
+        <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+          <HolidayShare />
+        </div>
       </header>
 
       <section className={styles.hero}>
@@ -46,6 +49,10 @@ export default function HolidayPage() {
             Live online classes in small groups, from anywhere in Nigeria: computers, coding, design and more, taught by certified Klassroot tutors. Your child finishes with something they made to show for it.
           </p>
           <Button asChild size="lg"><a href="#programmes">Choose a class</a></Button>
+          <div>
+            <p className={styles.muted} style={{ marginBottom: 8 }}>Know a parent who needs this? Share this page:</p>
+            <HolidayShare size="default" />
+          </div>
         </div>
         <ol className={styles.steps} aria-label="How it works">
           <li><span><b>Pick a class</b> that fits your child's age.</span></li>
@@ -92,6 +99,7 @@ export default function HolidayPage() {
                     {p.seatsLeft === 0 ? "Full" : "Register"}
                   </Button>
                 </div>
+                <HolidayShare title={p.title} />
               </article>
             ))}
           </div>

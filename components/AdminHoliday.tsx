@@ -11,6 +11,7 @@ import { Panel } from "./Panel";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./Select";
 import { Skeleton } from "./Skeleton";
 import { Switch } from "./Switch";
+import { HolidayShare } from "./HolidayShare";
 import { Textarea } from "./Textarea";
 import { getAdminHoliday, type AdminHolidayProgram } from "../endpoints/admin/holiday_GET.schema";
 import { postAdminHolidayProgramSave } from "../endpoints/admin/holiday_program_save_POST.schema";
@@ -168,6 +169,7 @@ export const AdminHoliday = () => {
                 <Button size="sm" variant="outline" onClick={() => setAdding(p)}><UserPlus size={14} /> Add transfer sign-up</Button>
                 <Button size="sm" variant="outline" disabled={p.paidCount === 0} onClick={() => setReminding(p)}><Mail size={14} /> Email parents</Button>
               </div>
+              <HolidayShare title={p.title} />
             </li>
           ))}
         </ul>
