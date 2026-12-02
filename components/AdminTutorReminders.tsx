@@ -58,9 +58,9 @@ export const AdminTutorReminders = () => {
 
   return (
     <div className={`${styles.ticket} ${own.panel}`}>
-      <strong style={{ display: "flex", alignItems: "center", gap: 8 }}><BellRing size={18} /> Remind tutors to finish onboarding</strong>
+      <strong style={{ display: "flex", alignItems: "center", gap: 8 }}><BellRing size={18} /> Message tutors</strong>
       <p className={styles.muted}>
-        Sent as Klassroot to the tutor's dashboard{email ? " and registered email" : ""}. Each tutor gets the same reminder at most once every {q.data.gapDays} days,
+        Remind tutors to finish onboarding, or send an announcement to verified tutors. Sent as Klassroot to the tutor's dashboard{email ? " and registered email" : ""}. Each tutor gets the same reminder at most once every {q.data.gapDays} days,
         and suspended or removed members are skipped.
       </p>
 

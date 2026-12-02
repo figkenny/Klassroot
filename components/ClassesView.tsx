@@ -39,7 +39,11 @@ const when = (iso: string) =>
 
 export const ClassesView = () => {
   const qc = useQueryClient();
-  const [view, setView] = useState<"browse" | "mine" | "teach">("browse");
+  // a link can open a section directly: /dashboard?tab=classes&view=teach
+  const [view, setView] = useState<"browse" | "mine" | "teach">(() => {
+    const v = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("view") : null;
+    return v === "mine" || v === "teach" ? v : "browse";
+  });
   const [showFunds, setShowFunds] = useState(false);
   const [boardId, setBoardId] = useState<number | null>(null);
   const [reschedId, setReschedId] = useState<number | null>(null);

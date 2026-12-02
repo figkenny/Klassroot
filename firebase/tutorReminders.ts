@@ -1,4 +1,5 @@
-// Admin → tutors: reminders, sent as "Klassroot", to approved tutors who have not finished onboarding.
+// Admin → tutors: reminders, sent as "Klassroot", to approved tutors who have not finished onboarding,
+// and announcements to verified tutors (the "verified" group).
 // Each reminder lands in the tutor's dashboard notifications and, if the admin chooses, in their registered email.
 import { accountState } from "../helpers/accountStatus";
 import { HttpError } from "../helpers/HttpError";
@@ -36,7 +37,11 @@ async function allDocs<T>(ctx: Ctx, collection: string, where: [string, "==", un
 }
 
 const linkFor = (stage: ReminderStage, courseId: number | null) =>
-  stage === "course" || stage === "exam" ? `/dashboard?tab=courses${courseId ? `&course=${courseId}` : ""}` : "/dashboard?tab=classes";
+  stage === "course" || stage === "exam"
+    ? `/dashboard?tab=courses${courseId ? `&course=${courseId}` : ""}`
+    : stage === "verified"
+      ? "/dashboard?tab=classes&view=teach#tutor-guides"
+      : "/dashboard?tab=classes&view=teach";
 
 // Everyone at each reminder stage right now, and whether they can be reminded again yet.
 async function audience(ctx: Ctx): Promise<{ courseId: number | null; groups: Record<ReminderStage, Person[]> }> {
@@ -48,7 +53,7 @@ async function audience(ctx: Ctx): Promise<{ courseId: number | null; groups: Re
   const started = new Set(enrolled.map((e) => e.data.studentId));
   const open = apps.filter(({ data: a }) => {
     const s = tutorStage({ status: a.status, grandfathered: a.grandfathered, trainingPassedAt: a.trainingPassedAt, feePaidAt: a.feePaidAt });
-    return s === "training" || s === "fee";
+    return s === "training" || s === "fee" || s === "active";
   });
   const users = await getUsers(ctx, open.map((a) => a.data.userId));
   const groups = Object.fromEntries(REMINDER_STAGES.map((s) => [s, [] as Person[]])) as Record<ReminderStage, Person[]>;
@@ -57,7 +62,8 @@ async function audience(ctx: Ctx): Promise<{ courseId: number | null; groups: Re
     const u = users.get(a.userId) as (UserDoc & { suspendedUntil?: Date | null; removedAt?: Date | null }) | undefined;
     if (!u || u.role === "admin" || accountState({ suspendedUntil: u.suspendedUntil ?? null, removedAt: u.removedAt ?? null }) !== "active") continue;
     const feeKobo = a.feeOverrideKobo ?? TUTOR_FEE_KOBO;
-    const stage: ReminderStage = !a.trainingPassedAt ? (started.has(a.userId) ? "exam" : "course") : feeKobo === 0 ? "letter_waived" : "letter_fee";
+    const verified = tutorStage({ status: a.status, grandfathered: a.grandfathered, trainingPassedAt: a.trainingPassedAt, feePaidAt: a.feePaidAt }) === "active";
+    const stage: ReminderStage = verified ? "verified" : !a.trainingPassedAt ? (started.has(a.userId) ? "exam" : "course") : feeKobo === 0 ? "letter_waived" : "letter_fee";
     const recent = a.lastReminderStage === stage && a.lastReminderAt && Date.now() - new Date(a.lastReminderAt).getTime() < gapMs;
     groups[stage].push({ userId: a.userId, appPath: path, name: u.displayName, email: u.email, feeKobo, due: !recent });
   }

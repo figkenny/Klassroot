@@ -2,7 +2,7 @@
 // Shared by the admin screen (to show and edit the messages) and the Worker (to send them).
 // In a title or message, {name} becomes the tutor's first name and {fee} their platform fee (for example ₦5,000).
 
-export const REMINDER_STAGES = ["course", "exam", "letter_fee", "letter_waived"] as const;
+export const REMINDER_STAGES = ["course", "exam", "letter_fee", "letter_waived", "verified"] as const;
 export type ReminderStage = (typeof REMINDER_STAGES)[number];
 
 // A tutor is reminded about the same step at most once in this many days, so pressing Send again never spams anyone.
@@ -51,6 +51,19 @@ export const REMINDER_TEMPLATES: Record<ReminderStage, ReminderTemplate> = {
       "You passed the exam, and Klassroot has waived your platform fee. You pay nothing.\n\n" +
       "Your official appointment letter is ready to collect. Open Classes, then Teach, to get it. Your tick turns green and you can start your first paid class today.",
     button: "Collect my appointment letter",
+  },
+  verified: {
+    label: "Verified tutors (announcements)",
+    who: "Verified tutors who can already teach (appointment letter collected, or made a tutor by an admin)",
+    title: "{name}, your new Klassroot tutor guides are ready",
+    body:
+      "As a verified Klassroot tutor, you now have step-by-step guides made just for you:\n" +
+      "• How to create a class: from title and price to your first enrolment\n" +
+      "• How to create a lesson: notes, videos and PDFs, with the Tutor Assistant to help you draft\n" +
+      "• How to create Classwork, Tests and Homework: questions that Klassroot marks automatically\n\n" +
+      "Each step shows exactly what you should see on your screen, so you can follow along on your phone.\n\n" +
+      "Open Classes, then Teach, and tap “Read the tutor guides”. Your students are waiting: open your first class this week.",
+    button: "Open the tutor guides",
   },
 };
 

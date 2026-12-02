@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { BookOpenCheck, ChevronRight, ClipboardCheck, GraduationCap, Lightbulb, Smartphone } from "lucide-react";
 import { Panel } from "./Panel";
@@ -10,6 +11,12 @@ const ICONS: Record<string, typeof GraduationCap> = { "create-class": Graduation
 // Teaching guides for verified tutors. The server only sends them to tutors who can teach.
 export const TutorGuides = () => {
   const q = useQuery({ queryKey: ["tutor", "guides"], queryFn: getTutorGuides, staleTime: 60 * 60 * 1000 });
+  // opened from a link ending in #tutor-guides (e.g. the announcement email): scroll here once the guides have loaded
+  useEffect(() => {
+    if (q.data && typeof window !== "undefined" && window.location.hash === "#tutor-guides") {
+      document.getElementById("tutor-guides")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [q.data]);
   if (q.error) return null;
   return (
     <Panel title="Tutor guides" icon={Lightbulb} tone="gold" description="Step-by-step help, with what you should see on your screen at each step. Tap a guide to open it.">
