@@ -345,6 +345,13 @@ async function appShell(env: WorkerEnv, request: Request): Promise<Response> {
   return new Response("The app could not be loaded. Please refresh.", { status: 502 });
 }
 
+const ASSET_LINKS = [
+  {
+    relation: ["delegate_permission/common.handle_all_urls"],
+    target: { namespace: "android_app", package_name: "com.klassroot.www.twa", sha256_cert_fingerprints: ["38:7D:C1:92:E3:B6:CA:CD:5A:CC:D6:F9:95:84:C1:47:C6:EC:B7:31:01:20:0A:D4:57:7E:30:42:5E:20:02:C8"] },
+  },
+];
+
 export default {
   // Cloudflare cron (see [triggers] in wrangler.toml): pays overdue jobs and settles finished points days.
   async scheduled(event: { cron?: string }, env: WorkerEnv, execCtx: { waitUntil(p: Promise<unknown>): void }) {
@@ -361,6 +368,10 @@ export default {
       const headers = new Headers(request.headers);
       headers.set("x-rt-auth", JSON.stringify(auth));
       return hub.get(hub.idFromName("hub")).fetch(new Request("https://hub/connect", { headers }));
+    }
+    // proves the installed Android app owns this website; without it the app shows a browser toolbar (with a share button) at the top
+    if (url.pathname === "/.well-known/assetlinks.json") {
+      return new Response(JSON.stringify(ASSET_LINKS), { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=300" } });
     }
     if (url.pathname.startsWith("/_api/")) {
       const handler = url.pathname.startsWith("/_api/files/public/") && request.method === "GET" ? storage.handleGetPublic : ROUTES[`${request.method} ${url.pathname}`];
