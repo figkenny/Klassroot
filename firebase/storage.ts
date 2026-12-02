@@ -12,7 +12,14 @@ import { HttpError } from "../helpers/HttpError";
 export type Visibility = "public" | "private";
 const SLOT_MINUTES = 15;
 // R2 when the bucket is set up; otherwise small files are kept in Firestore (see firestoreFiles.ts).
-const bucket = (ctx: Ctx): R2Like => ctx.env.FILES ?? new FirestoreFiles(ctx.fs);
+// Once R2 is on, new files go to R2, but files saved in Firestore before that are still read from there.
+const withFallback = (r2: R2Like, old: R2Like): R2Like => ({
+  put: (k, v, o) => r2.put(k, v, o),
+  get: async (k, o) => (await r2.get(k, o)) ?? (await old.get(k, o)),
+  head: async (k) => (await r2.head(k)) ?? (await old.head(k)),
+  delete: async (k) => { await r2.delete(k); await old.delete(k); },
+});
+const bucket = (ctx: Ctx): R2Like => (ctx.env.FILES ? withFallback(ctx.env.FILES, new FirestoreFiles(ctx.fs)) : new FirestoreFiles(ctx.fs));
 const objectKey = (v: Visibility, name: string) => `${v}/${name}`;
 const q = (o: Record<string, string | number>) => new URLSearchParams(Object.entries(o).map(([k, v]) => [k, String(v)])).toString();
 

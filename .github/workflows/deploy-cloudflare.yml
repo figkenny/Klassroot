@@ -10,9 +10,9 @@ on:
   workflow_dispatch:
     inputs:
       files:
-        description: "Turn on file uploads (needs R2 switched on in Cloudflare, which asks for a card)"
+        description: "File uploads with R2 (R2 is switched on; leave this ticked)"
         type: boolean
-        default: false
+        default: true
 jobs:
   deploy:
     runs-on: ubuntu-latest
