@@ -55,6 +55,10 @@ import Page_25 from "./pages/finance.tsx";
 import PageLayout_25 from "./pages/finance.pageLayout.tsx";
 import Page_26 from "./pages/join-group.tsx";
 import PageLayout_26 from "./pages/join-group.pageLayout.tsx";
+import Page_27 from "./pages/holiday.tsx";
+import PageLayout_27 from "./pages/holiday.pageLayout.tsx";
+import Page_28 from "./pages/holiday.done.tsx";
+import PageLayout_28 from "./pages/holiday.done.pageLayout.tsx";
 
 if (!window.requestIdleCallback) {
   window.requestIdleCallback = (cb) => {
@@ -64,7 +68,7 @@ if (!window.requestIdleCallback) {
 
 import "./base.css";
 
-const fileNameToRoute = new Map([["./pages/help.tsx","/help"],["./pages/admin.tsx","/admin"],["./pages/login.tsx","/login"],["./pages/setup.tsx","/setup"],["./pages/u.$id.tsx","/u/:id"],["./pages/_index.tsx","/"],["./pages/profile.tsx","/profile"],["./pages/support.tsx","/support"],["./pages/messages.tsx","/messages"],["./pages/register.tsx","/register"],["./pages/dashboard.tsx","/dashboard"],["./pages/legal.$slug.tsx","/legal/:slug"],["./pages/claim.$token.tsx","/claim/:token"],["./pages/notifications.tsx","/notifications"],["./pages/payment.return.tsx","/payment/return"],["./pages/certificate.$code.tsx","/certificate/:code"],["./pages/quiz.tsx","/quiz"],["./pages/support-desk.tsx","/support-desk"],["./pages/tutor.$id.tsx","/tutor/:id"],["./pages/forgot-password.tsx","/forgot-password"],["./pages/reset-password.tsx","/reset-password"],["./pages/app.tsx","/app"],["./pages/invite.tsx","/invite"],["./pages/appointment.$code.tsx","/appointment/:code"],["./pages/news.tsx","/news"],["./pages/finance.tsx","/finance"],["./pages/join-group.tsx","/join-group"]]);
+const fileNameToRoute = new Map([["./pages/help.tsx","/help"],["./pages/admin.tsx","/admin"],["./pages/login.tsx","/login"],["./pages/setup.tsx","/setup"],["./pages/u.$id.tsx","/u/:id"],["./pages/_index.tsx","/"],["./pages/profile.tsx","/profile"],["./pages/support.tsx","/support"],["./pages/messages.tsx","/messages"],["./pages/register.tsx","/register"],["./pages/dashboard.tsx","/dashboard"],["./pages/legal.$slug.tsx","/legal/:slug"],["./pages/claim.$token.tsx","/claim/:token"],["./pages/notifications.tsx","/notifications"],["./pages/payment.return.tsx","/payment/return"],["./pages/certificate.$code.tsx","/certificate/:code"],["./pages/quiz.tsx","/quiz"],["./pages/support-desk.tsx","/support-desk"],["./pages/tutor.$id.tsx","/tutor/:id"],["./pages/forgot-password.tsx","/forgot-password"],["./pages/reset-password.tsx","/reset-password"],["./pages/app.tsx","/app"],["./pages/invite.tsx","/invite"],["./pages/appointment.$code.tsx","/appointment/:code"],["./pages/news.tsx","/news"],["./pages/finance.tsx","/finance"],["./pages/join-group.tsx","/join-group"],["./pages/holiday.tsx","/holiday"],["./pages/holiday.done.tsx","/holiday/done"]]);
 const fileNameToComponent = new Map([
     ["./pages/help.tsx", Page_0],
 ["./pages/admin.tsx", Page_1],
@@ -93,6 +97,8 @@ const fileNameToComponent = new Map([
 ["./pages/news.tsx", Page_24],
 ["./pages/finance.tsx", Page_25],
 ["./pages/join-group.tsx", Page_26],
+["./pages/holiday.tsx", Page_27],
+["./pages/holiday.done.tsx", Page_28],
   ]);
 
 // Tells flootNativeHead (nativeHeadTags.ts) that a page's own render is on
@@ -235,6 +241,8 @@ export function App() {
 "./pages/news.tsx": PageLayout_24,
 "./pages/finance.tsx": PageLayout_25,
 "./pages/join-group.tsx": PageLayout_26,
+"./pages/holiday.tsx": PageLayout_27,
+"./pages/holiday.done.tsx": PageLayout_28,
 }), fileNameToRoute, makePageRoute })} 
           <Route path="*" element={<NotFound />} />
         </Routes>
