@@ -218,6 +218,7 @@ export class Firestore {
   }
 
   async query<T = Record<string, unknown>>(collection: string, q: QueryOpts = {}, transaction?: string): Promise<Doc<T>[]> {
+    (globalThis as { __queryLog?: (e: unknown) => void }).__queryLog?.({ collection, q }); // only set by the test tools that work out which indexes are needed
     const url = q.parent ? `${this.url(q.parent)}:runQuery` : `${this.url()}:runQuery`;
     const res = await this.call("POST", url, { structuredQuery: buildStructuredQuery(collection, q), ...(transaction ? { transaction } : {}) });
     if (!res.ok) await this.fail(res);
@@ -227,6 +228,7 @@ export class Firestore {
 
   // count / sum over a query, computed by Firestore (no documents are downloaded)
   async aggregate(collection: string, q: QueryOpts, aggs: { alias: string; count?: true; sumField?: string }[]): Promise<Record<string, number>> {
+    (globalThis as { __queryLog?: (e: unknown) => void }).__queryLog?.({ collection, q, sums: aggs.filter((a) => a.sumField).map((a) => a.sumField) });
     const url = q.parent ? `${this.url(q.parent)}:runAggregationQuery` : `${this.url()}:runAggregationQuery`;
     const res = await this.call("POST", url, {
       structuredAggregationQuery: {
