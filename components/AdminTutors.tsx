@@ -102,7 +102,7 @@ export const AdminTutors = () => {
             </p>
           )}
           {t.status === "pending" && !t.reviewedByAssistant && (
-            <p className={styles.muted}>The Tutor Assistant will review this within 15 minutes of it arriving. You can also decide now.</p>
+            <p className={styles.muted}>The Tutor Assistant will review this within 5 minutes of it arriving. You can also decide now.</p>
           )}
           <TutorProgress t={t} />
           <span className={styles.muted}>{t.userEmail} · {new Date(t.createdAt).toLocaleDateString()}</span>
@@ -121,8 +121,9 @@ export const AdminTutors = () => {
           ) : (
             <p className={styles.muted}>CV link unavailable</p>
           )}
-          {t.status === "pending" ? (
+          {t.status === "pending" || t.tentative ? (
             <>
+              {t.tentative && <p className={styles.muted}>This approval is tentative (made by the Tutor Assistant or on your behalf). Confirm it, or reject to revoke it.</p>}
               <Textarea
                 rows={2}
                 placeholder="Note to the applicant (required if you reject)"
@@ -130,7 +131,7 @@ export const AdminTutors = () => {
                 onChange={(e) => setNotes((n) => ({ ...n, [t.id]: e.target.value }))}
               />
               <div className={styles.seg}>
-                <Button size="sm" disabled={decide.isPending} onClick={() => decide.mutate({ id: t.id, approve: true, note: notes[t.id] ?? "" })}>Approve</Button>
+                <Button size="sm" disabled={decide.isPending} onClick={() => decide.mutate({ id: t.id, approve: true, note: notes[t.id] ?? "" })}>{t.tentative ? "Confirm approval" : "Approve"}</Button>
                 <Button size="sm" variant="destructive" disabled={decide.isPending} onClick={() => decide.mutate({ id: t.id, approve: false, note: notes[t.id] ?? "" })}>Reject</Button>
               </div>
             </>

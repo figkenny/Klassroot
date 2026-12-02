@@ -3,6 +3,8 @@ import { makeCtx, type R2Like } from "../context";
 import { appointmentLookup, applyAsTutor, myTutorProfile, payTutorFee, publicTutorProfile, saveTutorProfile, startTraining, tutorStatus } from "../tutor";
 import { postLedger } from "../money";
 import { makeFakeFirebase } from "./fakeFirestore";
+import { sweepTutorApplications } from "../tutor";
+import { decideTutor } from "../adminTutors";
 
 let passed = 0;
 const test = async (name: string, fn: () => Promise<void>) => { await fn(); passed++; console.log(`  ok  ${name}`); };
@@ -34,17 +36,46 @@ const run = async () => {
     assert.equal(s.status, "pending"); assert.equal(s.stage, "pending"); assert.equal(s.application?.headline, "Maths and physics"); assert.equal(s.canTeach, false);
     await assert.rejects(startTraining(ctx, ngozi), /hasn't been approved/);
   });
-  await test("a waiting application goes to the admins, then is approved if no admin is online for 15 minutes", async () => {
+  await test("a waiting application goes to the admins, then is approved if no admin is online for 10 minutes", async () => {
     const old = (m: number) => new Date(Date.now() - m * 60_000);
-    await ctx.fs.commit([{ type: "update", path: "tutorApplications/1", data: { updatedAt: old(13) } }]);
+    await ctx.fs.commit([{ type: "update", path: "tutorApplications/1", data: { updatedAt: old(6) } }]);
     const a = await tutorStatus(ctx, ngozi);
     assert.equal(a.reviewedByAssistant, true); assert.equal(a.status, "pending");
     fb.seed("sessions/s1", { userId: 2, createdAt: old(1), lastAccessed: old(1), expiresAt: new Date(Date.now() + 86_400_000) });
-    await ctx.fs.commit([{ type: "update", path: "tutorApplications/1", data: { aiReviewedAt: old(16) } }]);
+    await ctx.fs.commit([{ type: "update", path: "tutorApplications/1", data: { aiReviewedAt: old(11) } }]);
     assert.equal((await tutorStatus(ctx, ngozi)).status, "pending", "an admin is online, so it waits");
     await ctx.fs.commit([{ type: "update", path: "sessions/s1", data: { lastAccessed: old(30) } }]);
     const b = await tutorStatus(ctx, ngozi);
     assert.equal(b.status, "approved"); assert.equal(b.stage, "training");
+  });
+  await test("the Tutor Assistant approves a clear application at once (tentatively); an admin can revoke it", async () => {
+    let verdict = '{"decision":"approve","reason":"Clear and genuine."}';
+    const aiFetch: typeof fetch = async (input, init) => String(input).includes("generativelanguage.googleapis.com")
+      ? new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: verdict }] } }] }))
+      : fb.fetchImpl(input, init);
+    const ai = makeCtx({ ...fb.env, JWT_SECRET: "s".repeat(32), FILES, GEMINI_API_KEY: "k" }, aiFetch);
+    u(7, "tunde"); u(8, "kemi"); u(9, "sade");
+    const tunde = mk(7, "tunde"), kemi = mk(8, "kemi");
+    await applyAsTutor(ai, tunde, body);
+    assert.equal((await ai.fs.get<{ status: string; aiDecision: string }>("tutorApplications/7"))!.data.status, "approved");
+    assert.equal((await ai.fs.get<{ aiDecision: string }>("tutorApplications/7"))!.data.aiDecision, "approved");
+    assert.ok([...fb.docs.keys()].some((k) => k.startsWith("users/7/notifications/")), "the applicant is told");
+    // an admin can still revoke it
+    await decideTutor(ai, { id: 2 }, { id: (await ai.fs.get<{ id: number }>("tutorApplications/7"))!.data.id, approve: false, note: "Please add more detail." });
+    assert.equal((await ai.fs.get<{ status: string }>("tutorApplications/7"))!.data.status, "rejected");
+    // unclear: passed to the admins, who have 10 minutes
+    verdict = '{"decision":"escalate","reason":"Too vague."}';
+    await applyAsTutor(ai, kemi, body);
+    const k = (await ai.fs.get<{ status: string; aiDecision: string }>("tutorApplications/8"))!.data;
+    assert.equal(k.status, "pending"); assert.equal(k.aiDecision, "escalated");
+    // admin online: the sweep leaves it; admin away for 10+ minutes: the sweep approves it for them
+    const old = (m: number) => new Date(Date.now() - m * 60_000);
+    await ai.fs.commit([{ type: "update", path: "tutorApplications/8", data: { aiReviewedAt: old(11) } }, { type: "set", path: "sessions/s9", data: { userId: 2, createdAt: old(1), lastAccessed: old(1), expiresAt: new Date(Date.now() + 86_400_000) } }]);
+    await sweepTutorApplications(ai);
+    assert.equal((await ai.fs.get<{ status: string }>("tutorApplications/8"))!.data.status, "pending");
+    await ai.fs.commit([{ type: "update", path: "sessions/s9", data: { lastAccessed: old(30) } }, { type: "update", path: "sessions/s1", data: { lastAccessed: old(30) } }]);
+    await sweepTutorApplications(ai);
+    assert.equal((await ai.fs.get<{ status: string }>("tutorApplications/8"))!.data.status, "approved");
   });
   await test("training, then the fee: needs the exam first, then money, then a letter", async () => {
     fb.seed("appSettings/tutor_training_course_id", { key: "tutor_training_course_id", value: "50" });

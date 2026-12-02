@@ -1,13 +1,13 @@
 // Pure tutor-onboarding rules (shared by the server, the screens and the automated tests).
 //
 // The path to teaching:
-//   apply -> Tutor Assistant reviews (within 15 minutes) -> approved -> free "Introduction to Desktop Publishing" course
+//   apply -> Tutor Assistant reviews (within 5 minutes, a tentative approval an admin can still revoke) -> approved -> free "Introduction to Desktop Publishing" course
 //   -> pass the exam (certificate) -> appointment letter with Klassroot teaching certification -> pay the platform fee
 //   -> active: can open paid classes and create courses.
 export const TUTOR_FEE_KOBO = 500_000; // ₦5,000
-export const TUTOR_REVIEW_DELAY_MS = 3 * 60 * 1000; // the Tutor Assistant looks at an application about 3 minutes after it arrives
-export const TUTOR_REVIEW_LIMIT_MS = 15 * 60 * 1000; // promised maximum wait
-export const TUTOR_ADMIN_WAIT_MS = 15 * 60 * 1000; // if no admin is online this long after the Assistant passes an application on, it is approved on the admin's behalf
+export const TUTOR_REVIEW_DELAY_MS = 0; // the Tutor Assistant looks at an application straight away
+export const TUTOR_REVIEW_LIMIT_MS = 5 * 60 * 1000; // promised maximum wait for the Assistant's (tentative) decision
+export const TUTOR_ADMIN_WAIT_MS = 10 * 60 * 1000; // if no admin is online this long after the Assistant passes an application on, it is approved on the admin's behalf
 export const TUTOR_TRAINING_SETTING = "tutor_training_course_id";
 
 export type TutorStage = "none" | "pending" | "rejected" | "training" | "fee" | "active";

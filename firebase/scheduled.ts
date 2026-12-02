@@ -4,6 +4,7 @@ import { C } from "./collections";
 import type { Ctx } from "./context";
 import { settleDueJobs } from "./jobs";
 import { settleKpDays } from "./kp";
+import { sweepTutorApplications } from "./tutor";
 
 export async function runScheduled(ctx: Ctx): Promise<{ failed: string[] }> {
   const failed: string[] = [];
@@ -21,5 +22,11 @@ export async function runScheduled(ctx: Ctx): Promise<{ failed: string[] }> {
       await ctx.fs.commit(old.map((d) => ({ type: "delete" as const, path: d.path })));
     }
   });
+  await step("tutors", () => sweepTutorApplications(ctx));
   return { failed };
+}
+
+// the every-few-minutes timer: only the tutor review / auto-approval step
+export async function runFrequent(ctx: Ctx): Promise<{ failed: string[] }> {
+  try { await sweepTutorApplications(ctx); return { failed: [] }; } catch (e) { console.error("scheduled tutors failed", e); return { failed: ["tutors"] }; }
 }

@@ -24,7 +24,7 @@ export const faqs: FaqItem[] = [
   },
   {
     q: "How do I become a tutor?",
-    a: "Sign up as a member, then click Teach on your dashboard and apply with your details (adding a CV is optional). The Tutor Assistant reviews every application within 15 minutes (anything unclear goes to an admin). Once approved, you take the free Introduction to Desktop Publishing course and pass its exam to get your certificate. To get your appointment letter with Klassroot teaching certification and start teaching, you then pay a one-time platform fee of ₦5,000. After that you can open paid classes and publish courses.",
+    a: "Sign up as a member, then click Teach on your dashboard and apply with your details (adding a CV is optional). The Tutor Assistant reviews every application within 5 minutes and approves it tentatively (anything unclear goes to an admin, who decides, or if no admin is available within 10 minutes it is approved for them). Once approved, you take the free Introduction to Desktop Publishing course and pass its exam to get your certificate. To get your appointment letter with Klassroot teaching certification and start teaching, you then pay a one-time platform fee of ₦5,000. After that you can open paid classes and publish courses.",
   },
   {
     q: "Can I earn by recruiting tutors?",
@@ -107,7 +107,7 @@ export const helpTopics: HelpTopic[] = [
     id: "tutors",
     title: "Teaching on Klassroot",
     body: [
-      "Sign up as a member, then click Teach on your dashboard, fill in your details and, if you like, upload your CV. The Tutor Assistant reviews your application within 15 minutes. After you are approved, take the free Introduction to Desktop Publishing course, pass its exam to get your certificate, then pay the one-time ₦5,000 platform fee to receive your appointment letter. Then you can open paid classes, post to your class board, reschedule classes, remove a student with a refund, and publish courses with lessons, videos and exams.",
+      "Sign up as a member, then click Teach on your dashboard, fill in your details and, if you like, upload your CV. The Tutor Assistant reviews your application within 5 minutes. After you are approved, take the free Introduction to Desktop Publishing course, pass its exam to get your certificate, then pay the one-time ₦5,000 platform fee to receive your appointment letter. Then you can open paid classes, post to your class board, reschedule classes, remove a student with a refund, and publish courses with lessons, videos and exams.",
     ],
   },
   {

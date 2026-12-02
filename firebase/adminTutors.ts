@@ -16,7 +16,7 @@ const iso = (d: Date | null | undefined) => (d ? new Date(d).toISOString() : nul
 type App = {
   id: number; userId: number; headline: string; bio: string; subjects: string; experienceYears: number; qualifications: string | null; cvKey: string | null; cvName: string | null;
   status: string; adminNote: string | null; createdAt: Date; aiDecision: string | null; aiNote: string | null; aiReviewedAt: Date | null;
-  grandfathered: boolean; trainingPassedAt: Date | null; feePaidAt: Date | null; feeOverrideKobo: number | null;
+  grandfathered: boolean; trainingPassedAt: Date | null; feePaidAt: Date | null; feeOverrideKobo: number | null; reviewedBy?: number | null;
 };
 const appPath = (userId: number) => `${C.tutorApplications}/${userId}`;
 const byId = async (ctx: Ctx, id: number) => {
@@ -40,6 +40,7 @@ export async function adminTutors(ctx: Ctx) {
     return {
       id: a.id, userId: a.userId, userName: u?.displayName ?? "Member", userEmail: u?.email ?? "", headline: a.headline, bio: a.bio, subjects: a.subjects, experienceYears: a.experienceYears,
       feeOverrideKobo: a.feeOverrideKobo ?? null, accountState: accountState(restriction), suspendedUntil: iso(restriction.suspendedUntil),
+      tentative: a.status === "approved" && a.reviewedBy == null && !a.grandfathered && !a.trainingPassedAt,
       stage: tutorStage({ status: a.status, grandfathered: a.grandfathered, trainingPassedAt: a.trainingPassedAt, feePaidAt: a.feePaidAt }),
       grandfathered: a.grandfathered, trainingPassedAt: iso(a.trainingPassedAt), feePaidAt: iso(a.feePaidAt),
       reviewedByAssistant: a.aiReviewedAt != null, assistantDecision: a.aiDecision ?? null, assistantNote: a.aiNote ?? null,
@@ -52,14 +53,19 @@ export async function adminTutors(ctx: Ctx) {
 
 export async function decideTutor(ctx: Ctx, actor: Actor, input: { id: number; approve: boolean; note: string }) {
   const found = await byId(ctx, input.id);
+  let confirmed = false;
   const userId = await ctx.fs.transaction(async (tx) => {
     const a = await tx.get<App>(found.path);
     if (!a) throw new HttpError(404, "Application not found");
-    if (a.data.status !== "pending") throw new HttpError(409, "This application was already decided");
+    // an approval by the Tutor Assistant (or made on an admin's behalf) is tentative until the tutor has passed the exam: an admin can confirm or revoke it
+    const tentative = a.data.status === "approved" && a.data.reviewedBy == null && !a.data.grandfathered && !a.data.trainingPassedAt;
+    confirmed = tentative && input.approve;
+    if (a.data.status !== "pending" && !tentative) throw new HttpError(409, "This application was already decided");
     tx.write({ type: "update", path: a.path, data: { status: input.approve ? "approved" : "rejected", adminNote: input.note || null, reviewedBy: actor.id, reviewedAt: new Date() } });
     tx.write(auditWrite({ actorId: actor.id, action: input.approve ? "tutor.approved" : "tutor.rejected", targetType: "tutor_application", targetId: a.data.id, detail: `user ${a.data.userId}${input.note ? `: ${input.note}` : ""}` }));
     return a.data.userId;
   });
+  if (confirmed) return { ok: true as const }; // already told they were approved
   await notify(ctx, userId, {
     type: "tutor_decision",
     title: input.approve ? "You're approved to teach" : "Tutor application not approved",

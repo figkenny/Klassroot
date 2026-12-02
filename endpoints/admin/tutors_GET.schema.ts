@@ -19,6 +19,8 @@ export type TutorApplicationRow = {
   reviewedByAssistant: boolean;
   assistantDecision: string | null;
   assistantNote: string | null;
+  // approved by the Tutor Assistant (or for an admin who was away) and not yet confirmed by an admin
+  tentative?: boolean;
   // progress dates (added for the admin progress view)
   grandfathered?: boolean;
   trainingPassedAt?: string | null;
