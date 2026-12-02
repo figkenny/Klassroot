@@ -10,6 +10,8 @@ compatibility_flags = ["nodejs_compat"]
 [assets]
 directory = "./dist"
 binding = "ASSETS"
+# serve files exactly as named; otherwise Cloudflare turns a request for /app.html into a redirect to /app (the "Get the app" page)
+html_handling = "none"
 
 # Uploaded files (photos, videos, CVs, job deliveries). Create it once: wrangler r2 bucket create klassroot-files
 [[r2_buckets]]

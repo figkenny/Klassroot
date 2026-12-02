@@ -341,7 +341,8 @@ export default {
       return handler(request, makeCtx(env));
     }
     // the website: try the file, otherwise fall back to the app's start page (single-page app)
-    const res = await env.ASSETS.fetch(request);
+    // with html_handling "none" the landing page has to be asked for by its file name
+    const res = await env.ASSETS.fetch(url.pathname === "/" ? new Request(new URL("/index.html", request.url), request) : request);
     if (res.status === 404 && request.method === "GET" && !url.pathname.includes(".")) {
       return env.ASSETS.fetch(new Request(new URL("/app.html", request.url), request));
     }
