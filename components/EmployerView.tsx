@@ -44,7 +44,7 @@ export const EmployerView = ({ className }: { className?: string }) => {
   const wanted = params.get("tab") ?? "";
   // the home strip links to ?tab=wallet; for these accounts the wallet section is called "funds"
   const asked = wanted === "wallet" ? "funds" : wanted;
-  const startTab = ["classes", "courses", "practice", "funds", "income", "kp", "spending", "jobs", "gifts", "invite", "network", "recruit", "chat"].includes(asked) ? asked : "classes";
+  const startTab = ["classes", "courses", "practice", "funds", "income", "kp", "spending", "jobs", "gifts", "invite", "network", "recruit", "chat"].includes(asked) ? asked : "";
   const items: NavItem[] = [
     ...employerMenu,
     ...(me?.isSupportAgent ? [{ to: "/support-desk", label: "Support desk", icon: Headset, group: "Community" } as NavItem] : []),
@@ -55,7 +55,7 @@ export const EmployerView = ({ className }: { className?: string }) => {
       items={items}
       defaultValue={startTab}
       value={startTab}
-      onValueChange={(v) => setParams((p) => { const n = new URLSearchParams(p); n.set("tab", v); return n; }, { replace: true })}
+      onValueChange={(v) => setParams((p) => { const n = new URLSearchParams(p); if (v) n.set("tab", v); else n.delete("tab"); return n; }, { replace: true })}
       className={className}
     >
       <TabsContent value="classes">

@@ -19,7 +19,7 @@ import { GiftVouchers } from "./GiftVouchers";
 import { PastQuestions } from "./PastQuestions";
 import { WalletTab } from "./WalletTab";
 
-// The left-hand menu, grouped
+// The home-screen menu, grouped
 const workerMenu: NavItem[] = [
   { value: "classes", label: "Classes", icon: GraduationCap, group: "Learn" },
   { value: "courses", label: "Courses", icon: BookOpen, group: "Learn" },
@@ -41,7 +41,7 @@ export const WorkerView = ({ className }: { className?: string }) => {
   const [params, setParams] = useSearchParams();
   const wanted = params.get("tab") ?? "";
   // the open section follows the address (?tab=wallet), so links such as "Send" on the home strip can switch it
-  const startTab = ["classes", "courses", "practice", "wallet", "income", "kp", "spending", "jobs", "gifts", "invite", "network", "recruit", "chat"].includes(wanted) ? wanted : "classes";
+  const startTab = ["classes", "courses", "practice", "wallet", "income", "kp", "spending", "jobs", "gifts", "invite", "network", "recruit", "chat"].includes(wanted) ? wanted : "";
   const { data: me } = useMe();
   // customer service representatives also get a link to the support desk
   const items: NavItem[] = [
@@ -57,7 +57,7 @@ export const WorkerView = ({ className }: { className?: string }) => {
       items={items}
       defaultValue={startTab}
       value={startTab}
-      onValueChange={(v) => setParams((p) => { const n = new URLSearchParams(p); n.set("tab", v); return n; }, { replace: true })}
+      onValueChange={(v) => setParams((p) => { const n = new URLSearchParams(p); if (v) n.set("tab", v); else n.delete("tab"); return n; }, { replace: true })}
       className={className}
     >
       <TabsContent value="classes">

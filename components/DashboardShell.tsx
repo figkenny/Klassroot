@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { LogOut, Menu, X, type LucideIcon } from "lucide-react";
+import { ArrowLeft, LogOut, type LucideIcon } from "lucide-react";
 import { useAuth } from "../helpers/useAuth";
-import { Tabs, TabsList, TabsTrigger } from "./Tabs";
+import { Tabs } from "./Tabs";
 import styles from "./DashboardShell.module.css";
 
 const PALETTE = 7;
@@ -11,8 +11,9 @@ export type NavItem =
   | { value: string; label: ReactNode; icon: LucideIcon; group: string; to?: undefined }
   | { to: string; label: ReactNode; icon: LucideIcon; group: string; value?: undefined };
 
-// The dashboard menu: a vertical list down the LEFT-hand side on wider screens (grouped, with icons), and a slide-in
-// drawer from the left on phones. Items with `value` switch the dashboard section; items with `to` open another page.
+// The dashboard menu is a home screen of grouped picture tiles (no side menu). Tapping a tile opens that section with an
+// "All sections" button on top to come back. Items with `value` switch the dashboard section; items with `to` open another page.
+// A section value that is empty (or not in the list) means "show the home screen".
 export const DashboardShell = ({
   items,
   defaultValue,
@@ -31,14 +32,14 @@ export const DashboardShell = ({
   const { logout } = useAuth();
   const navigate = useNavigate();
   const [inner, setInner] = useState(defaultValue);
-  const [open, setOpen] = useState(false);
   const current = value ?? inner;
-  const currentLabel = items.find((i) => i.value === current)?.label;
+  const currentItem = items.find((i) => i.value !== undefined && i.value === current);
+  const atHome = !currentItem;
 
   const change = (v: string) => {
     setInner(v);
     onValueChange?.(v);
-    setOpen(false);
+    if (typeof window !== "undefined") window.scrollTo({ top: 0 });
   };
 
   // keep the group order of first appearance
@@ -47,61 +48,58 @@ export const DashboardShell = ({
   const paletteIndex = (item: NavItem) => items.indexOf(item) % PALETTE;
 
   return (
-    <Tabs value={current} onValueChange={change} orientation="vertical" className={`${styles.shell} ${className ?? ""}`}>
-      <button type="button" className={styles.menuBar} onClick={() => setOpen(true)} aria-label="Open menu">
-        <span className={styles.menuIcon}><Menu size={22} /></span>
-        <span className={styles.menuText}>
-          <span className={styles.menuLabel}>Menu</span>
-          <span className={styles.menuHint}>Tap to see all {items.length} sections</span>
-        </span>
-        <span className={styles.menuCurrent}>{currentLabel}</span>
-      </button>
-      {open && <div className={styles.scrim} onClick={() => setOpen(false)} aria-hidden="true" />}
-
-      <aside className={`${styles.side} ${open ? styles.sideOpen : ""}`}>
-        <button type="button" className={styles.close} onClick={() => setOpen(false)} aria-label="Close menu">
-          <X size={20} />
-        </button>
-        <div className={styles.banner}>
-          <span className={styles.bannerTitle}>Everything you need is here</span>
-          <span className={styles.bannerSub}>{groups.join(" · ")}</span>
-        </div>
-        <TabsList className={styles.list} aria-label="Dashboard menu">
+    <Tabs value={current} onValueChange={change} className={`${styles.shell} ${className ?? ""}`}>
+      {atHome ? (
+        <nav className={styles.home} aria-label="Dashboard menu">
           {groups.map((g) => (
-            <div key={g} className={styles.group}>
-              <div className={styles.groupTitle}>{g}</div>
-              {items
-                .filter((i) => i.group === g)
-                .map((i) =>
-                  i.to ? (
-                    <Link key={i.to} to={i.to} className={`${styles.link} ${styles[`c${paletteIndex(i)}`]}`} onClick={() => setOpen(false)}>
-                      <span className={styles.tile}><i.icon size={18} /></span>
-                      <span className={styles.itemText}>{i.label}</span>
-                    </Link>
-                  ) : (
-                    <TabsTrigger key={i.value} value={i.value as string} className={`${styles.item} ${styles[`c${paletteIndex(i)}`]}`}>
-                      <span className={styles.tile}><i.icon size={18} /></span>
-                      <span className={styles.itemText}>{i.label}</span>
-                    </TabsTrigger>
-                  )
-                )}
-            </div>
+            <section key={g} className={styles.group}>
+              <h2 className={styles.groupTitle}>{g}</h2>
+              <div className={styles.grid}>
+                {items
+                  .filter((i) => i.group === g)
+                  .map((i) => {
+                    const inner = (
+                      <>
+                        <span className={styles.tile} aria-hidden="true">
+                          <i.icon className={styles.glyph} strokeWidth={1.8} />
+                        </span>
+                        <span className={styles.itemText}>{i.label}</span>
+                      </>
+                    );
+                    const cls = `${styles.item} ${styles[`c${paletteIndex(i)}`]}`;
+                    return i.to ? (
+                      <Link key={i.to} to={i.to} className={cls}>{inner}</Link>
+                    ) : (
+                      <button key={i.value} type="button" className={cls} onClick={() => change(i.value as string)}>{inner}</button>
+                    );
+                  })}
+              </div>
+            </section>
           ))}
-        </TabsList>
-        <button
-          type="button"
-          className={styles.signOut}
-          onClick={() => {
-            setOpen(false);
-            void logout().then(() => navigate("/"));
-          }}
-        >
-          <span className={styles.signOutTile}><LogOut size={18} /></span>
-          <span>Sign out</span>
-        </button>
-      </aside>
-
-      <div className={styles.content}>{children}</div>
+          <section className={styles.group}>
+            <div className={styles.grid}>
+              <button
+                type="button"
+                className={`${styles.item} ${styles.c6}`}
+                onClick={() => void logout().then(() => navigate("/"))}
+              >
+                <span className={styles.tile} aria-hidden="true"><LogOut className={styles.glyph} strokeWidth={1.8} /></span>
+                <span className={styles.itemText}>Sign out</span>
+              </button>
+            </div>
+          </section>
+        </nav>
+      ) : (
+        <>
+          <div className={styles.backBar}>
+            <button type="button" className={styles.back} onClick={() => change("")}>
+              <ArrowLeft size={18} /> All sections
+            </button>
+            <span className={styles.here}>{currentItem?.label}</span>
+          </div>
+          <div className={styles.content}>{children}</div>
+        </>
+      )}
     </Tabs>
   );
 };
