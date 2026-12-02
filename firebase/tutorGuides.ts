@@ -115,7 +115,8 @@ export const TUTOR_GUIDES: TutorGuide[] = [
           "Your class title at the top, with a Back button",
           "A “Join live class” button if your class has a link",
           "A blue button: “+ New post, test or homework”",
-          "Below, your posts, with view buttons: By date · By subject · By topic",
+          "Two view buttons: Topics · By date",
+          "In Topics: a shelf of your topics on the left; tap one and its Lessons, Classwork, Tests and Homework appear on the right, in that order",
         ],
       },
       {
@@ -167,8 +168,10 @@ export const TUTOR_GUIDES: TutorGuide[] = [
       },
       {
         title: "Post it",
-        body: "Tap Post. You see “Posted to your class” and the lesson appears in your classroom straight away for every student in the class.",
-        screen: ["A blue “Post” button and a Cancel button at the bottom", "After posting: “Posted to your class”, and the lesson at the top of your class list"],
+        body:
+          "Tap Post. You see “Posted to your class” and the lesson appears in your classroom straight away for every student in the class. " +
+          "Its topic appears on the topic shelf on the left (new topics are added below the ones you started earlier, like chapters in a syllabus). Students tap the topic to open it.",
+        screen: ["A blue “Post” button and a Cancel button at the bottom", "After posting: “Posted to your class”", "The topic on the left-hand shelf; tap it to see the lesson under “Lessons”"],
       },
       {
         title: "Edit, delete and answer questions",
@@ -190,7 +193,11 @@ export const TUTOR_GUIDES: TutorGuide[] = [
           "Inside each topic, students go in this order: Lesson → Classwork → Test → Homework. A student can only start the classwork after reading the lesson of the same topic, " +
           "the test after handing in the classwork, and so on. If a step is missing (for example, no classwork), they go straight to the next one.\n\n" +
           "So: post the lesson first, and give the classwork, test and homework exactly the same topic as the lesson.",
-        screen: ["What a student sees if they skip ahead: a “Locked” card saying, for example, “Read the lesson “Photosynthesis: Lesson 1” first.”"],
+        screen: [
+          "On the topic shelf, tapping a topic shows its posts in sections: Lessons, Classwork, Tests, Homework (and Announcements last)",
+          "Students see their progress under each topic on the shelf, e.g. “1 of 3 done · 1 waiting”, and “All done” with a tick when finished",
+          "What a student sees if they skip ahead: a “Locked” card saying, for example, “Read the lesson “Photosynthesis: Lesson 1” first.”",
+        ],
       },
       {
         title: "Start a new post and choose the type",
