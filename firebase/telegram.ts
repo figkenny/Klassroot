@@ -82,14 +82,38 @@ export async function loadListings(ctx: Ctx): Promise<Listings> {
 }
 
 // ── the bot's pages ───────────────────────────────────────────────────────
-const MENU: Keyboard = {
-  inline_keyboard: [
-    [{ text: "📚 Upcoming classes", callback_data: "classes" }, { text: "🎓 Courses", callback_data: "courses" }],
-    [{ text: "🌴 Holiday coaching for kids", callback_data: "holiday" }],
-    [{ text: "👩🏽‍🏫 Teach on Klassroot", callback_data: "tutor" }, { text: "ℹ️ About", callback_data: "about" }],
-    [{ text: "✅ Sign up free", url: link("/register", "bot") }],
-  ],
+const BOT_LINK = "https://t.me/klassrootBot";
+export const shareLink = (botUsername?: string) => {
+  const bot = botUsername ? `https://t.me/${botUsername}` : BOT_LINK;
+  return `https://t.me/share/url?url=${encodeURIComponent(bot)}&text=${encodeURIComponent("Learn, teach and earn on Klassroot 🇳🇬 Live classes, courses with certificates and holiday coaching for kids. Tap to see what's on:")}`;
 };
+
+// The channel's public link (t.me/name). Saved when the bot is made admin; older saves are filled in by asking Telegram once.
+export async function channelLink(ctx: Ctx): Promise<string | null> {
+  const fixed = ctx.env.TELEGRAM_CHANNEL?.trim();
+  if (fixed?.startsWith("@")) return `https://t.me/${fixed.slice(1)}`;
+  const saved = (await ctx.fs.get<{ value: string; username?: string | null }>(CHANNEL_SETTING))?.data;
+  const id = fixed || saved?.value;
+  if (!id) return null;
+  if (saved?.username) return `https://t.me/${saved.username}`;
+  if (saved && saved.username === null) return null; // a private channel: nothing public to link to
+  const chat = (await tg(ctx, "getChat", { chat_id: id })).result as { username?: string } | undefined;
+  if (saved) await ctx.fs.update(CHANNEL_SETTING, { username: chat?.username ?? null }).catch(() => undefined);
+  return chat?.username ? `https://t.me/${chat.username}` : null;
+}
+
+async function menu(ctx: Ctx): Promise<Keyboard> {
+  const channel = await channelLink(ctx).catch(() => null);
+  return {
+    inline_keyboard: [
+      [{ text: "📚 Upcoming classes", callback_data: "classes" }, { text: "🎓 Courses", callback_data: "courses" }],
+      [{ text: "🌴 Holiday coaching for kids", callback_data: "holiday" }],
+      [{ text: "👩🏽‍🏫 Teach on Klassroot", callback_data: "tutor" }, { text: "ℹ️ About", callback_data: "about" }],
+      [{ text: "✅ Sign up free", url: link("/register", "bot") }],
+      [...(channel ? [{ text: "📢 Join our channel", url: channel }] : []), { text: "📤 Share with a friend", url: shareLink() }],
+    ],
+  };
+}
 const back = (cta: Button): Keyboard => ({ inline_keyboard: [[cta], [{ text: "⬅️ Menu", callback_data: "menu" }]] });
 
 export function welcomeText(name?: string) {
@@ -129,12 +153,12 @@ export const ABOUT_TEXT =
 async function page(ctx: Ctx, key: string): Promise<{ text: string; keyboard: Keyboard }> {
   if (key === "tutor") return { text: TUTOR_TEXT, keyboard: back({ text: "Apply to teach", url: link("/register?tutor=1", "bot") }) };
   if (key === "about") return { text: ABOUT_TEXT, keyboard: back({ text: "Visit Klassroot", url: link("/", "bot") }) };
-  if (key === "menu") return { text: welcomeText(), keyboard: MENU };
+  if (key === "menu") return { text: welcomeText(), keyboard: await menu(ctx) };
   const l = await loadListings(ctx);
   if (key === "classes") return { text: classesText(l), keyboard: back({ text: "See all classes", url: link("/dashboard", "bot") }) };
   if (key === "courses") return { text: coursesText(l), keyboard: back({ text: "Browse courses", url: link("/dashboard", "bot") }) };
   if (key === "holiday") return { text: holidayText(l), keyboard: back({ text: "Sign up a child", url: link("/holiday", "bot") }) };
-  return { text: welcomeText(), keyboard: MENU };
+  return { text: welcomeText(), keyboard: await menu(ctx) };
 }
 
 const COMMANDS: Record<string, string> = { start: "menu", menu: "menu", help: "menu", classes: "classes", courses: "courses", holiday: "holiday", tutor: "tutor", teach: "tutor", about: "about" };
@@ -152,7 +176,7 @@ async function aiAllowed(ctx: Ctx, chatId: number): Promise<boolean> {
 
 async function answerQuestion(ctx: Ctx, chatId: number, question: string) {
   if (!ctx.env.GEMINI_API_KEY || !(await aiAllowed(ctx, chatId))) {
-    await send(ctx, chatId, "Here's what you can find on Klassroot 👇", MENU);
+    await send(ctx, chatId, "Here's what you can find on Klassroot 👇", await menu(ctx));
     return;
   }
   const l = await loadListings(ctx);
@@ -170,7 +194,7 @@ async function answerQuestion(ctx: Ctx, chatId: number, question: string) {
     console.error("telegram ai failed", e);
   }
   if (!reply) {
-    await send(ctx, chatId, "Here's what you can find on Klassroot 👇", MENU);
+    await send(ctx, chatId, "Here's what you can find on Klassroot 👇", await menu(ctx));
     return;
   }
   await send(ctx, chatId, esc(reply.slice(0, 1500)), { inline_keyboard: [[{ text: "✅ Sign up free", url: link("/register", "bot") }], [{ text: "📋 Menu", callback_data: "menu" }]] });
@@ -188,7 +212,7 @@ export async function handleUpdate(ctx: Ctx, u: TgUpdate): Promise<void> {
     } else {
       const saved = (await ctx.fs.get<{ value: string }>(CHANNEL_SETTING))?.data.value;
       if (saved && saved !== String(chat.id)) return;
-      if (!saved) await ctx.fs.set(CHANNEL_SETTING, { value: String(chat.id), title: chat.title ?? "", setAt: new Date() });
+      if (!saved) await ctx.fs.set(CHANNEL_SETTING, { value: String(chat.id), title: chat.title ?? "", username: chat.username ?? null, setAt: new Date() });
     }
     await postPromo(ctx, chat.id, "intro");
     return;
@@ -211,7 +235,7 @@ export async function handleUpdate(ctx: Ctx, u: TgUpdate): Promise<void> {
   if (cmd) {
     const key = COMMANDS[cmd];
     if (!key) return;
-    const p = key === "menu" ? { text: welcomeText(m.from?.first_name), keyboard: MENU } : await page(ctx, key);
+    const p = key === "menu" ? { text: welcomeText(m.from?.first_name), keyboard: await menu(ctx) } : await page(ctx, key);
     await send(ctx, m.chat.id, p.text, p.keyboard);
     return;
   }
@@ -237,13 +261,13 @@ type PromoKind = "intro" | "classes" | "courses" | "holiday" | "tutor";
 export async function promoFor(ctx: Ctx, kind: PromoKind): Promise<{ text: string; keyboard: Keyboard } | null> {
   const signUp: Button = { text: "✅ Sign up free", url: link("/register", "channel") };
   const username = ctx.env.TELEGRAM_BOT_USERNAME?.replace(/^@/, "") || ((await tg(ctx, "getMe", {})).result as { username?: string } | undefined)?.username;
-  const bot = username ? [{ text: "🤖 Ask the Klassroot bot", url: `https://t.me/${username}` }] : [];
-  if (kind === "intro") return { text: welcomeText().replace("What would you like to see?", "Learn something new today 👇"), keyboard: { inline_keyboard: [[signUp], ...(bot.length ? [bot] : [])] } };
-  if (kind === "tutor") return { text: TUTOR_TEXT, keyboard: { inline_keyboard: [[{ text: "Apply to teach", url: link("/register?tutor=1", "channel") }], ...(bot.length ? [bot] : [])] } };
+  const bot: Button[] = [...(username ? [{ text: "🤖 Ask the Klassroot bot", url: `https://t.me/${username}` }] : []), { text: "📤 Share", url: shareLink(username) }];
+  if (kind === "intro") return { text: welcomeText().replace("What would you like to see?", "Learn something new today 👇"), keyboard: { inline_keyboard: [[signUp], bot] } };
+  if (kind === "tutor") return { text: TUTOR_TEXT, keyboard: { inline_keyboard: [[{ text: "Apply to teach", url: link("/register?tutor=1", "channel") }], bot] } };
   const l = await loadListings(ctx);
-  if (kind === "classes" && l.classes.length) return { text: classesText(l), keyboard: { inline_keyboard: [[{ text: "Join a class", url: link("/dashboard", "channel") }], [signUp], ...(bot.length ? [bot] : [])] } };
-  if (kind === "courses" && l.courses.length) return { text: coursesText(l), keyboard: { inline_keyboard: [[{ text: "Start a course", url: link("/dashboard", "channel") }], [signUp], ...(bot.length ? [bot] : [])] } };
-  if (kind === "holiday" && l.programs.length) return { text: holidayText(l), keyboard: { inline_keyboard: [[{ text: "Sign up a child", url: link("/holiday", "channel") }], ...(bot.length ? [bot] : [])] } };
+  if (kind === "classes" && l.classes.length) return { text: classesText(l), keyboard: { inline_keyboard: [[{ text: "Join a class", url: link("/dashboard", "channel") }], [signUp], bot] } };
+  if (kind === "courses" && l.courses.length) return { text: coursesText(l), keyboard: { inline_keyboard: [[{ text: "Start a course", url: link("/dashboard", "channel") }], [signUp], bot] } };
+  if (kind === "holiday" && l.programs.length) return { text: holidayText(l), keyboard: { inline_keyboard: [[{ text: "Sign up a child", url: link("/holiday", "channel") }], bot] } };
   return null; // nothing to show of this kind today
 }
 

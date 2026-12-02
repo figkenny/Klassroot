@@ -96,6 +96,13 @@ const run = async () => {
     assert.equal(sent.length, before, "a second channel is not taken over");
   });
 
+  await test("after the channel is saved, the menu links to it and has a share button", async () => {
+    await hook({ message: { message_id: 6, chat: { id: 7, type: "private" }, text: "/start" } });
+    const kb = JSON.stringify(last().body.reply_markup);
+    assert.ok(kb.includes("https://t.me/klassroot"), "channel button");
+    assert.ok(kb.includes("t.me/share/url"), "share button");
+  });
+
   await test("the channel gets one post a day, at 9am Nigeria time", async () => {
     const at8 = new Date("2026-12-03T07:10:00Z");
     const at9 = new Date("2026-12-03T08:07:00Z");

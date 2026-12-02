@@ -1,0 +1,32 @@
+# Emails members once to say Klassroot is on Telegram (firebase/migrate/announceTelegram.ts).
+# Start with "count", then "test" (goes to the admin accounts only), then "everyone".
+# Resend's free plan sends 100 emails a day: leave the limit at 100 and run "everyone" again each day until it says nobody is waiting.
+name: Email members about Telegram
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "count = just count, test = admins only, everyone = send"
+        type: choice
+        options: [count, test, everyone]
+        default: count
+      limit:
+        description: "Most emails to send in this run"
+        type: string
+        default: "100"
+jobs:
+  announce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund --legacy-peer-deps
+      - env:
+          KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          MODE: ${{ inputs.mode }}
+          LIMIT: ${{ inputs.limit }}
+        run: npx tsx firebase/migrate/announceTelegram.ts

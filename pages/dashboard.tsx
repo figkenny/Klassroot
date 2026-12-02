@@ -3,6 +3,7 @@ import { Navigate } from "react-router-dom";
 import { AppHeader } from "../components/AppHeader";
 import { HolidayBanner } from "../components/HolidayBanner";
 import { InviteBanner } from "../components/InviteBanner";
+import { TelegramBanner } from "../components/TelegramBanner";
 import { NewsBanner } from "../components/NewsBanner";
 import { EmployerView } from "../components/EmployerView";
 import { Skeleton } from "../components/Skeleton";
@@ -24,6 +25,7 @@ export default function DashboardPage() {
       {me && <NewsBanner />}
       {me && <InviteBanner />}
       {me && <HolidayBanner />}
+      {me && <TelegramBanner />}
       {error && !me ? (
         <p className={styles.muted}>{(error as Error).message}</p>
       ) : !me ? (
