@@ -1,0 +1,49 @@
+# Adds the DNS records Resend needs to send Klassroot email from mail.klassroot.com.
+# Run by hand: GitHub → Actions → "Add Resend email DNS" → Run workflow.
+# Uses the CLOUDFLARE_API_TOKEN secret (needs Zone > DNS > Edit for klassroot.com, like "Fix domain").
+# Safe to run again: a record that already exists is left alone. All records are DNS only (no proxy).
+name: Add Resend email DNS
+on:
+  workflow_dispatch:
+jobs:
+  dns:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Add the records
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -u
+          TOKEN="$(printf '%s' "$TOKEN" | tr -d '[:space:]')"
+          api() { curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" "$@"; }
+          ZID=$(api "https://api.cloudflare.com/client/v4/zones?name=klassroot.com" | jq -r '.result[0].id // empty')
+          [ -n "$ZID" ] || { echo "Token cannot see the klassroot.com zone (needs Zone > DNS > Edit)."; exit 1; }
+          FAIL=0
+          add() { # type name content [priority]
+            local TYPE="$1" NAME="$2" CONTENT="$3" PRIO="${4:-}"
+            local HAVE
+            HAVE=$(api "https://api.cloudflare.com/client/v4/zones/$ZID/dns_records?type=$TYPE&name=$NAME" | jq -r '.result[]?.content')
+            if [ -n "$HAVE" ]; then
+              if printf '%s\n' "$HAVE" | tr -d '"' | grep -qxF "$CONTENT"; then echo "ok (already there): $TYPE $NAME"
+              else echo "SKIPPED: a different $TYPE record already exists at $NAME:"; printf '  %s\n' "$HAVE"; FAIL=1; fi
+              return
+            fi
+            local BODY
+            BODY=$(jq -n --arg t "$TYPE" --arg n "$NAME" --arg c "$CONTENT" --arg p "$PRIO" \
+              '{type:$t,name:$n,content:$c,ttl:1} + (if $t=="CNAME" then {proxied:false} else {} end) + (if $p!="" then {priority:($p|tonumber)} else {} end)')
+            local OUT
+            OUT=$(api -X POST "https://api.cloudflare.com/client/v4/zones/$ZID/dns_records" --data "$BODY")
+            if [ "$(echo "$OUT" | jq -r .success)" = "true" ]; then echo "added: $TYPE $NAME"
+            else echo "FAILED: $TYPE $NAME → $(echo "$OUT" | jq -c .errors)"; FAIL=1; fi
+          }
+          add TXT   resend._domainkey.mail.klassroot.com "p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDBtwOLvn2N5INItnVGlLRQzvuJ/WxMkL4QYlBqVRslwOUbpmrG65CswnlK4D1UmSweLDqVIvpb/lQ/uACXmsyFK4oHsacdVuKnA7nBqmW/us47s8fiEpr8FP4TUnwyrT396XG4+L/z6LUbaCy/EvlPNG8OIj9/oyndK2bRVktAVQIDAQAB"
+          add MX    send.mail.klassroot.com "feedback-smtp.eu-west-1.amazonses.com" 10
+          add TXT   send.mail.klassroot.com "v=spf1 include:amazonses.com ~all"
+          add CNAME rsend.mail.klassroot.com "send.forge.rmta.net"
+          # DMARC for the whole domain, only if there is none yet
+          if [ -n "$(api "https://api.cloudflare.com/client/v4/zones/$ZID/dns_records?type=TXT&name=_dmarc.klassroot.com" | jq -r '.result[]?.id')" ]; then
+            echo "ok (keeping existing DMARC): _dmarc.klassroot.com"
+          else
+            add TXT _dmarc.klassroot.com "v=DMARC1; p=none;"
+          fi
+          exit $FAIL
