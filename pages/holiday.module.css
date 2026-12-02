@@ -49,3 +49,6 @@
   .hero { grid-template-columns: 1fr; }
   .shell { gap: var(--spacing-8); }
 }
+
+.art { display: flex; flex-direction: column; gap: var(--spacing-4); min-width: 0; }
+.art img { width: 100%; height: auto; border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); display: block; }

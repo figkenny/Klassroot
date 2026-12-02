@@ -13,6 +13,7 @@ export const HolidayBanner = ({ className }: { className?: string }) => {
   const ages = `${Math.min(...open.map((p) => p.ageMin))} to ${Math.max(...open.map((p) => p.ageMax))}`;
   return (
     <Link className={`${styles.banner} ${className ?? ""}`} to="/holiday">
+      <img className={styles.pic} src="/_cdn/static/holiday-banner.svg" alt="" loading="lazy" />
       <span className={styles.icon}><Snowflake size={24} strokeWidth={2.5} /></span>
       <span className={styles.text}>
         <span className={styles.title}>Holiday classes for children</span>

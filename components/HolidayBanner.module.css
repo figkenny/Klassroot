@@ -7,3 +7,5 @@
 .sub { font-size: 0.8125rem; font-weight: 600; opacity: 0.9; }
 .go { flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px; padding: 0.4rem 0.8rem; border-radius: 999px; background: #ffffff; color: #0b2a8a; font-weight: 800; font-size: 0.875rem; }
 @media (max-width: 380px) { .go { padding: 0.4rem; font-size: 0; } .go svg { width: 18px; height: 18px; } }
+.pic { width: 96px; height: 56px; object-fit: cover; object-position: center 60%; border-radius: 10px; flex-shrink: 0; }
+@media (max-width: 380px) { .pic { display: none; } }

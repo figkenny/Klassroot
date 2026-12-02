@@ -54,11 +54,14 @@ export default function HolidayPage() {
             <HolidayShare size="default" />
           </div>
         </div>
-        <ol className={styles.steps} aria-label="How it works">
+        <div className={styles.art}>
+          <img src="/_cdn/static/holiday-banner.svg" alt="Children learning on computers at a Klassroot holiday class" width={800} height={460} />
+          <ol className={styles.steps} aria-label="How it works">
           <li><span><b>Pick a class</b> that fits your child's age.</span></li>
           <li><span><b>Pay securely</b> online with your card, bank transfer or USSD (Paystack).</span></li>
           <li><span><b>Enter the class channel</b> on Klassroot, where your child joins every live lesson.</span></li>
-        </ol>
+          </ol>
+        </div>
       </section>
 
       <section id="programmes" className={styles.section}>
