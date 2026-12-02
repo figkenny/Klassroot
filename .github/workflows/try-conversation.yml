@@ -1,0 +1,22 @@
+# Opens a chat conversation against the real database and prints the result. GitHub → Actions → "Try a chat conversation".
+name: Try a chat conversation
+on:
+  workflow_dispatch:
+    inputs:
+      actor: { description: "Member id (blank = auto)", type: string, required: false }
+      with: { description: "Other member id (blank = auto)", type: string, required: false }
+jobs:
+  try:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund --legacy-peer-deps
+      - env:
+          KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          ACTOR: ${{ inputs.actor }}
+          WITH: ${{ inputs.with }}
+        run: npx tsx firebase/migrate/tryConversation.ts
