@@ -1,0 +1,39 @@
+.grid { display: grid; grid-template-columns: 1fr; gap: var(--spacing-4); }
+@media (min-width: 640px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+.card {
+  all: unset; box-sizing: border-box; position: relative; overflow: hidden; cursor: pointer;
+  display: flex; flex-direction: column; gap: 6px; min-height: 190px;
+  padding: var(--spacing-4); border-radius: 24px; color: #fff;
+  background: linear-gradient(150deg, var(--a), var(--b));
+  box-shadow: 0 14px 30px color-mix(in srgb, var(--b) 40%, transparent);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.card:not(:disabled):hover { transform: translateY(-3px); }
+.card:not(:disabled):active { transform: scale(0.98); }
+.card:disabled { cursor: not-allowed; filter: saturate(0.75); }
+.card:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+
+.shapes::before, .shapes::after { content: ""; position: absolute; border-radius: 50%; background: rgba(255, 255, 255, 0.14); }
+.shapes::before { width: 190px; height: 190px; right: -60px; top: -70px; }
+.shapes::after { width: 120px; height: 120px; left: -40px; bottom: -50px; background: rgba(255, 255, 255, 0.1); }
+
+.top { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+.logo { height: 44px; width: auto; max-width: 110px; object-fit: contain; background: #fff; border-radius: 12px; padding: 4px; }
+.lock { display: inline-flex; align-items: center; gap: 4px; font-size: 0.72rem; font-weight: 700; background: rgba(0, 0, 0, 0.28); padding: 4px 10px; border-radius: 999px; margin-left: auto; }
+
+.name { position: relative; z-index: 1; font-size: 2.1rem; font-weight: 900; letter-spacing: 0.04em; line-height: 1; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+.full { position: relative; z-index: 1; font-size: 0.78rem; font-weight: 600; opacity: 0.92; line-height: 1.25; }
+.blurb { position: relative; z-index: 1; font-size: 0.8rem; opacity: 0.85; }
+.foot { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 8px; }
+.stats { font-size: 0.78rem; font-weight: 700; background: rgba(0, 0, 0, 0.22); padding: 4px 10px; border-radius: 999px; }
+.go { display: inline-flex; align-items: center; font-weight: 800; font-size: 0.85rem; }
+
+.waec { --a: #16a34a; --b: #0b5d2a; }
+.neco { --a: #2563eb; --b: #1e3a8a; }
+.jamb { --a: #0d9488; --b: #115e59; }
+.post_utme { --a: #9333ea; --b: #581c87; }
+
+/* the open exam's banner */

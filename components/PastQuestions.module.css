@@ -223,3 +223,6 @@
   min-height: 140px;
   font-family: inherit;
 }
+
+.examTitle { margin: 0; font-size: 1.35rem; font-weight: 900; letter-spacing: 0.02em; }
+.examFull { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted-foreground); letter-spacing: 0; }

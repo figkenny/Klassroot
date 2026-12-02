@@ -1,11 +1,12 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Crown, History, Lock, Play } from "lucide-react";
+import { ArrowLeft, Crown, History, Lock, Play } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "./Badge";
 import { Button } from "./Button";
 import { Panel } from "./Panel";
 import { PqRunner } from "./PqRunner";
+import { ExamCards, EXAMS } from "./ExamCards";
 import { Skeleton } from "./Skeleton";
 import { useMe } from "../helpers/useMe";
 import { formatNaira } from "../helpers/formatNaira";
@@ -13,7 +14,6 @@ import {
   ENGLISH,
   MIN_QUESTIONS_FOR_ATTEMPT,
   MOCK_CONFIG,
-  PQ_BODIES,
   PRACTICE_COUNTS,
   bodyLabel,
   checkMockSubjects,
@@ -78,9 +78,8 @@ const Plans = ({ data }: { data: Overview }) => {
   );
 };
 
-const Start = ({ data, onOpen }: { data: Overview; onOpen: (id: number) => void }) => {
+const Start = ({ data, body, onOpen }: { data: Overview; body: PqBody; onOpen: (id: number) => void }) => {
   const qc = useQueryClient();
-  const [body, setBody] = useState<PqBody>("jamb");
   const [mode, setMode] = useState<PqMode>("practice");
   const [picked, setPicked] = useState<string[]>([]);
   const [year, setYear] = useState<number | null>(null);
@@ -117,19 +116,8 @@ const Start = ({ data, onOpen }: { data: Overview; onOpen: (id: number) => void 
   };
 
   return (
-    <Panel title="Start a practice or mock exam" icon={Play} tone="green">
+    <Panel title={`Start a ${bodyLabel(body)} practice or mock exam`} icon={Play} tone="green">
       <div className={styles.col}>
-        <div className={styles.field}>
-          <span className={styles.label}>Exam</span>
-          <div className={styles.chips}>
-            {PQ_BODIES.map((b) => (
-              <Button key={b.key} size="sm" variant={body === b.key ? "primary" : "outline"} onClick={() => { setBody(b.key); setPicked([]); setYear(null); }}>
-                {b.label}
-              </Button>
-            ))}
-          </div>
-        </div>
-
         <div className={styles.field}>
           <span className={styles.label}>Type</span>
           <div className={styles.chips}>
@@ -213,28 +201,42 @@ const Start = ({ data, onOpen }: { data: Overview; onOpen: (id: number) => void 
 // Students: Past Questions and Mock Exams. Needs a subscription to start or continue an attempt.
 export const PastQuestions = () => {
   const [openId, setOpenId] = useState<number | null>(null);
+  const [exam, setExam] = useState<PqBody | null>(null);
   const q = useQuery({ queryKey: ["pq", "overview"], queryFn: getPqOverview, staleTime: 15 * 1000 });
   const d = q.data;
 
   if (openId !== null) return <PqRunner id={openId} onClose={() => setOpenId(null)} />;
   if (!d) return <Skeleton style={{ height: 200 }} />;
 
+  const info = EXAMS.find((e) => e.key === exam);
+  const attempts = exam ? d.attempts.filter((a) => a.body === exam) : d.attempts;
+
   return (
     <div className={styles.col}>
-      <Plans data={d} />
-      {d.subscribed ? (
-        <Start data={d} onOpen={setOpenId} />
+      {exam && d.subscribed ? (
+        <>
+          <div>
+            <Button variant="outline" size="sm" onClick={() => setExam(null)}><ArrowLeft size={16} /> All exams</Button>
+          </div>
+          <h2 className={styles.examTitle}>{info?.short} <span className={styles.examFull}>{info?.full}</span></h2>
+          <Start key={exam} data={d} body={exam} onOpen={setOpenId} />
+        </>
       ) : (
-        <Panel title="What you get">
-          <p className={styles.muted}><Lock size={14} /> Subscribe above to unlock timed CBT mock exams, practice by subject and year, instant scoring, and the reason behind each answer.</p>
-        </Panel>
+        <>
+          <Plans data={d} />
+          <h2 className={styles.examTitle}>Choose your exam</h2>
+          <ExamCards data={d} locked={!d.subscribed} onPick={setExam} />
+          {!d.subscribed && (
+            <p className={styles.muted}><Lock size={14} /> Subscribe above to unlock timed CBT mock exams, practice by subject and year, instant scoring, and the reason behind each answer.</p>
+          )}
+        </>
       )}
-      <Panel title="Your attempts" icon={History} tone="brand">
-        {d.attempts.length === 0 ? (
+      <Panel title={exam ? `Your ${info?.short} attempts` : "Your attempts"} icon={History} tone="brand">
+        {attempts.length === 0 ? (
           <p className={styles.muted}>Nothing yet. Your results will show here.</p>
         ) : (
           <ul className={styles.list}>
-            {d.attempts.map((a) => (
+            {attempts.map((a) => (
               <li key={a.id} className={styles.item}>
                 <div>
                   <div className={styles.strong}>{bodyLabel(a.body)} · {a.mode === "mock" ? "Mock" : "Practice"}</div>
