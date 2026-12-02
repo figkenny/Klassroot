@@ -79,7 +79,8 @@ export async function createGroup(ctx: Ctx, actor: Actor, input: { name: string;
 
 export async function listGroups(ctx: Ctx, actor: Actor) {
   const mine = await ctx.fs.query<MemberDoc>(C.chatGroupMembers, { where: [["userId", "==", actor.id]], limit: 300 });
-  const groups = (await Promise.all(mine.map(async (m) => ({ g: await ctx.fs.get<GroupDoc>(gPath(m.data.groupId)), role: m.data.role })))).filter((x) => x.g);
+  const found = await ctx.fs.getMany<GroupDoc>(mine.map((m) => gPath(m.data.groupId)));
+  const groups = mine.map((m) => ({ g: found.get(gPath(m.data.groupId)) ?? null, role: m.data.role })).filter((x) => x.g);
   const senderIds = groups.map((x) => x.g!.data.lastMessage?.senderId).filter((x): x is number => !!x);
   const users = await getUsers(ctx, senderIds);
   const aliases = await getAliases(ctx, senderIds);

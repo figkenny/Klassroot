@@ -109,6 +109,10 @@ export const makeFakeFirebase = async () => {
       }
       return json([{ result: { aggregateFields } }]);
     }
+    if (rest.startsWith(":batchGet")) {
+      calls.push("batchGet");
+      return json(body.documents.map((n: string) => { const d = doc(n.replace(prefix, "")); return d ? { found: d } : { missing: n }; }));
+    }
     // plain document reads
     const path = decodeURIComponent(rest.replace(/^\//, "").split("?")[0]);
     if (method === "GET") {

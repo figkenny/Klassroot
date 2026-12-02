@@ -170,8 +170,12 @@ export async function chatPeople(ctx: Ctx, actor: Actor, q = "") {
   }
 
   const aliases = await getAliases(ctx, users.map((u) => u.id));
+  // "last seen" for everyone in ONE query (newest sessions first) instead of one query per person: the Cloudflare Free plan allows only 50 database calls per visit
   const seen = new Map<number, string | null>();
-  await Promise.all(users.map(async (u) => void seen.set(u.id, await lastSeen(ctx, u.id))));
+  const wanted = new Set(users.map((u) => u.id));
+  for (const s of await ctx.fs.query<{ userId: number; lastAccessed: Date }>(C.sessions, { orderBy: [["lastAccessed", "desc"]], limit: 600 })) {
+    if (wanted.has(s.data.userId) && !seen.has(s.data.userId)) seen.set(s.data.userId, iso(s.data.lastAccessed));
+  }
   const people = users.map((u) => ({ id: u.id, displayName: shownName(aliases, u, actor.role), role: u.role, accountType: u.accountType, avatarUrl: shownAvatar(aliases, u, actor.role), lastMessage: lastBy.get(u.id) ?? null, unread: unreadBy.get(u.id) ?? 0, lastSeenAt: seen.get(u.id) ?? null }));
   // people you've talked to first (newest conversation on top), then everyone else by name
   people.sort((a, b) => (a.lastMessage && b.lastMessage ? b.lastMessage.createdAt.localeCompare(a.lastMessage.createdAt) : a.lastMessage ? -1 : b.lastMessage ? 1 : a.displayName.localeCompare(b.displayName)));

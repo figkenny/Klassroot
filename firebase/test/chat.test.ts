@@ -23,7 +23,9 @@ const run = async () => {
   };
   // a stand-in for the photo check: says "adult" when the file starts with byte 0xFF 0xAD
   let aiCalls = 0;
+  let dbCalls = 0; // every database request (the Cloudflare Free plan allows only 50 per visit)
   const fetchImpl: typeof fetch = async (input, init) => {
+    if (String(input).includes("firestore.googleapis.com")) dbCalls++;
     if (String(input) === "https://api.anthropic.com/v1/messages") {
       aiCalls++;
       const b64 = JSON.parse(String(init!.body)).messages[0].content[0].source.data as string;
@@ -200,6 +202,24 @@ const run = async () => {
     await groupMembersAction(ctx, chi, { groupId: gid, action: "leave" });
     assert.equal(fb.has(`chatGroups/${gid}`), false);
     assert.equal([...fb.docs.keys()].some((k) => k.startsWith("groupMessages/")), false);
+  });
+  await test("a busy chat stays well under the Free plan's 50 database calls per visit", async () => {
+    for (let i = 100; i < 190; i++) u(i, `member${i}`);
+    for (let i = 100; i < 190; i++) fb.seed(`sessions/z${i}`, { userId: i, createdAt: new Date(), lastAccessed: new Date(Date.now() - i * 1000), expiresAt: new Date(Date.now() + 1e9) });
+    const many = await createGroup(ctx, ada, { name: "Everyone", memberIds: [] }).catch(() => null);
+    dbCalls = 0;
+    await chatPeople(ctx, ada, "");
+    assert.ok(dbCalls <= 20, `chat people used ${dbCalls} database calls`);
+    dbCalls = 0;
+    await chatPeople(ctx, ada, "member");
+    assert.ok(dbCalls <= 20, `chat search used ${dbCalls} database calls`);
+    dbCalls = 0;
+    await conversation(ctx, ada, 2);
+    assert.ok(dbCalls <= 20, `a conversation used ${dbCalls} database calls`);
+    dbCalls = 0;
+    await listGroups(ctx, ada);
+    assert.ok(dbCalls <= 20, `the group list used ${dbCalls} database calls`);
+    void many;
   });
   console.log(`\n${passed} passed`);
   void aiCalls;

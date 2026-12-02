@@ -217,6 +217,21 @@ export class Firestore {
     return this.toDoc<T>(await res.json());
   }
 
+  // Many documents in ONE request (the Cloudflare Free plan allows only 50 requests per visit, so one request per document does not scale).
+  // Missing documents are left out of the result.
+  async getMany<T = Record<string, unknown>>(paths: string[]): Promise<Map<string, Doc<T>>> {
+    const out = new Map<string, Doc<T>>();
+    const unique = Array.from(new Set(paths));
+    for (let i = 0; i < unique.length; i += 100) {
+      const chunk = unique.slice(i, i + 100);
+      const res = await this.call("POST", `${this.url()}:batchGet`, { documents: chunk.map((p) => this.name(p)) });
+      if (!res.ok) await this.fail(res);
+      const rows = (await res.json()) as { found?: { name: string; fields?: Record<string, FsValue>; updateTime?: string } }[];
+      for (const r of rows) if (r.found) { const d = this.toDoc<T>(r.found); out.set(d.path, d); }
+    }
+    return out;
+  }
+
   async query<T = Record<string, unknown>>(collection: string, q: QueryOpts = {}, transaction?: string): Promise<Doc<T>[]> {
     (globalThis as { __queryLog?: (e: unknown) => void }).__queryLog?.({ collection, q }); // only set by the test tools that work out which indexes are needed
     const url = q.parent ? `${this.url(q.parent)}:runQuery` : `${this.url()}:runQuery`;

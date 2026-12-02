@@ -32,10 +32,11 @@ const groupReactions = (list: Reaction[]) => {
 // The common part of a message as the app shows it (a deleted message is emptied).
 export async function packCommon(ctx: Ctx, collection: string, rows: CommonDoc[]) {
   const targets = new Map<number, CommonDoc>();
-  await Promise.all(Array.from(new Set(rows.map((r) => r.replyToId).filter((x): x is number => !!x))).map(async (rid) => {
-    const t = await ctx.fs.get<CommonDoc>(`${collection}/${rid}`);
-    if (t) targets.set(rid, t.data);
-  }));
+  const replyIds = Array.from(new Set(rows.map((r) => r.replyToId).filter((x): x is number => !!x)));
+  if (replyIds.length) {
+    const found = await ctx.fs.getMany<CommonDoc>(replyIds.map((rid) => `${collection}/${rid}`));
+    for (const rid of replyIds) { const t = found.get(`${collection}/${rid}`); if (t) targets.set(rid, t.data); }
+  }
   const uids = Array.from(new Set([...targets.values()].map((t) => t.senderId)));
   const users = await getUsers(ctx, uids);
   const aliases = await getAliases(ctx, uids);

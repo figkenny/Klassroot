@@ -6,10 +6,10 @@ import type { Ctx } from "./context";
 
 export async function getAliases(ctx: Ctx, ids: number[]): Promise<Map<number, string>> {
   const out = new Map<number, string>();
-  await Promise.all(Array.from(new Set(ids)).map(async (id) => {
-    const a = await ctx.fs.get<{ alias: string }>(`staffAliases/${id}`);
-    if (a) out.set(id, a.data.alias);
-  }));
+  const unique = Array.from(new Set(ids));
+  if (!unique.length) return out;
+  const found = await ctx.fs.getMany<{ alias: string }>(unique.map((id) => `staffAliases/${id}`));
+  for (const id of unique) { const a = found.get(`staffAliases/${id}`); if (a) out.set(id, a.data.alias); }
   return out;
 }
 type Who = { id: number; role: string; displayName: string; avatarUrl?: string | null };
@@ -21,10 +21,10 @@ export const shownAvatar = (aliases: Map<number, string>, u: Who, viewerRole: st
 // Several users at once, by ID (missing ones are left out).
 export async function getUsers(ctx: Ctx, ids: number[]): Promise<Map<number, UserDoc>> {
   const out = new Map<number, UserDoc>();
-  await Promise.all(Array.from(new Set(ids)).map(async (id) => {
-    const u = await ctx.fs.get<UserDoc>(`${C.users}/${id}`);
-    if (u) out.set(id, u.data);
-  }));
+  const unique = Array.from(new Set(ids));
+  if (!unique.length) return out;
+  const found = await ctx.fs.getMany<UserDoc>(unique.map((id) => `${C.users}/${id}`));
+  for (const id of unique) { const u = found.get(`${C.users}/${id}`); if (u) out.set(id, u.data); }
   return out;
 }
 
