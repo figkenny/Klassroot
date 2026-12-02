@@ -123,6 +123,7 @@ export const ROUTES: Record<string, Handler> = {
   "POST /_api/review/rate": misc.reviewRate,
   "POST /_api/tutor/apply": tutor.tutorApply,
   "GET /_api/tutor/status": tutor.tutorStatusEp,
+  "GET /_api/tutor/guides": tutor.tutorGuidesGet,
   "POST /_api/tutor/cv_upload": tutor.tutorCvUpload,
   "POST /_api/tutor/training_start": tutor.tutorTrainingStart,
   "POST /_api/tutor/fee_pay": tutor.tutorFeePay,

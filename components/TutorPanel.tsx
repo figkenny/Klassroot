@@ -22,6 +22,7 @@ import { postCvUpload } from "../endpoints/tutor/cv_upload_POST.schema";
 import { postTutorApply } from "../endpoints/tutor/apply_POST.schema";
 import { CLASS_LIMITS, firstClassProblem, postClassCreate } from "../endpoints/class/create_POST.schema";
 import { useRealtimeRefreshGrants } from "./FlootRealtimeProvider";
+import { TutorGuides } from "./TutorGuides";
 import styles from "./TutorPanel.module.css";
 
 const extOf = (name: string): CvType | null => {
@@ -407,6 +408,9 @@ export const TutorPanel = () => {
           <Badge variant="success">Certified Klassroot tutor</Badge> Students pay from their balance and you're credited automatically
           after Klassroot's service fee.
         </p>
+        <p className={styles.muted}>
+          New to teaching here? <a href="#tutor-guides" style={{ fontWeight: 700 }}>Read the tutor guides</a>: how to create a class, a lesson, and classwork, tests or homework.
+        </p>
         {s.appointment && (
           <Link to={`/appointment/${s.appointment.code}`} className={styles.letter}>
             <span className={styles.letterSeal}><Award size={30} strokeWidth={2.5} /></span>
@@ -419,6 +423,7 @@ export const TutorPanel = () => {
         )}
         <CreateClassForm />
       </Panel>
+      <div id="tutor-guides"><TutorGuides /></div>
       <TutorCredentials s={s} />
     </>
     );

@@ -1,0 +1,63 @@
+.list { display: flex; flex-direction: column; gap: var(--spacing-2); }
+
+.guide {
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  overflow: hidden;
+}
+.guide > summary {
+  list-style: none;
+  cursor: pointer;
+  padding: var(--spacing-3) var(--spacing-4);
+  display: flex;
+  gap: var(--spacing-3);
+  align-items: center;
+}
+.guide > summary::-webkit-details-marker { display: none; }
+.guide[open] > summary { border-bottom: 1px solid var(--border); }
+.guideIcon {
+  flex: none;
+  width: 2.25rem; height: 2.25rem;
+  border-radius: 999px;
+  display: grid; place-items: center;
+  background: var(--primary); color: var(--primary-foreground, #fff);
+}
+.guideTitle { font-weight: 700; display: block; }
+.guideSummary { color: var(--muted-foreground); font-size: 0.875rem; display: block; }
+.chev { margin-left: auto; flex: none; transition: transform 0.15s; }
+.guide[open] .chev { transform: rotate(90deg); }
+
+.steps { list-style: none; margin: 0; padding: var(--spacing-3) var(--spacing-4) var(--spacing-4); display: flex; flex-direction: column; gap: var(--spacing-4); }
+.step { display: grid; grid-template-columns: 2rem 1fr; gap: var(--spacing-3); }
+.num {
+  width: 2rem; height: 2rem; border-radius: 999px;
+  display: grid; place-items: center;
+  font-weight: 700; font-size: 0.9rem;
+  background: color-mix(in srgb, var(--primary) 14%, transparent); color: var(--primary);
+}
+.stepBody { min-width: 0; overflow-wrap: anywhere; }
+.stepTitle { font-weight: 700; margin: 0.2rem 0 0.35rem; }
+.text { margin: 0; white-space: pre-line; line-height: 1.55; }
+
+.screen {
+  margin-top: var(--spacing-2);
+  border: 2px solid color-mix(in srgb, var(--foreground) 18%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--primary) 5%, var(--card));
+  padding: var(--spacing-2) var(--spacing-3);
+  font-size: 0.875rem;
+}
+.screenHead { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted-foreground); margin-bottom: 4px; }
+.screen ul { margin: 0; padding-left: 1.1rem; }
+.screen li { margin: 2px 0; line-height: 1.45; }
+
+.tip {
+  margin-top: var(--spacing-2);
+  border-left: 4px solid #d4a017;
+  background: color-mix(in srgb, #d4a017 12%, transparent);
+  border-radius: 6px;
+  padding: var(--spacing-2) var(--spacing-3);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
