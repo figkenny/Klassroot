@@ -5,6 +5,7 @@ import type { Ctx } from "./context";
 import { settleDueJobs } from "./jobs";
 import { settleKpDays } from "./kp";
 import { sweepTutorApplications } from "./tutor";
+import { dailyChannelPost } from "./telegram";
 
 export async function runScheduled(ctx: Ctx): Promise<{ failed: string[] }> {
   const failed: string[] = [];
@@ -23,6 +24,8 @@ export async function runScheduled(ctx: Ctx): Promise<{ failed: string[] }> {
     }
   });
   await step("tutors", () => sweepTutorApplications(ctx));
+  // the Telegram channel's daily Klassroot post (only acts once a day, at about 9am Nigeria time)
+  await step("telegram", async () => { await dailyChannelPost(ctx); });
   return { failed };
 }
 

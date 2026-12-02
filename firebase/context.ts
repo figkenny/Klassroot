@@ -27,6 +27,9 @@ export type Env = FirebaseEnv & {
   ANDROID_KEYSTORE_B64?: string; // the Android app signing key (shown only to the admin, firebase/adminOps.ts)
   ANDROID_KEY_PASSWORD?: string;
   MEDIA_CHECK?: string; // set to "off" only to switch the adult-content check off on purpose
+  TELEGRAM_BOT_TOKEN?: string; // the Klassroot Telegram bot (firebase/telegram.ts), from @BotFather
+  TELEGRAM_CHANNEL?: string; // optional: the channel it posts to daily (@name or id); otherwise the first channel it is made admin of
+  TELEGRAM_BOT_USERNAME?: string; // optional: shown as a "talk to the bot" button in channel posts
 };
 
 // `fetch` is passed in (instead of used globally) so tests can stand in for Firestore and Paystack.

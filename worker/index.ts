@@ -37,6 +37,7 @@ import * as quiz from "../firebase/endpoints/quiz";
 import * as wallet from "../firebase/endpoints/wallet";
 import * as storage from "../firebase/storage";
 import * as money from "../firebase/endpoints/money";
+import { telegramWebhook } from "../firebase/telegram";
 
 type Handler = (request: Request, ctx: Ctx) => Promise<Response>;
 
@@ -323,6 +324,7 @@ export const ROUTES: Record<string, Handler> = {
   "POST /_api/paystack/webhook": money.paystackWebhook,
   "POST /_api/worker/withdraw": money.withdraw,
   "POST /_api/transfer/send": money.transferSend,
+  "POST /_api/telegram/webhook": telegramWebhook,
 };
 
 export { RealtimeHub } from "./realtimeHub";
