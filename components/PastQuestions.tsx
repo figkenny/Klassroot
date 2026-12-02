@@ -213,13 +213,13 @@ const Start = ({ data, body, onOpen }: { data: Overview; body: PqBody; onOpen: (
 export const PastQuestions = () => {
   const [openId, setOpenId] = useState<number | null>(null);
   const [exam, setExam] = useState<PqBody | null>(null);
+  const buy = usePqBuy(); // hooks stay above the early returns below
   const q = useQuery({ queryKey: ["pq", "overview"], queryFn: getPqOverview, staleTime: 15 * 1000 });
   const d = q.data;
 
   if (openId !== null) return <PqRunner id={openId} onClose={() => setOpenId(null)} />;
   if (!d) return <Skeleton style={{ height: 200 }} />;
 
-  const buy = usePqBuy();
   const info = EXAMS.find((e) => e.key === exam);
   const attempts = exam ? d.attempts.filter((a) => a.body === exam) : d.attempts;
 
