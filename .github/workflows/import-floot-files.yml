@@ -1,0 +1,42 @@
+# Copies the logo, icons, posters and the Android app file from Floot's storage into this repo (public/_cdn/static),
+# so the Cloudflare site serves them at the same addresses as before (/_cdn/static/<name>).
+# The list of one-time download links is in .github/floot-files.txt (name<TAB>link). The links expire after minutes, and the file is removed afterwards.
+name: Import files from Floot
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download
+        run: |
+          test -s .github/floot-files.txt || { echo "No list of files."; exit 1; }
+          mkdir -p public/_cdn/static
+          n=0
+          while IFS=$'\t' read -r name url; do
+            [ -n "$name" ] || continue
+            echo "::add-mask::$url"
+            curl -fsS --retry 2 "$url" -o "public/_cdn/static/$name" && n=$((n+1)) || { echo "FAILED: $name"; exit 1; }
+          done < .github/floot-files.txt
+          echo "downloaded $n files"
+          ls -la public/_cdn/static
+      - name: Save to the repo and deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git rm -q --cached .github/floot-files.txt 2>/dev/null || true
+          rm -f .github/floot-files.txt
+          git config user.name "klassroot-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add -A public/_cdn .github
+          git commit -m "Add the logo, icons and posters copied from Floot" || echo "nothing new"
+          git push origin HEAD:main
+          git push origin HEAD:firebase-migration --force-with-lease || true
+          gh workflow run deploy-cloudflare.yml --ref main
