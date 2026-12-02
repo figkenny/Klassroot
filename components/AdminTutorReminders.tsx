@@ -11,6 +11,7 @@ import { REMINDER_TEMPLATES, fillReminder, type ReminderStage } from "../helpers
 import { getTutorReminders } from "../endpoints/admin/tutor_reminders_GET.schema";
 import { postTutorRemind } from "../endpoints/admin/tutor_remind_POST.schema";
 import styles from "../pages/support.module.css";
+import own from "./AdminTutorReminders.module.css";
 
 const when = (iso: string | null) =>
   iso ? new Date(iso).toLocaleString("en-NG", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : null;
@@ -56,16 +57,16 @@ export const AdminTutorReminders = () => {
   const preview = { title: fillReminder(title, { name: "Chidi", feeKobo: 500_000 }), body: fillReminder(body, { name: "Chidi", feeKobo: 500_000 }) };
 
   return (
-    <div className={styles.ticket}>
+    <div className={`${styles.ticket} ${own.panel}`}>
       <strong style={{ display: "flex", alignItems: "center", gap: 8 }}><BellRing size={18} /> Remind tutors to finish onboarding</strong>
       <p className={styles.muted}>
         Sent as Klassroot to the tutor's dashboard{email ? " and registered email" : ""}. Each tutor gets the same reminder at most once every {q.data.gapDays} days,
         and suspended or removed members are skipped.
       </p>
 
-      <div className={styles.seg}>
+      <div className={own.stages}>
         {q.data.stages.map((s) => (
-          <Button key={s.stage} size="sm" variant={stage === s.stage ? "primary" : "outline"} onClick={() => setStage(s.stage)}>
+          <Button key={s.stage} size="sm" className={own.wrapBtn} variant={stage === s.stage ? "primary" : "outline"} onClick={() => setStage(s.stage)}>
             {REMINDER_TEMPLATES[s.stage].label} ({s.total})
           </Button>
         ))}
@@ -87,7 +88,7 @@ export const AdminTutorReminders = () => {
 
       <details>
         <summary className={styles.muted} style={{ cursor: "pointer" }}>Preview (as tutor “Chidi”)</summary>
-        <div style={{ border: "1px solid var(--border, #e5e7eb)", borderRadius: 8, padding: 12, marginTop: 6, whiteSpace: "pre-wrap" }}>
+        <div className={own.preview}>
           <b>{preview.title}</b>
           {"\n\n"}{preview.body}
         </div>
@@ -102,11 +103,12 @@ export const AdminTutorReminders = () => {
         </Button>
       </div>
 
-      <div className={styles.seg}>
-        <Button variant="outline" disabled={send.isPending} onClick={() => send.mutate({ stage, title, body, email, test: true })}>
+      <div className={own.actions}>
+        <Button variant="outline" className={own.wrapBtn} disabled={send.isPending} onClick={() => send.mutate({ stage, title, body, email, test: true })}>
           Send a test to me
         </Button>
         <Button
+          className={own.wrapBtn}
           variant={confirming ? "destructive" : "primary"}
           disabled={send.isPending || toSend === 0}
           onClick={() => (confirming ? send.mutate({ stage, title, body, email, test: false }) : setConfirming(true))}

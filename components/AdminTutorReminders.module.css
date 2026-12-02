@@ -1,0 +1,47 @@
+/* Long button labels wrap onto a second line on narrow phones instead of running off the screen. */
+.wrapBtn {
+  white-space: normal !important;
+  height: auto !important;
+  min-height: 2.25rem;
+  padding-top: 0.4rem !important;
+  padding-bottom: 0.4rem !important;
+  text-align: left;
+  line-height: 1.25;
+  max-width: 100%;
+}
+
+.stages {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: var(--spacing-2);
+}
+
+.stages .wrapBtn {
+  justify-content: flex-start;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+}
+
+.actions .wrapBtn {
+  flex: 1 1 10rem;
+  justify-content: center;
+  text-align: center;
+}
+
+.preview {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-3);
+  margin-top: var(--spacing-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.panel {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
