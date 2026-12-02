@@ -24,7 +24,7 @@ export type OutputType = {
     played: boolean;
     tieNote: string | null;
     qualification: "direct" | "bye" | "preliminary";
-    seed: number;
+    seed: number | null;
     openingRound: string;
   };
   matches: MatchLine[];

@@ -231,15 +231,26 @@ export async function androidKey(ctx: Ctx, actor: Actor, password: string) {
 
 // ---- backup ----
 // Never exported: anything that could be used to log in as someone.
+const BACKUP_MAX_PER_TABLE = 50_000;
 const NO_BACKUP = new Set<string>([C.sessions, C.userSecrets, C.passwordResets, C.loginAttempts]);
 // For a small database this works from the admin page. For a large one use firebase/migrate/export.sh or Firestore's own export,
 // because a Worker has limited memory and time.
 export async function backup(ctx: Ctx, actor: Actor) {
   const tables: Record<string, unknown[]> = {};
+  const truncated: string[] = [];
   for (const name of Array.from(new Set(Object.values(C))).filter((n): n is string => typeof n === "string" && !NO_BACKUP.has(n))) {
-    const docs = await ctx.fs.query(name, { limit: 5000 });
-    if (docs.length) tables[name] = docs.map((d) => ({ _id: d.id, ...d.data }));
+    // read in pages of 1,000 so big tables are not cut off at the first page; stop at a safe size for one Worker
+    const rows: unknown[] = [];
+    let after: string | undefined;
+    for (;;) {
+      const docs = await ctx.fs.query(name, { limit: 1000, ...(after ? { startAfterPath: after } : {}) });
+      for (const d of docs) rows.push({ _id: d.id, ...d.data });
+      if (docs.length < 1000) break;
+      if (rows.length >= BACKUP_MAX_PER_TABLE) { truncated.push(name); break; }
+      after = docs[docs.length - 1].path;
+    }
+    if (rows.length) tables[name] = rows;
   }
-  await audit(ctx, { actorId: actor.id, action: "database_backup_downloaded", targetType: "database", targetId: "all", detail: `${Object.keys(tables).length} collections` });
-  return { exportedAt: new Date().toISOString(), tables };
+  await audit(ctx, { actorId: actor.id, action: "database_backup_downloaded", targetType: "database", targetId: "all", detail: `${Object.keys(tables).length} collections${truncated.length ? `, cut off: ${truncated.join(", ")}` : ""}` });
+  return { exportedAt: new Date().toISOString(), tables, truncated };
 }

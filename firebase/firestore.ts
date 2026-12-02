@@ -136,6 +136,7 @@ export type QueryOpts = {
   orderBy?: [field: string, dir?: "asc" | "desc"][];
   limit?: number;
   parent?: string; // path of a document, to query one of its subcollections
+  startAfterPath?: string; // paging: continue after this document (results are then ordered by document name)
 };
 
 const OPS: Record<Op, string> = {
@@ -149,7 +150,7 @@ const OPS: Record<Op, string> = {
   "array-contains": "ARRAY_CONTAINS",
 };
 
-export const buildStructuredQuery = (collection: string, q: QueryOpts = {}) => {
+export const buildStructuredQuery = (collection: string, q: QueryOpts = {}, documentsRoot = "") => {
   const filters = (q.where ?? []).map(([field, op, value]) => ({
     fieldFilter: { field: { fieldPath: field }, op: OPS[op], value: op === "in" ? { arrayValue: { values: (value as unknown[]).map(toValue) } } : toValue(value) },
   }));
@@ -157,6 +158,9 @@ export const buildStructuredQuery = (collection: string, q: QueryOpts = {}) => {
     from: [{ collectionId: collection }],
     ...(filters.length === 1 ? { where: filters[0] } : filters.length > 1 ? { where: { compositeFilter: { op: "AND", filters } } } : {}),
     ...(q.orderBy?.length ? { orderBy: q.orderBy.map(([f, d]) => ({ field: { fieldPath: f }, direction: d === "desc" ? "DESCENDING" : "ASCENDING" })) } : {}),
+    ...(q.startAfterPath && !q.orderBy?.length
+      ? { orderBy: [{ field: { fieldPath: "__name__" }, direction: "ASCENDING" }], startAt: { values: [{ referenceValue: `${documentsRoot}/${q.startAfterPath}` }], before: false } }
+      : {}),
     ...(q.limit ? { limit: q.limit } : {}),
   };
 };
@@ -235,7 +239,7 @@ export class Firestore {
   async query<T = Record<string, unknown>>(collection: string, q: QueryOpts = {}, transaction?: string): Promise<Doc<T>[]> {
     (globalThis as { __queryLog?: (e: unknown) => void }).__queryLog?.({ collection, q }); // only set by the test tools that work out which indexes are needed
     const url = q.parent ? `${this.url(q.parent)}:runQuery` : `${this.url()}:runQuery`;
-    const res = await this.call("POST", url, { structuredQuery: buildStructuredQuery(collection, q), ...(transaction ? { transaction } : {}) });
+    const res = await this.call("POST", url, { structuredQuery: buildStructuredQuery(collection, q, this.base), ...(transaction ? { transaction } : {}) });
     if (!res.ok) await this.fail(res);
     const rows = (await res.json()) as { document?: { name: string; fields?: Record<string, FsValue>; updateTime?: string } }[];
     return rows.filter((r) => r.document).map((r) => this.toDoc<T>(r.document!));

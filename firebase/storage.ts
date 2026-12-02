@@ -7,6 +7,7 @@
 import { hmacSha256Hex, timingSafeEqual } from "./crypto";
 import type { Ctx, R2Like } from "./context";
 import { FALLBACK_MAX_BYTES, FirestoreFiles } from "./firestoreFiles";
+import { HttpError } from "../helpers/HttpError";
 
 export type Visibility = "public" | "private";
 const SLOT_MINUTES = 15;
@@ -16,7 +17,11 @@ const objectKey = (v: Visibility, name: string) => `${v}/${name}`;
 const q = (o: Record<string, string | number>) => new URLSearchParams(Object.entries(o).map(([k, v]) => [k, String(v)])).toString();
 
 export async function uploadSlot(ctx: Ctx, a: { visibility: Visibility; filename: string; contentType: string; sizeBytes: number }) {
-  if (a.filename.includes("..") || (!ctx.env.FILES && a.sizeBytes > FALLBACK_MAX_BYTES)) return { ok: false as const };
+  if (a.filename.includes("..")) return { ok: false as const };
+  // without the R2 bucket only small files fit; say so plainly instead of a "try again" that can never work
+  if (!ctx.env.FILES && a.sizeBytes > FALLBACK_MAX_BYTES) {
+    throw new HttpError(413, `This file is ${(a.sizeBytes / 1_000_000).toFixed(1)} MB. For now Klassroot can only take files up to ${FALLBACK_MAX_BYTES / 1_000_000} MB. Please send a smaller file (a shorter video, or a compressed PDF).`);
+  }
   const exp = Date.now() + SLOT_MINUTES * 60_000;
   const sig = await hmacSha256Hex(ctx.env.JWT_SECRET, `put|${a.visibility}|${a.filename}|${a.contentType}|${a.sizeBytes}|${exp}`);
   return { ok: true as const, presignedUrl: `/_api/files/put?${q({ v: a.visibility, k: a.filename, ct: a.contentType, s: a.sizeBytes, e: exp, sig })}`, headers: { "Content-Type": a.contentType } as Record<string, string> };

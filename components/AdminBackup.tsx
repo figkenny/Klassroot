@@ -19,7 +19,8 @@ export const AdminBackup = () => {
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 10_000);
-      toast.success(`Backup downloaded (${Object.keys(r.tables).length} tables)`);
+      if (r.truncated?.length) toast.warning(`Backup downloaded, but these tables were too big and are not complete: ${r.truncated.join(", ")}. Use Firestore's own export for a full copy.`, { duration: 15000 });
+      else toast.success(`Backup downloaded (${Object.keys(r.tables).length} tables)`);
     },
     onError: (e: Error) => toast.error(e.message),
   });

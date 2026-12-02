@@ -118,7 +118,7 @@ export async function sponsorDecide(ctx: Ctx, actor: Actor, input: SponsorDecisi
       if (input.action === "reject") {
         await applyLedger(tx, [{ userId: s.sponsorId, kind: "refund", amountKobo: s.amountKobo, note: `Sponsor fund returned: ${s.title}`.slice(0, 120), onceId: `sponsorrefund_${s.id}` }]);
         tx.write({ type: "update", path, data: { status: "rejected", adminNote: input.note || null, decidedAt: new Date() } });
-        tx.write(auditWrite({ actorId: actor.id, action: "sponsor_reject", targetType: "sponsorship", targetId: s.id }));
+        tx.write(auditWrite({ actorId: actor.id, action: "sponsor_reject", targetType: "sponsorship", targetId: s.id, detail: `${s.title} (${s.amountKobo} kobo returned)${input.note ? `: ${input.note}` : ""}`.slice(0, 300) }));
         notices.push({ userId: s.sponsorId, title: "Sponsorship not approved", body: `"${s.title}" was not approved and your money was returned to your wallet.${input.note ? ` Note: ${input.note}` : ""}` });
         return "Request rejected and the sponsor's money was returned.";
       }
