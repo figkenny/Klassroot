@@ -6,9 +6,10 @@ import { AiUnavailableError } from "./AiUnavailableError";
 import { HttpError } from "./HttpError";
 import { isApprovedTutor } from "./tutorAccess";
 import type { Actor } from "./Actor";
-import { generateWithFallback } from "./ai-fallback"; // Our new helper from Step 1!
+import { generateWithFallback } from "./ai-fallback";
 
 // Backend only. The Tutor Assistant is for admins and admin-approved tutors. Tutors have a daily limit per person;
+// admins have none.
 export async function requireAiAccess(actor: Actor): Promise<void> {
   const isAdmin = actor.role === "admin";
   if (!isAdmin && !(await isApprovedTutor(actor.id))) {
@@ -64,9 +65,9 @@ export async function runAi(args: {
       .execute();
 
     return { text: content, sources: [] };
-  } catch (e) {
+  } catch (e: any) {
     if (e instanceof HttpError) throw e;
-    console.error("AI fallback call failed:", e);
-    throw new HttpError(502, "The assistant couldn't finish that. Please try again.");
+    console.error("All AI providers failed:", e.message);
+    throw new HttpError(502, "The assistant is currently busy. Please try again in a moment.");
   }
 }
