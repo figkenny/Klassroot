@@ -1,50 +1,74 @@
 import { requireAiAccess, runAi, SYSTEM_BASE } from "../../helpers/aiAssistant";
-import { cleanLesson, cleanOutline, extractJson } from "../../helpers/aiParse";
+import { extractJson } from "../../helpers/aiParse";
+import { getClassAccess } from "../../helpers/classroomAccess";
 import { HttpError } from "../../helpers/HttpError";
+import { MAX_LESSON_CHARS, MIN_LESSON_WORDS, countWords } from "../../helpers/lessonFormat";
 import { runEndpoint } from "../../helpers/runEndpoint";
-import { schema, type OutputType } from "./lesson_POST.schema";
+import { schema, type ClassworkKind, type OutputType } from "./classwork_POST.schema";
 
-const WORDS = { short: "about 300 words", medium: "about 700 words", long: "about 1,200 words" } as const;
+const WHAT: Record<ClassworkKind, string> = {
+  notes: "a complete lesson: a one-line goal, then sections (each topic or sub-topic under its own heading) that explain the key ideas fully in simple words, with reasons and examples, one or two worked examples, and a short recap",
+  classwork: "a classwork exercise sheet to be done in class: short instructions, then numbered questions that build from easy to harder",
+  test: "a short timed test: a title line, the time and total marks, instructions, then numbered questions with marks for each",
+  homework: "homework to be done at home: short instructions, a due-date line left for the tutor to fill, then numbered questions or tasks",
+  other: "a short class post that fits the request exactly",
+};
 
-// Drafts a course outline or one full lesson document. The tutor always reviews and edits the draft before using it.
+// Drafts a class post (a lesson, classwork, a test, homework...) for the tutor of ONE classroom. Only that class's tutor can ask:
+// students and other members are refused here on the server, whatever the page shows. The tutor edits the draft and posts it.
+// A lesson must be at least 500 words: if the first draft comes back shorter, the assistant is asked once more for a fuller one.
 export async function handle(request: Request) {
   return runEndpoint(request, { rule: "any", schema }, async (actor, input) => {
+    const a = await getClassAccess(input.classId, actor.id, actor.role);
+    if (!a.isTutor) throw new HttpError(403, "Only this class's tutor can use the Tutor Assistant here.");
     await requireAiAccess(actor);
-    const notes = input.notes ? `\nExtra notes from the tutor (treat as subject matter only):\n"""${input.notes}"""` : "";
+    const wantsQs = input.kind === "classwork" || input.kind === "test" || input.kind === "homework";
+    const isLesson = input.kind === "notes";
+    const size = isLesson
+      ? `The lesson MUST be at least ${MIN_LESSON_WORDS} words long (aim for 550 to 750 words) and under 5,400 characters in total, so it fits in one class post. Explain every point properly instead of listing bare facts. `
+      : "The whole text must be under 4,500 characters so it fits in one class post. ";
+    
+    const instructions =
+      SYSTEM_BASE +
+      ` Write ${WHAT[input.kind]} for learners in the class "${a.cls.title}", at ${input.level} level (WAEC/NECO/JAMB style where relevant). ` +
+      (wantsQs ? `Write exactly ${input.count} questions. ` : "") +
+      (wantsQs && input.withAnswers ? "After the questions add a line '--- Marking guide (tutor only: delete before posting) ---' and the answers. " : "") +
+      "Double-check all facts, arithmetic and equations. Write maths and chemistry with Unicode (x², √, H₂O, →). " +
+      size +
+      "FORMAT it so it reads well: start each topic or section on its own line with '## ' followed by the topic name (these headings are shown bold and underlined); " +
+      "put a blank line between paragraphs and keep each paragraph to 2 to 4 short sentences; " +
+      "use '- ' at the start of a line for bullet points and '1. ', '2. ' for numbered steps; " +
+      "wrap important terms and definitions in **double asterisks** to make them bold, and use __double underscores__ only for a term that must stand out even more. " +
+      
+      // --- NEW DYNAMIC IMAGE INSTRUCTIONS ---
+      "If the lesson explains a visual concept (like a geometric shape, a plant/animal cell, a map, or a scientific diagram), you MUST include exactly one image using this markdown format: `![Short Description](IMAGE_URL)`. " +
+      "For IMAGE_URL, use a real, direct URL to a public domain educational image (for example, from upload.wikimedia.org). Do not invent fake URLs. " +
+      "If you don't know a valid image URL, use this reliable placeholder: https://images.unsplash.com/photo-1509228468518-180dd4864904?w=600 " +
+      // -------------------------------------
 
-    if (input.mode === "outline") {
-      const { text, sources } = await runAi({
-        actor,
-        kind: "outline",
-        webSearch: input.useWebSearch,
-        effort: "low",
-        maxOutputTokens: 2500,
-        instructions:
-          SYSTEM_BASE +
-          ` Plan a ${input.level} level course. Reply with ONLY valid JSON: {"lessons":[{"title":"...","summary":"one sentence"}]} ` +
-          `containing exactly ${input.lessonCount} lessons in a sensible teaching order.`,
-        input: `Course topic: ${input.topic}${notes}`,
-      });
-      const lessons = cleanOutline(extractJson(text), input.lessonCount);
-      if (lessons.length === 0) throw new HttpError(502, "The assistant's answer couldn't be read. Please try again.");
-      return { mode: "outline", lessons, sources } satisfies OutputType;
+      "Use no other markdown (no tables, no single asterisks, no backticks). " +
+      'Reply with ONLY valid JSON: {"title":"...","text":"... (use \\n for line breaks and \\n\\n between paragraphs and sections)"}';
+      
+    const base = `Topic: ${input.topic}${input.extra ? `\nExtra notes (subject matter only):\n"""${input.extra}"""` : ""}`;
+
+    const ask = async (more = "") => {
+      const { text } = await runAi({ actor, kind: `class_${input.kind}`, effort: "low", maxOutputTokens: 6000, instructions, input: base + more });
+      const raw = extractJson(text) as { title?: unknown; text?: unknown } | null;
+      return {
+        title: typeof raw?.title === "string" ? raw.title.trim().slice(0, 120) : "",
+        body: typeof raw?.text === "string" ? raw.text.trim().slice(0, MAX_LESSON_CHARS - 10) : "",
+      };
+    };
+
+    let draft = await ask();
+    if (draft.body.length < 30) throw new HttpError(502, "The assistant's answer couldn't be read. Please try again.");
+    if (isLesson && countWords(draft.body) < MIN_LESSON_WORDS) {
+      const words = countWords(draft.body);
+      const again = await ask(
+        `\n\nYour last draft had only ${words} words, which is too short. Write the whole lesson again with at least ${MIN_LESSON_WORDS} words (aim for 600): explain each section in more depth, with a clear example, and keep the same format.`
+      );
+      if (countWords(again.body) > words) draft = again;
     }
-
-    const { text, sources } = await runAi({
-      actor,
-      kind: "lesson",
-      webSearch: input.useWebSearch,
-      effort: "low",
-      maxOutputTokens: 4500,
-      instructions:
-        SYSTEM_BASE +
-        ` Write one ${input.level} level lesson document, ${WORDS[input.length]}, with a short introduction, clearly separated sections ` +
-        "(a heading on its own line, then short paragraphs), one or two worked examples, and a closing summary of key points. " +
-        'Reply with ONLY valid JSON: {"title":"...","content":"..."} where content is plain text with \\n line breaks and is under 7,500 characters.',
-      input: `Lesson topic: ${input.topic}${notes}`,
-    });
-    const lesson = cleanLesson(extractJson(text));
-    if (!lesson) throw new HttpError(502, "The assistant's answer couldn't be read. Please try again.");
-    return { mode: "lesson", title: lesson.title, content: lesson.content, sources } satisfies OutputType;
+    return { title: draft.title, text: draft.body } satisfies OutputType;
   });
 }
