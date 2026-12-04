@@ -1,18 +1,25 @@
 // helpers/ai-fallback.ts
 import OpenAI from "openai";
 
-const geminiClient = new OpenAI({
-  apiKey: process.env.GEMINI_API_KEY,
-  baseURL: "https://generativelanguage.googleapis.com/v1beta/openai/",
-  maxRetries: 0, // Disable built-in retries
+// 1. OpenRouter (Highly reliable, great free models)
+const openRouterClient = new OpenAI({
+  apiKey: process.env.OPENROUTER_API_KEY,
+  baseURL: "https://openrouter.ai/api/v1",
+  defaultHeaders: {
+    "HTTP-Referer": "https://www.klassroot.com", 
+    "X-Title": "Klassroot",
+  },
+  maxRetries: 0,
 });
 
+// 2. Groq (Incredibly fast, but can sometimes hang on networks)
 const groqClient = new OpenAI({
   apiKey: process.env.GROQ_API_KEY,
   baseURL: "https://api.groq.com/openai/v1",
   maxRetries: 0,
 });
 
+// 3. Pollinations (Final backup)
 const pollinationsClient = new OpenAI({
   apiKey: process.env.POLLINATIONS_API_KEY,
   baseURL: "https://gen.pollinations.ai/v1",
@@ -38,23 +45,24 @@ export async function generateWithFallback(
     { role: "user" as const, content: prompt },
   ];
 
-  // 1. Try Gemini (Strict 35-second timeout)
+  // 1. Try OpenRouter (Strict 40s timeout)
   try {
     const res = await withTimeout(
-      geminiClient.chat.completions.create({
-        model: "gemini-2.0-flash",
+      openRouterClient.chat.completions.create({
+        // Using a fast, free Llama 3 model from OpenRouter
+        model: "meta-llama/llama-3.1-8b-instruct:free", 
         messages,
         temperature: 0.7,
       }),
-      35000,
-      "Gemini"
+      40000,
+      "OpenRouter"
     );
-    return { provider: "gemini", content: res.choices[0].message.content || "" };
+    return { provider: "openrouter", content: res.choices[0].message.content || "" };
   } catch (err: any) {
-    console.warn("Gemini failed:", err.message);
+    console.warn("OpenRouter failed:", err.message);
   }
 
-  // 2. Try Groq (Strict 35-second timeout)
+  // 2. Try Groq (Strict 30s timeout)
   try {
     const res = await withTimeout(
       groqClient.chat.completions.create({
@@ -62,7 +70,7 @@ export async function generateWithFallback(
         messages,
         temperature: 0.7,
       }),
-      35000,
+      30000,
       "Groq"
     );
     return { provider: "groq", content: res.choices[0].message.content || "" };
@@ -70,7 +78,7 @@ export async function generateWithFallback(
     console.warn("Groq failed:", err.message);
   }
 
-  // 3. Try Pollinations (Strict 35-second timeout)
+  // 3. Try Pollinations (Strict 40s timeout)
   try {
     const res = await withTimeout(
       pollinationsClient.chat.completions.create({
@@ -78,7 +86,7 @@ export async function generateWithFallback(
         messages,
         temperature: 0.7,
       }),
-      35000,
+      40000,
       "Pollinations"
     );
     const text = res.choices[0].message.content || "";
