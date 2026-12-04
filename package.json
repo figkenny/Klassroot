@@ -2,6 +2,7 @@
   "type": "module",
   "dependencies": {
     "jose": "6.2.12",
+    "openai": "^4.80.0",
     "kysely": "0.26.3",
     "nanoid": "6.0.1",
     "bcryptjs": "3.0.3",
