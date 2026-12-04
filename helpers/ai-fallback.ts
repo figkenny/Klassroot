@@ -1,22 +1,28 @@
 // helpers/ai-fallback.ts
 import OpenAI from "openai";
 
-// Gemini (via OpenAI-compatible endpoint)
+// 1. Gemini (via OpenAI-compatible endpoint)
 const geminiClient = new OpenAI({
   apiKey: process.env.GEMINI_API_KEY,
   baseURL: "https://generativelanguage.googleapis.com/v1beta/openai/",
+  timeout: 40000, // Force timeout after 40 seconds
+  maxRetries: 0,  // Disable automatic retries to avoid doubling the wait
 });
 
-// Groq
+// 2. Groq
 const groqClient = new OpenAI({
   apiKey: process.env.GROQ_API_KEY,
   baseURL: "https://api.groq.com/openai/v1",
+  timeout: 40000,
+  maxRetries: 0,
 });
 
-// Pollinations (requires key, note the baseURL)
+// 3. Pollinations
 const pollinationsClient = new OpenAI({
-  apiKey: process.env.POLLINATIONS_API_KEY, // sk_... key
+  apiKey: process.env.POLLINATIONS_API_KEY,
   baseURL: "https://gen.pollinations.ai/v1",
+  timeout: 40000,
+  maxRetries: 0,
 });
 
 export async function generateWithFallback(
@@ -30,7 +36,7 @@ export async function generateWithFallback(
     { role: "user" as const, content: prompt },
   ];
 
-  // 1. Gemini
+  // 1. Try Gemini
   try {
     const res = await geminiClient.chat.completions.create({
       model: "gemini-2.0-flash",
@@ -45,7 +51,7 @@ export async function generateWithFallback(
     console.warn("Gemini failed:", err.message);
   }
 
-  // 2. Groq
+  // 2. Try Groq
   try {
     const res = await groqClient.chat.completions.create({
       model: "llama-3.1-8b-instant",
@@ -60,7 +66,7 @@ export async function generateWithFallback(
     console.warn("Groq failed:", err.message);
   }
 
-  // 3. Pollinations
+  // 3. Try Pollinations
   try {
     const res = await pollinationsClient.chat.completions.create({
       model: "openai",
