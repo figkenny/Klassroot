@@ -39,14 +39,15 @@ export async function handle(request: Request) {
       "put a blank line between paragraphs and keep each paragraph to 2 to 4 short sentences; " +
       "use '- ' at the start of a line for bullet points and '1. ', '2. ' for numbered steps; " +
       "wrap important terms and definitions in **double asterisks** to make them bold, and use __double underscores__ only for a term that must stand out even more. " +
-      "Use no other markdown in the text (no tables, no single asterisks, no backticks). " +
       
-      // --- FORCE THE AI TO PROVIDE A SEPARATE IMAGE URL ---
-      "If the lesson involves a visual concept (like a diagram, geometric shape, or scientific illustration), you MUST provide a real image URL. " +
-      "Use a public domain image from Wikimedia Commons or Unsplash. " +
-      "If you don't know a valid image URL, use this exact placeholder: https://images.unsplash.com/photo-1509228468518-180dd4864904?w=600 " +
-      // ----------------------------------------------------
+      // --- STRICT IMAGE INSTRUCTIONS (No ASCII Art) ---
+      "NEVER draw shapes, circles, or diagrams using text characters or ASCII art. Instead, you MUST provide a real image URL. " +
+      "If the topic involves a visual concept (like a shape, cell, or map), you must return a valid imageUrl in the JSON. " +
+      "Use this exact image URL for math/shapes: https://images.unsplash.com/photo-1509228468518-180dd4864904?w=600 " +
+      "If you know a real Wikimedia Commons image URL for the topic, use that instead. " +
+      // ------------------------------------------------
 
+      "Use no other markdown in the text (no tables, no single asterisks, no backticks). " +
       'Reply with ONLY valid JSON: {"title":"...", "imageUrl":"...", "text":"... (use \\n for line breaks and \\n\\n between paragraphs and sections)"}';
       
     const base = `Topic: ${input.topic}${input.extra ? `\nExtra notes (subject matter only):\n"""${input.extra}"""` : ""}`;
@@ -58,7 +59,7 @@ export async function handle(request: Request) {
       let body = typeof raw?.text === "string" ? raw.text.trim() : "";
       const imageUrl = typeof raw?.imageUrl === "string" ? raw.imageUrl.trim() : "";
 
-      // Automatically insert the image at the top of the lesson if one was generated
+      // Automatically insert the image at the top of the lesson
       if (imageUrl && imageUrl.startsWith("http")) {
         body = `![Lesson Diagram](${imageUrl})\n\n` + body;
       }
