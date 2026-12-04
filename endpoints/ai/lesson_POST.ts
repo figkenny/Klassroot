@@ -39,24 +39,33 @@ export async function handle(request: Request) {
       "put a blank line between paragraphs and keep each paragraph to 2 to 4 short sentences; " +
       "use '- ' at the start of a line for bullet points and '1. ', '2. ' for numbered steps; " +
       "wrap important terms and definitions in **double asterisks** to make them bold, and use __double underscores__ only for a term that must stand out even more. " +
+      "Use no other markdown in the text (no tables, no single asterisks, no backticks). " +
       
-      // --- NEW DYNAMIC IMAGE INSTRUCTIONS ---
-      "If the lesson explains a visual concept (like a geometric shape, a plant/animal cell, a map, or a scientific diagram), you MUST include exactly one image using this markdown format: `![Short Description](IMAGE_URL)`. " +
-      "For IMAGE_URL, use a real, direct URL to a public domain educational image (for example, from upload.wikimedia.org). Do not invent fake URLs. " +
-      "If you don't know a valid image URL, use this reliable placeholder: https://images.unsplash.com/photo-1509228468518-180dd4864904?w=600 " +
-      // -------------------------------------
+      // --- FORCE THE AI TO PROVIDE A SEPARATE IMAGE URL ---
+      "If the lesson involves a visual concept (like a diagram, geometric shape, or scientific illustration), you MUST provide a real image URL. " +
+      "Use a public domain image from Wikimedia Commons or Unsplash. " +
+      "If you don't know a valid image URL, use this exact placeholder: https://images.unsplash.com/photo-1509228468518-180dd4864904?w=600 " +
+      // ----------------------------------------------------
 
-      "Use no other markdown (no tables, no single asterisks, no backticks). " +
-      'Reply with ONLY valid JSON: {"title":"...","text":"... (use \\n for line breaks and \\n\\n between paragraphs and sections)"}';
+      'Reply with ONLY valid JSON: {"title":"...", "imageUrl":"...", "text":"... (use \\n for line breaks and \\n\\n between paragraphs and sections)"}';
       
     const base = `Topic: ${input.topic}${input.extra ? `\nExtra notes (subject matter only):\n"""${input.extra}"""` : ""}`;
 
     const ask = async (more = "") => {
       const { text } = await runAi({ actor, kind: `class_${input.kind}`, effort: "low", maxOutputTokens: 6000, instructions, input: base + more });
-      const raw = extractJson(text) as { title?: unknown; text?: unknown } | null;
+      const raw = extractJson(text) as { title?: unknown; text?: unknown; imageUrl?: unknown } | null;
+      
+      let body = typeof raw?.text === "string" ? raw.text.trim() : "";
+      const imageUrl = typeof raw?.imageUrl === "string" ? raw.imageUrl.trim() : "";
+
+      // Automatically insert the image at the top of the lesson if one was generated
+      if (imageUrl && imageUrl.startsWith("http")) {
+        body = `![Lesson Diagram](${imageUrl})\n\n` + body;
+      }
+
       return {
         title: typeof raw?.title === "string" ? raw.title.trim().slice(0, 120) : "",
-        body: typeof raw?.text === "string" ? raw.text.trim().slice(0, MAX_LESSON_CHARS - 10) : "",
+        body: body.slice(0, MAX_LESSON_CHARS - 10),
       };
     };
 
