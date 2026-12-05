@@ -31,6 +31,24 @@ const copy = async (text: string) => {
   }
 };
 
+// Helper to convert **bold** and ![alt](url) to React elements safely
+const renderMarkdownText = (text: string) => {
+  if (!text) return null;
+  // Split by image markdown OR bold markdown
+  const parts = text.split(/(!\[.*?\]\(.*?\)|\*\*.*?\*\*)/g);
+  return parts.map((part, i) => {
+    const imgMatch = part.match(/!\[(.*?)\]\((.*?)\)/);
+    if (imgMatch) {
+      return <img key={i} src={imgMatch[2]} alt={imgMatch[1]} style={{ maxWidth: "100%", borderRadius: "8px", margin: "10px 0" }} />;
+    }
+    const boldMatch = part.match(/\*\*(.*?)\*\*/);
+    if (boldMatch) {
+      return <strong key={i}>{boldMatch[1]}</strong>;
+    }
+    return <span key={i}>{part}</span>;
+  });
+};
+
 const Sources = ({ list }: { list: string[] }) =>
   list.length === 0 ? null : (
     <div className={styles.sources}>
@@ -92,7 +110,7 @@ export const AiAssistant = () => {
   const [qCount, setQCount] = useState("8");
   const [difficulty, setDifficulty] = useState<"easy" | "medium" | "hard">("medium");
   const [questions, setQuestions] = useState<QuestionsOut | null>(null);
-  // any number of questions: drafted in batches of 20, each told what is already written
+  
   const draftQs = useBatchedDrafting<QuestionsOut["questions"][number]>({
     batchSize: 20,
     run: async (batch, avoid) => (await postAiQuestions({ material, count: Math.max(3, batch), difficulty, avoid })).questions,
@@ -198,7 +216,10 @@ export const AiAssistant = () => {
           {lesson && lesson.mode === "lesson" && (
             <div className={styles.result}>
               <strong>{lesson.title}</strong>
-              <div className={styles.text}>{lesson.content}</div>
+              
+              {/* WE APPLY THE MARKDOWN RENDERER HERE */}
+              <div className={styles.text}>{renderMarkdownText(lesson.content)}</div>
+              
               <Sources list={lesson.sources} />
               <div>
                 <Button size="sm" variant="outline" onClick={() => copy(`${lesson.title}\n\n${lesson.content}`)}><Copy size={14} /> Copy lesson</Button>
@@ -250,7 +271,10 @@ export const AiAssistant = () => {
               <strong>{taught.title}</strong>
               {taught.diagram && <AiDiagram diagram={taught.diagram} />}
               {tDiagram && !taught.diagram && <p className={styles.muted}>The assistant couldn't draw a usable diagram this time. Press the button again to retry.</p>}
-              <div className={styles.text}>{taught.explanation}</div>
+              
+              {/* WE APPLY THE MARKDOWN RENDERER HERE TOO */}
+              <div className={styles.text}>{renderMarkdownText(taught.explanation)}</div>
+              
               <div><Button size="sm" variant="outline" onClick={() => copy(`${taught.title}\n\n${taught.explanation}`)}><Copy size={14} /> Copy lesson text</Button></div>
               <PostToClass title={taught.title} body={taught.explanation} diagram={taught.diagram} />
               <p className={styles.muted}>Diagrams are drawn from the assistant's numbers, so check the labels, lengths and angles before you teach from them.</p>
@@ -305,7 +329,7 @@ export const AiAssistant = () => {
               {!draftQs.busy && questions.questions.length > 0 && (
                 <PostToClass title="Test" body="Answer every question." questions={questions.questions} />
               )}
-              <p className={styles.muted}>Check every answer. In the course form, “Generate questions with AI” adds these straight into your exam.</p>
+              <p className={styles.muted}>Check every answer. In the course form, “Generate questions with AI” fills the exam for you.</p>
             </div>
           )}
         </>
