@@ -60,7 +60,7 @@ export const AiAssistant = () => {
   const { authState } = useAuth();
   const isAdmin = authState.type === "authenticated" && authState.user.role === "admin";
   
-  // NEW: Toggle for Manual vs AI
+  // NEW: Toggle State
   const [draftMode, setDraftMode] = useState<"ai" | "manual">("ai");
 
   // Manual State
@@ -127,7 +127,7 @@ export const AiAssistant = () => {
 
   return (
     <div className={styles.wrap}>
-      {/* --- NEW: MANUAL VS AI TOGGLE --- */}
+      {/* MANUAL VS AI TOGGLE */}
       <div className={styles.seg} style={{ marginBottom: '20px' }}>
         <Button size="sm" variant={draftMode === "ai" ? "primary" : "outline"} onClick={() => setDraftMode("ai")}>
           <Sparkles size={14} style={{ marginRight: '6px' }}/> Tutor Assistant (AI)
@@ -153,7 +153,7 @@ export const AiAssistant = () => {
           <PostToClass title={manualTitle} body={manualText} />
         </div>
       ) : (
-        // --- AI ASSISTANT UI (Existing Code) ---
+        // AI UI
         <>
           <p className={styles.muted}>
             <Sparkles size={14} /> Your Tutor Assistant drafts lessons and exam questions and researches topics on the web. It is powered by
