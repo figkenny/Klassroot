@@ -1,21 +1,18 @@
 // helpers/ai-fallback.ts
 import OpenAI from "openai";
 
-// 1. Mistral AI (Primary - Fast and generous free tier)
 const mistralClient = new OpenAI({
   apiKey: process.env.MISTRAL_API_KEY,
   baseURL: "https://api.mistral.ai/v1",
   maxRetries: 0,
 });
 
-// 2. Groq (Secondary - The fastest AI on earth)
 const groqClient = new OpenAI({
   apiKey: process.env.GROQ_API_KEY,
   baseURL: "https://api.groq.com/openai/v1",
   maxRetries: 0,
 });
 
-// 3. OpenRouter (Final Backup)
 const openRouterClient = new OpenAI({
   apiKey: process.env.OPENROUTER_API_KEY,
   baseURL: "https://openrouter.ai/api/v1",
@@ -39,7 +36,7 @@ export async function generateWithFallback(
     { role: "user" as const, content: prompt },
   ];
 
-  // 1. Try Mistral (25 second timeout)
+  // 1. Mistral
   try {
     const res = await withTimeout(
       mistralClient.chat.completions.create({
@@ -55,7 +52,7 @@ export async function generateWithFallback(
     console.warn("Mistral failed:", err.message);
   }
 
-  // 2. Try Groq (15 second timeout - it's usually instant)
+  // 2. Groq
   try {
     const res = await withTimeout(
       groqClient.chat.completions.create({
@@ -71,7 +68,7 @@ export async function generateWithFallback(
     console.warn("Groq failed:", err.message);
   }
 
-  // 3. Try OpenRouter (20 second timeout)
+  // 3. OpenRouter
   try {
     const res = await withTimeout(
       openRouterClient.chat.completions.create({
