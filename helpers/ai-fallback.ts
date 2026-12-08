@@ -1,21 +1,25 @@
+// helpers/ai-fallback.ts
 import OpenAI from "openai";
 
-const openRouterClient = new OpenAI({
-  apiKey: process.env.OPENROUTER_API_KEY,
-  baseURL: "https://openrouter.ai/api/v1",
-  defaultHeaders: { "HTTP-Referer": "https://www.klassroot.com", "X-Title": "Klassroot" },
+// 1. Mistral AI (Primary - Fast and generous free tier)
+const mistralClient = new OpenAI({
+  apiKey: process.env.MISTRAL_API_KEY,
+  baseURL: "https://api.mistral.ai/v1",
   maxRetries: 0,
 });
 
+// 2. Groq (Secondary - The fastest AI on earth)
 const groqClient = new OpenAI({
   apiKey: process.env.GROQ_API_KEY,
   baseURL: "https://api.groq.com/openai/v1",
   maxRetries: 0,
 });
 
-const pollinationsClient = new OpenAI({
-  apiKey: process.env.POLLINATIONS_API_KEY,
-  baseURL: "https://gen.pollinations.ai/v1",
+// 3. OpenRouter (Final Backup)
+const openRouterClient = new OpenAI({
+  apiKey: process.env.OPENROUTER_API_KEY,
+  baseURL: "https://openrouter.ai/api/v1",
+  defaultHeaders: { "HTTP-Referer": "https://www.klassroot.com", "X-Title": "Klassroot" },
   maxRetries: 0,
 });
 
@@ -35,23 +39,23 @@ export async function generateWithFallback(
     { role: "user" as const, content: prompt },
   ];
 
-  // 1. OpenRouter
+  // 1. Try Mistral (25 second timeout)
   try {
     const res = await withTimeout(
-      openRouterClient.chat.completions.create({
-        model: "google/gemma-2-9b-it:free", 
+      mistralClient.chat.completions.create({
+        model: "mistral-small-latest",
         messages,
         temperature: 0.7,
       }),
-      35000,
-      "OpenRouter"
+      25000,
+      "Mistral"
     );
-    return { provider: "openrouter", content: res.choices[0].message.content || "" };
+    return { provider: "mistral", content: res.choices[0].message.content || "" };
   } catch (err: any) {
-    console.warn("OpenRouter failed:", err.message);
+    console.warn("Mistral failed:", err.message);
   }
 
-  // 2. Groq
+  // 2. Try Groq (15 second timeout - it's usually instant)
   try {
     const res = await withTimeout(
       groqClient.chat.completions.create({
@@ -59,7 +63,7 @@ export async function generateWithFallback(
         messages,
         temperature: 0.7,
       }),
-      35000,
+      15000,
       "Groq"
     );
     return { provider: "groq", content: res.choices[0].message.content || "" };
@@ -67,25 +71,21 @@ export async function generateWithFallback(
     console.warn("Groq failed:", err.message);
   }
 
-  // 3. Pollinations
+  // 3. Try OpenRouter (20 second timeout)
   try {
     const res = await withTimeout(
-      pollinationsClient.chat.completions.create({
-        model: "openai",
+      openRouterClient.chat.completions.create({
+        model: "meta-llama/llama-3-8b-instruct:free",
         messages,
         temperature: 0.7,
       }),
-      35000,
-      "Pollinations"
+      20000,
+      "OpenRouter"
     );
-    const text = res.choices[0].message.content || "";
-    if (!text || /error|rate.?limit|failed|unavailable/i.test(text)) {
-      throw new Error("Pollinations returned error text");
-    }
-    return { provider: "pollinations", content: text };
+    return { provider: "openrouter", content: res.choices[0].message.content || "" };
   } catch (err: any) {
-    console.error("Pollinations failed:", err.message);
+    console.error("OpenRouter failed:", err.message);
   }
 
-  throw new Error("All AI providers failed. Check API keys and rate limits.");
+  throw new Error("All AI providers failed.");
 }
