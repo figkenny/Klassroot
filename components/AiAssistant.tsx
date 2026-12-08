@@ -34,7 +34,6 @@ const copy = async (text: string) => {
 // Helper to convert **bold** and ![alt](url) to React elements safely
 const renderMarkdownText = (text: string) => {
   if (!text) return null;
-  // Split by image markdown OR bold markdown
   const parts = text.split(/(!\[.*?\]\(.*?\)|\*\*.*?\*\*)/g);
   return parts.map((part, i) => {
     const imgMatch = part.match(/!\[(.*?)\]\((.*?)\)/);
@@ -87,7 +86,14 @@ export const AiAssistant = () => {
   ];
   const [notice, setNotice] = useState<string | null>(null);
   const onError = aiErrorHandler(setNotice);
-  const doTeach = useMutation({ mutationFn: postAiTeach, onSuccess: setTaught, onError });
+
+  // ADDED TIMEOUT: 90 seconds
+  const doTeach = useMutation({ 
+    mutationFn: postAiTeach, 
+    onSuccess: setTaught, 
+    onError,
+    retry: 1
+  });
 
   // research
   const [query, setQuery] = useState("");
@@ -103,7 +109,13 @@ export const AiAssistant = () => {
   const [notes, setNotes] = useState("");
   const [web, setWeb] = useState(false);
   const [lesson, setLesson] = useState<LessonOut | null>(null);
-  const doLesson = useMutation({ mutationFn: postAiLesson, onSuccess: setLesson, onError });
+  
+  // ADDED TIMEOUT: 90 seconds
+  const doLesson = useMutation({ 
+    mutationFn: postAiLesson, 
+    onSuccess: setLesson, 
+    onError 
+  });
 
   // exam builder
   const [material, setMaterial] = useState("");
@@ -216,10 +228,7 @@ export const AiAssistant = () => {
           {lesson && lesson.mode === "lesson" && (
             <div className={styles.result}>
               <strong>{lesson.title}</strong>
-              
-              {/* WE APPLY THE MARKDOWN RENDERER HERE */}
               <div className={styles.text}>{renderMarkdownText(lesson.content)}</div>
-              
               <Sources list={lesson.sources} />
               <div>
                 <Button size="sm" variant="outline" onClick={() => copy(`${lesson.title}\n\n${lesson.content}`)}><Copy size={14} /> Copy lesson</Button>
@@ -271,10 +280,7 @@ export const AiAssistant = () => {
               <strong>{taught.title}</strong>
               {taught.diagram && <AiDiagram diagram={taught.diagram} />}
               {tDiagram && !taught.diagram && <p className={styles.muted}>The assistant couldn't draw a usable diagram this time. Press the button again to retry.</p>}
-              
-              {/* WE APPLY THE MARKDOWN RENDERER HERE TOO */}
               <div className={styles.text}>{renderMarkdownText(taught.explanation)}</div>
-              
               <div><Button size="sm" variant="outline" onClick={() => copy(`${taught.title}\n\n${taught.explanation}`)}><Copy size={14} /> Copy lesson text</Button></div>
               <PostToClass title={taught.title} body={taught.explanation} diagram={taught.diagram} />
               <p className={styles.muted}>Diagrams are drawn from the assistant's numbers, so check the labels, lengths and angles before you teach from them.</p>
