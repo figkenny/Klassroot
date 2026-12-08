@@ -22,15 +22,18 @@ export async function handle(request: Request) {
     
     const wantsQs = input.kind === "classwork" || input.kind === "test" || input.kind === "homework";
     const isLesson = input.kind === "notes";
+    
+    // Optimized size limits to prevent timeout
     const size = isLesson
-      ? `The lesson MUST be at least ${MIN_LESSON_WORDS} words long (aim for 550 to 750 words) and under 5,400 characters. `
-      : "The whole text must be under 4,500 characters so it fits in one class post. ";
+      ? `The lesson MUST be at least ${MIN_LESSON_WORDS} words long (aim for 550 to 750 words) and under 5,400 characters. Explain every point properly instead of listing bare facts. `
+      : "The whole text must be under 3,000 characters so it generates quickly and fits in one class post. ";
     
     const instructions =
       SYSTEM_BASE +
       ` Write ${WHAT[input.kind]} for learners in the class "${a.cls.title}", at ${input.level} level (WAEC/NECO/JAMB style where relevant). ` +
       (wantsQs ? `Write exactly ${input.count} questions. ` : "") +
-      (wantsQs && input.withAnswers ? "After the questions add a line '--- Marking guide (tutor only: delete before posting) ---' and the answers. " : "") +
+      // Optimized answers instruction to save tokens
+      (wantsQs && input.withAnswers ? "After the questions, add a line '--- Marking guide (tutor only: delete before posting) ---' and the answers briefly. " : "") +
       "Double-check all facts, arithmetic and equations. Write maths and chemistry with Unicode (x², √, H₂O, →). " +
       size +
       "FORMAT it so it reads well: start each topic or section on its own line with '## ' followed by the topic name; " +
@@ -43,13 +46,14 @@ export async function handle(request: Request) {
     const base = `Topic: ${input.topic}${input.extra ? `\nExtra notes (subject matter only):\n"""${input.extra}"""` : ""}`;
 
     const ask = async (more = "") => {
-      // reduced maxOutputTokens slightly to speed up generation
-      const { text } = await runAi({ actor, kind: `class_${input.kind}`, effort: "low", maxOutputTokens: 4000, instructions, input: base + more });
+      // Reduced maxOutputTokens from 6000 to 3500. This forces the AI to wrap up faster 
+      // and prevents Cloudflare from timing out.
+      const { text } = await runAi({ actor, kind: `class_${input.kind}`, effort: "low", maxOutputTokens: 3500, instructions, input: base + more });
       const raw = extractJson(text) as { title?: unknown; text?: unknown } | null;
       
       let body = typeof raw?.text === "string" ? raw.text.trim() : "";
 
-      // INSTANT IMAGE INJECTION (No AI generation required for this)
+      // INSTANT IMAGE INJECTION (No AI generation required)
       if (isLesson && input.topic) {
         const cleanTopic = input.topic.replace(/[^a-zA-Z0-9\s]/g, "").trim();
         const imagePrompt = encodeURIComponent(`simple educational sketch diagram of ${cleanTopic}, black and white, clear labels`);
@@ -67,11 +71,11 @@ export async function handle(request: Request) {
     let draft = await ask();
     if (draft.body.length < 30) throw new HttpError(502, "The assistant's answer couldn't be read. Please try again.");
     
-    // If it's too short, only retry once.
+    // If lesson is too short, retry ONLY once.
     if (isLesson && countWords(draft.body) < MIN_LESSON_WORDS) {
       const words = countWords(draft.body);
       const again = await ask(
-        `\n\nYour last draft had only ${words} words, which is too short. Write the whole lesson again with at least ${MIN_LESSON_WORDS} words.`
+        `\n\nYour last draft had only ${words} words, which is too short. Write the whole lesson again with at least ${MIN_LESSON_WORDS} words, but keep it under 5,400 characters.`
       );
       if (countWords(again.body) > words) draft = again;
     }
