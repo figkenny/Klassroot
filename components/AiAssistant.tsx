@@ -86,14 +86,8 @@ export const AiAssistant = () => {
   ];
   const [notice, setNotice] = useState<string | null>(null);
   const onError = aiErrorHandler(setNotice);
-
-  // ADDED TIMEOUT: 90 seconds
-  const doTeach = useMutation({ 
-    mutationFn: postAiTeach, 
-    onSuccess: setTaught, 
-    onError,
-    retry: 1
-  });
+  
+  const doTeach = useMutation({ mutationFn: postAiTeach, onSuccess: setTaught, onError });
 
   // research
   const [query, setQuery] = useState("");
@@ -110,12 +104,7 @@ export const AiAssistant = () => {
   const [web, setWeb] = useState(false);
   const [lesson, setLesson] = useState<LessonOut | null>(null);
   
-  // ADDED TIMEOUT: 90 seconds
-  const doLesson = useMutation({ 
-    mutationFn: postAiLesson, 
-    onSuccess: setLesson, 
-    onError 
-  });
+  const doLesson = useMutation({ mutationFn: postAiLesson, onSuccess: setLesson, onError });
 
   // exam builder
   const [material, setMaterial] = useState("");
@@ -228,7 +217,10 @@ export const AiAssistant = () => {
           {lesson && lesson.mode === "lesson" && (
             <div className={styles.result}>
               <strong>{lesson.title}</strong>
+              
+              {/* MARKDOWN RENDERER FOR IMAGES AND BOLD TEXT */}
               <div className={styles.text}>{renderMarkdownText(lesson.content)}</div>
+              
               <Sources list={lesson.sources} />
               <div>
                 <Button size="sm" variant="outline" onClick={() => copy(`${lesson.title}\n\n${lesson.content}`)}><Copy size={14} /> Copy lesson</Button>
@@ -280,7 +272,10 @@ export const AiAssistant = () => {
               <strong>{taught.title}</strong>
               {taught.diagram && <AiDiagram diagram={taught.diagram} />}
               {tDiagram && !taught.diagram && <p className={styles.muted}>The assistant couldn't draw a usable diagram this time. Press the button again to retry.</p>}
+              
+              {/* MARKDOWN RENDERER FOR IMAGES AND BOLD TEXT */}
               <div className={styles.text}>{renderMarkdownText(taught.explanation)}</div>
+              
               <div><Button size="sm" variant="outline" onClick={() => copy(`${taught.title}\n\n${taught.explanation}`)}><Copy size={14} /> Copy lesson text</Button></div>
               <PostToClass title={taught.title} body={taught.explanation} diagram={taught.diagram} />
               <p className={styles.muted}>Diagrams are drawn from the assistant's numbers, so check the labels, lengths and angles before you teach from them.</p>
