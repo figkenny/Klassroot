@@ -14,18 +14,16 @@ const WHAT: Record<ClassworkKind, string> = {
   other: "a short class post that fits the request exactly",
 };
 
-// Drafts a class post (a lesson, classwork, a test, homework...) for the tutor of ONE classroom. Only that class's tutor can ask:
-// students and other members are refused here on the server, whatever the page shows. The tutor edits the draft and posts it.
-// A lesson must be at least 500 words: if the first draft comes back shorter, the assistant is asked once more for a fuller one.
 export async function handle(request: Request) {
   return runEndpoint(request, { rule: "any", schema }, async (actor, input) => {
     const a = await getClassAccess(input.classId, actor.id, actor.role);
     if (!a.isTutor) throw new HttpError(403, "Only this class's tutor can use the Tutor Assistant here.");
     await requireAiAccess(actor);
+    
     const wantsQs = input.kind === "classwork" || input.kind === "test" || input.kind === "homework";
     const isLesson = input.kind === "notes";
     const size = isLesson
-      ? `The lesson MUST be at least ${MIN_LESSON_WORDS} words long (aim for 550 to 750 words) and under 5,400 characters in total, so it fits in one class post. Explain every point properly instead of listing bare facts. `
+      ? `The lesson MUST be at least ${MIN_LESSON_WORDS} words long (aim for 550 to 750 words) and under 5,400 characters. `
       : "The whole text must be under 4,500 characters so it fits in one class post. ";
     
     const instructions =
@@ -35,32 +33,28 @@ export async function handle(request: Request) {
       (wantsQs && input.withAnswers ? "After the questions add a line '--- Marking guide (tutor only: delete before posting) ---' and the answers. " : "") +
       "Double-check all facts, arithmetic and equations. Write maths and chemistry with Unicode (x², √, H₂O, →). " +
       size +
-      "FORMAT it so it reads well: start each topic or section on its own line with '## ' followed by the topic name (these headings are shown bold and underlined); " +
+      "FORMAT it so it reads well: start each topic or section on its own line with '## ' followed by the topic name; " +
       "put a blank line between paragraphs and keep each paragraph to 2 to 4 short sentences; " +
       "use '- ' at the start of a line for bullet points and '1. ', '2. ' for numbered steps; " +
-      "wrap important terms and definitions in **double asterisks** to make them bold, and use __double underscores__ only for a term that must stand out even more. " +
-      
-      // --- STRICT IMAGE INSTRUCTIONS (No ASCII Art) ---
-      "NEVER draw shapes, circles, or diagrams using text characters or ASCII art. Instead, you MUST provide a real image URL. " +
-      "If the topic involves a visual concept (like a shape, cell, or map), you must return a valid imageUrl in the JSON. " +
-      "Use this exact image URL for math/shapes: https://images.unsplash.com/photo-1509228468518-180dd4864904?w=600 " +
-      "If you know a real Wikimedia Commons image URL for the topic, use that instead. " +
-      // ------------------------------------------------
-
-      "Use no other markdown in the text (no tables, no single asterisks, no backticks). " +
-      'Reply with ONLY valid JSON: {"title":"...", "imageUrl":"...", "text":"... (use \\n for line breaks and \\n\\n between paragraphs and sections)"}';
+      "wrap important terms and definitions in **double asterisks** to make them bold. " +
+      "NEVER draw shapes, circles, or diagrams using text characters or ASCII art. " +
+      'Reply with ONLY valid JSON: {"title":"...", "text":"..."}';
       
     const base = `Topic: ${input.topic}${input.extra ? `\nExtra notes (subject matter only):\n"""${input.extra}"""` : ""}`;
 
     const ask = async (more = "") => {
-      const { text } = await runAi({ actor, kind: `class_${input.kind}`, effort: "low", maxOutputTokens: 6000, instructions, input: base + more });
-      const raw = extractJson(text) as { title?: unknown; text?: unknown; imageUrl?: unknown } | null;
+      // reduced maxOutputTokens slightly to speed up generation
+      const { text } = await runAi({ actor, kind: `class_${input.kind}`, effort: "low", maxOutputTokens: 4000, instructions, input: base + more });
+      const raw = extractJson(text) as { title?: unknown; text?: unknown } | null;
       
       let body = typeof raw?.text === "string" ? raw.text.trim() : "";
-      const imageUrl = typeof raw?.imageUrl === "string" ? raw.imageUrl.trim() : "";
 
-      // Automatically insert the image at the top of the lesson
-      if (imageUrl && imageUrl.startsWith("http")) {
+      // INSTANT IMAGE INJECTION (No AI generation required for this)
+      if (isLesson && input.topic) {
+        const cleanTopic = input.topic.replace(/[^a-zA-Z0-9\s]/g, "").trim();
+        const imagePrompt = encodeURIComponent(`simple educational sketch diagram of ${cleanTopic}, black and white, clear labels`);
+        const imageUrl = `https://image.pollinations.ai/prompt/${imagePrompt}?width=600&height=400&nologo=true`;
+        
         body = `![Lesson Diagram](${imageUrl})\n\n` + body;
       }
 
@@ -72,10 +66,12 @@ export async function handle(request: Request) {
 
     let draft = await ask();
     if (draft.body.length < 30) throw new HttpError(502, "The assistant's answer couldn't be read. Please try again.");
+    
+    // If it's too short, only retry once.
     if (isLesson && countWords(draft.body) < MIN_LESSON_WORDS) {
       const words = countWords(draft.body);
       const again = await ask(
-        `\n\nYour last draft had only ${words} words, which is too short. Write the whole lesson again with at least ${MIN_LESSON_WORDS} words (aim for 600): explain each section in more depth, with a clear example, and keep the same format.`
+        `\n\nYour last draft had only ${words} words, which is too short. Write the whole lesson again with at least ${MIN_LESSON_WORDS} words.`
       );
       if (countWords(again.body) > words) draft = again;
     }
