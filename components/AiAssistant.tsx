@@ -60,7 +60,7 @@ export const AiAssistant = () => {
   const { authState } = useAuth();
   const isAdmin = authState.type === "authenticated" && authState.user.role === "admin";
   
-  // NEW: Toggle State
+  // Toggle State (Defaults to AI so existing behavior is kept)
   const [draftMode, setDraftMode] = useState<"ai" | "manual">("ai");
 
   // Manual State
@@ -127,13 +127,21 @@ export const AiAssistant = () => {
 
   return (
     <div className={styles.wrap}>
-      {/* MANUAL VS AI TOGGLE */}
-      <div className={styles.seg} style={{ marginBottom: '20px' }}>
-        <Button size="sm" variant={draftMode === "ai" ? "primary" : "outline"} onClick={() => setDraftMode("ai")}>
-          <Sparkles size={14} style={{ marginRight: '6px' }}/> Tutor Assistant (AI)
+      {/* --- THE TOGGLE AT THE TOP OF THE AI BOX --- */}
+      <div className={styles.seg} style={{ marginBottom: "20px" }}>
+        <Button 
+          size="sm" 
+          variant={draftMode === "ai" ? "primary" : "outline"} 
+          onClick={() => setDraftMode("ai")}
+        >
+          <Sparkles size={14} style={{ marginRight: "6px" }} /> Tutor Assistant (AI)
         </Button>
-        <Button size="sm" variant={draftMode === "manual" ? "primary" : "outline"} onClick={() => setDraftMode("manual")}>
-          <PenLine size={14} style={{ marginRight: '6px' }}/> Manual Draft
+        <Button 
+          size="sm" 
+          variant={draftMode === "manual" ? "primary" : "outline"} 
+          onClick={() => setDraftMode("manual")}
+        >
+          <PenLine size={14} style={{ marginRight: "6px" }} /> Manual Draft
         </Button>
       </div>
 
@@ -145,7 +153,7 @@ export const AiAssistant = () => {
             onChange={(e) => setManualTitle(e.target.value)} 
           />
           <Textarea 
-            rows={12} 
+            rows={10} 
             placeholder="Type or paste your lesson, classwork, test, or homework here..." 
             value={manualText} 
             onChange={(e) => setManualText(e.target.value)} 
@@ -153,7 +161,6 @@ export const AiAssistant = () => {
           <PostToClass title={manualTitle} body={manualText} />
         </div>
       ) : (
-        // AI UI
         <>
           <p className={styles.muted}>
             <Sparkles size={14} /> Your Tutor Assistant drafts lessons and exam questions and researches topics on the web. It is powered by
