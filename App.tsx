@@ -59,7 +59,7 @@ import Page_27 from "./pages/holiday.tsx";
 import PageLayout_27 from "./pages/holiday.pageLayout.tsx";
 import Page_28 from "./pages/holiday.done.tsx";
 import PageLayout_28 from "./pages/holiday.done.pageLayout.tsx";
-
+import ManualDraftPage from "./pages/manual-draft";
 if (!window.requestIdleCallback) {
   window.requestIdleCallback = (cb) => {
     setTimeout(cb, 1);
@@ -99,6 +99,8 @@ const fileNameToComponent = new Map([
 ["./pages/join-group.tsx", Page_26],
 ["./pages/holiday.tsx", Page_27],
 ["./pages/holiday.done.tsx", Page_28],
+  ["./pages/manual-draft.tsx", ManualDraftPage], // <--- ADD THIS LINE
+]);
   ]);
 
 // Tells flootNativeHead (nativeHeadTags.ts) that a page's own render is on
