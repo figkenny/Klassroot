@@ -101,7 +101,7 @@ const fileNameToRoute = new Map([
   ["./pages/join-group.tsx", "/join-group"],
   ["./pages/holiday.tsx", "/holiday"],
   ["./pages/holiday.done.tsx", "/holiday/done"],
-  ["./pages/manual-draft.tsx", "/manual-draft"], // <-- Correct URL path added here
+  ["./pages/manual-draft.tsx", "/manual-draft"],
 ]);
 
 const fileNameToComponent = new Map([
@@ -134,10 +134,9 @@ const fileNameToComponent = new Map([
   ["./pages/join-group.tsx", Page_26],
   ["./pages/holiday.tsx", Page_27],
   ["./pages/holiday.done.tsx", Page_28],
-  ["./pages/manual-draft.tsx", ManualDraftPage], // <-- Component added here
+  ["./pages/manual-draft.tsx", ManualDraftPage],
 ]);
 
-// Tells floootNativeHead (nativeHeadTags.ts) that a page's own render is on screen.
 function PageMounted() {
   useEffect(() => {
     (window as any).__flootHeadPageMounted?.();
@@ -226,15 +225,11 @@ import { useLocation, useNavigationType } from "react-router-dom";
 
 export function ScrollManager() {
   const { pathname, search, hash } = useLocation();
-  const navType = useNavigationType(); // "POP" | "PUSH" | "REPLACE" | "POP"
+  const navType = useNavigationType();
 
   useEffect(() => {
-    // Back/forward: keep browser-like behavior
     if (navType === "POP") return;
-
-    // Hash links: let the browser scroll to the anchor
     if (hash) return;
-
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }, [pathname, search, hash, navType]);
 
@@ -278,6 +273,8 @@ export function App() {
               "./pages/join-group.tsx": [PageLayout_26],
               "./pages/holiday.tsx": [PageLayout_27],
               "./pages/holiday.done.tsx": [PageLayout_28],
+              // --- ADD THIS LINE ---
+              "./pages/manual-draft.tsx": [], 
             }),
             fileNameToRoute,
             makePageRoute,
