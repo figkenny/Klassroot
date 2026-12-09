@@ -1,26 +1,25 @@
 import { useState } from "react";
+import { PenLine, Sparkles } from "lucide-react";
 import { Button } from "./Button";
 import { Input } from "./Input";
 import { Textarea } from "./Textarea";
 import { AiAssistant } from "./AiAssistant";
 import { PostToClass } from "./PostToClass";
-import { PenLine, Sparkles } from "lucide-react";
 
-// Assuming you pass classId and className as props
 export const ClassroomComposer = ({ classId, className }: { classId: string, className: string }) => {
-  // 1. The Toggle State
+  // 1. Toggle State (Defaults to Manual)
   const [draftMode, setDraftMode] = useState<"manual" | "ai">("manual");
-
-  // 2. Manual State
+  
+  // 2. State for the Manual Draft
   const [manualTitle, setManualTitle] = useState("");
   const [manualText, setManualText] = useState("");
 
   return (
-    <div className="bg-white rounded-lg p-4 border border-gray-200">
+    <div className="bg-white rounded-lg p-4 border border-gray-200 shadow-sm">
       <h2 className="text-xl font-bold mb-4">New post for your class</h2>
 
       {/* --- THE TOGGLE --- */}
-      <div className="flex gap-2 mb-6">
+      <div className="flex gap-2 mb-6 border-b border-gray-100 pb-4">
         <Button 
           variant={draftMode === "manual" ? "primary" : "outline"} 
           onClick={() => setDraftMode("manual")}
@@ -38,21 +37,30 @@ export const ClassroomComposer = ({ classId, className }: { classId: string, cla
       {/* --- MANUAL DRAFTING UI --- */}
       {draftMode === "manual" && (
         <div className="flex flex-col gap-4">
+          <div className="flex gap-2">
+            <Button variant="outline" size="sm">Lesson</Button>
+            <Button variant="outline" size="sm">Classwork</Button>
+            <Button variant="outline" size="sm">Test</Button>
+            <Button variant="outline" size="sm">Homework</Button>
+          </div>
+
           <Input 
             placeholder="Title, e.g. Quadratic equations: Test 1" 
             value={manualTitle} 
             onChange={(e) => setManualTitle(e.target.value)} 
           />
           <div className="flex gap-2">
-             <Input value="MAT 101" disabled />
+             <Input value={className} disabled />
              <Input placeholder="Topic, e.g. Algebra" />
           </div>
+          
           <Textarea 
             rows={10} 
-            placeholder="Write the lesson, instructions, a link or an announcement..." 
+            placeholder="Write the lesson, instructions, a link or an announcement. Leave a blank line between paragraphs..." 
             value={manualText} 
             onChange={(e) => setManualText(e.target.value)} 
           />
+          
           <PostToClass title={manualTitle} body={manualText} />
         </div>
       )}
@@ -60,7 +68,6 @@ export const ClassroomComposer = ({ classId, className }: { classId: string, cla
       {/* --- AI ASSISTANT UI --- */}
       {draftMode === "ai" && (
         <div>
-          {/* This renders the AI box exactly like your screenshot */}
           <AiAssistant /> 
         </div>
       )}
