@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 import { BrowserRouter, Routes, Route, Outlet } from "react-router-dom";
-import { GlobalContextProviders } from "./components/globalContextProviders";
+import { GlobalContextProviders } from "./components/_globalContextProviders";
 import Page_0 from "./pages/help.tsx";
 import PageLayout_0 from "./pages/help.pageLayout.tsx";
 import Page_1 from "./pages/admin.tsx";
@@ -11,8 +11,8 @@ import Page_3 from "./pages/setup.tsx";
 import PageLayout_3 from "./pages/setup.pageLayout.tsx";
 import Page_4 from "./pages/u.$id.tsx";
 import PageLayout_4 from "./pages/u.$id.pageLayout.tsx";
-import Page_5 from "./pages/index.tsx";
-import PageLayout_5 from "./pages/index.pageLayout.tsx";
+import Page_5 from "./pages/_index.tsx";
+import PageLayout_5 from "./pages/_index.pageLayout.tsx";
 import Page_6 from "./pages/profile.tsx";
 import PageLayout_6 from "./pages/profile.pageLayout.tsx";
 import Page_7 from "./pages/support.tsx";
@@ -59,8 +59,6 @@ import Page_27 from "./pages/holiday.tsx";
 import PageLayout_27 from "./pages/holiday.pageLayout.tsx";
 import Page_28 from "./pages/holiday.done.tsx";
 import PageLayout_28 from "./pages/holiday.done.pageLayout.tsx";
-
-// --- IMPORT YOUR NEW PAGE HERE ---
 import ManualDraftPage from "./pages/manual-draft";
 
 if (window.requestIdleCallback) {
@@ -77,7 +75,7 @@ const fileNameToRoute = new Map([
   ["./pages/login.tsx", "/login"],
   ["./pages/setup.tsx", "/setup"],
   ["./pages/u.$id.tsx", "/u/:id"],
-  ["./pages/index.tsx", "/"],
+  ["./pages/_index.tsx", "/"],
   ["./pages/profile.tsx", "/profile"],
   ["./pages/support.tsx", "/support"],
   ["./pages/messages.tsx", "/messages"],
@@ -110,7 +108,7 @@ const fileNameToComponent = new Map([
   ["./pages/login.tsx", Page_2],
   ["./pages/setup.tsx", Page_3],
   ["./pages/u.$id.tsx", Page_4],
-  ["./pages/index.tsx", Page_5],
+  ["./pages/_index.tsx", Page_5],
   ["./pages/profile.tsx", Page_6],
   ["./pages/support.tsx", Page_7],
   ["./pages/messages.tsx", Page_8],
@@ -145,7 +143,7 @@ function PageMounted() {
 }
 
 function makePageRoute(filename: string) {
-  const Component = fileNameToComponent.get(filename);
+  const Component = fileNameToComponent.get(filename)!;
   return (
     <>
       <Component />
@@ -154,43 +152,33 @@ function makePageRoute(filename: string) {
   );
 }
 
-function toElement({
-  trie,
-  fileNameToRoute,
-  makePageRoute,
-}: {
-  trie: LayoutTrie;
-  fileNameToRoute: Map<string, string>;
-  makePageRoute: (filename: string) => React.ReactNode;
-}) {
+function toElement({ trie, fileNameToRoute, makePageRoute }: { trie: LayoutTrie; fileNameToRoute: Map<string, string>; makePageRoute: (filename: string) => React.ReactNode }) {
   return [
     ...trie.topLevel.map((filename) => (
-      <Route
-        key={fileNameToRoute.get(filename)}
-        path={fileNameToRoute.get(filename)}
-        element={makePageRoute(filename)}
-      />
+      <Route key={fileNameToRoute.get(filename)} path={fileNameToRoute.get(filename)} element={makePageRoute(filename)} />
     )),
     ...Array.from(trie.entries()).map(([Component, child], index) => (
-      <Route
-        key={index}
-        element={
-          <Component>
-            <Outlet />
-          </Component>
-        }
-      >
+      <Route key={index} element={<Component><Outlet /></Component>}>
         {toElement({ trie: child, fileNameToRoute, makePageRoute })}
       </Route>
     )),
   ];
 }
 
-type LayoutTreeNode = Map<
-  React.ComponentType<{ children: React.ReactNode }>,
-  LayoutTrie
->;
+import { useLocation, useNavigationType } from "react-router-dom";
 
+export function ScrollManager() {
+  const { pathname, search, hash } = useLocation();
+  const navType = useNavigationType();
+  useEffect(() => {
+    if (navType === "POP") return;
+    if (hash) return;
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, [pathname, search, hash, navType]);
+  return null;
+}
+
+type LayoutTreeNode = Map<React.ComponentType<{ children: React.ReactNode }>, LayoutTrie>;
 type LayoutTrie = { topLevel: string[]; trie: LayoutTreeNode };
 
 function buildLayoutTrie(layouts: { [fileName: string]: React.ComponentType<{ children: React.ReactNode }>[] }): LayoutTrie {
@@ -198,12 +186,7 @@ function buildLayoutTrie(layouts: { [fileName: string]: React.ComponentType<{ ch
   Object.entries(layouts).forEach(([fileName, components]) => {
     let cur: LayoutTrie = result;
     for (const component of components) {
-      if (!cur.trie.has(component)) {
-        cur.trie.set(component, {
-          topLevel: [],
-          trie: new Map(),
-        });
-      }
+      if (!cur.trie.has(component)) cur.trie.set(component, { topLevel: [], trie: new Map() });
       cur = cur.trie.get(component)!;
     }
     cur.topLevel.push(fileName);
@@ -221,21 +204,6 @@ function NotFound() {
   );
 }
 
-import { useLocation, useNavigationType } from "react-router-dom";
-
-export function ScrollManager() {
-  const { pathname, search, hash } = useLocation();
-  const navType = useNavigationType();
-
-  useEffect(() => {
-    if (navType === "POP") return;
-    if (hash) return;
-    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-  }, [pathname, search, hash, navType]);
-
-  return null;
-}
-
 export function App() {
   return (
     <BrowserRouter future={{ v7_startTransition: false, v7_relativeSplatPath: false }}>
@@ -249,7 +217,7 @@ export function App() {
               "./pages/login.tsx": [PageLayout_2],
               "./pages/setup.tsx": [PageLayout_3],
               "./pages/u.$id.tsx": [PageLayout_4],
-              "./pages/index.tsx": [PageLayout_5],
+              "./pages/_index.tsx": [PageLayout_5],
               "./pages/profile.tsx": [PageLayout_6],
               "./pages/support.tsx": [PageLayout_7],
               "./pages/messages.tsx": [PageLayout_8],
@@ -273,8 +241,7 @@ export function App() {
               "./pages/join-group.tsx": [PageLayout_26],
               "./pages/holiday.tsx": [PageLayout_27],
               "./pages/holiday.done.tsx": [PageLayout_28],
-              // --- ADD THIS LINE ---
-              "./pages/manual-draft.tsx": [], 
+              "./pages/manual-draft.tsx": [],
             }),
             fileNameToRoute,
             makePageRoute,
