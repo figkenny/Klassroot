@@ -16,44 +16,43 @@ import { BottomNav } from "./BottomNav";
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: 60 * 1000, // 1 minute “fresh” window
+      staleTime: 60 * 1000,
     },
   },
 });
 
-// Opens the realtime connection only while someone is logged in, and hosts the
-// always-on listener for chat messages and notifications.
+// Public/auth pages must never mount logged-in-only realtime and chat UI.
+// This keeps the login, register and public pages independent of chat data.
 const RealtimeShell = ({ children }: { children: ReactNode }) => {
   const { authState } = useAuth();
+  const loggedIn = authState.type === "authenticated";
   return (
-    <FlootRealtimeProvider enabled={authState.type === "authenticated"}>
-      <ChatInbox />
+    <FlootRealtimeProvider enabled={loggedIn}>
+      {loggedIn && (
+        <>
+          <ChatInbox />
+          <BottomNav />
+        </>
+      )}
       {children}
-      <BottomNav />
     </FlootRealtimeProvider>
   );
 };
 
-export const GlobalContextProviders = ({
-  children,
-}: {
-  children: ReactNode;
-}) => {
-  return (
-    <QueryClientProvider client={queryClient}>
-      <Helmet>
-        <link rel="manifest" href="/manifest.json" />
-        <meta name="theme-color" content="#1d5bf0" />
-      </Helmet>
-      <AuthProvider>
-        <ThemeModeProvider>
-          <ScrollToHashElement />
-          <TooltipProvider>
-            <RealtimeShell>{children}</RealtimeShell>
-            <SonnerToaster />
-          </TooltipProvider>
-        </ThemeModeProvider>
-      </AuthProvider>
-    </QueryClientProvider>
-  );
-};
+export const GlobalContextProviders = ({ children }: { children: ReactNode }) => (
+  <QueryClientProvider client={queryClient}>
+    <Helmet>
+      <link rel="manifest" href="/manifest.json" />
+      <meta name="theme-color" content="#1d5bf0" />
+    </Helmet>
+    <AuthProvider>
+      <ThemeModeProvider>
+        <ScrollToHashElement />
+        <TooltipProvider>
+          <RealtimeShell>{children}</RealtimeShell>
+          <SonnerToaster />
+        </TooltipProvider>
+      </ThemeModeProvider>
+    </AuthProvider>
+  </QueryClientProvider>
+);
