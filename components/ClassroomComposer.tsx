@@ -5,26 +5,26 @@ import { Input } from "./Input";
 import { Textarea } from "./Textarea";
 import { AiAssistant } from "./AiAssistant";
 import { PostToClass } from "./PostToClass";
-import styles from "./ClassroomComposer.module.css"; // Assuming you have this, if not, delete this line
 
-// Define props to match what ClassroomBoard sends
 type Props = {
   classId: number;
-  topics: any[];
+  defaultSubject?: string;
+  subjects?: string[];
+  topics?: string[];
   onDone: () => void;
   onCancel: () => void;
 };
 
-export const ClassroomComposer = ({ classId, topics, onDone, onCancel }: Props) => {
-  // 1. Toggle State (Defaults to Manual so the AI box is hidden initially)
+export const ClassroomComposer = ({ classId, defaultSubject, onDone, onCancel }: Props) => {
+  // 1. Toggle State (Defaults to Manual so you can just type)
   const [draftMode, setDraftMode] = useState<"manual" | "ai">("manual");
   
-  // 2. State for the Manual Draft
+  // 2. Manual State
   const [manualTitle, setManualTitle] = useState("");
   const [manualText, setManualText] = useState("");
 
   return (
-    <div className={styles.card} style={{ background: "white", borderRadius: "8px", padding: "16px", border: "1px solid #e5e7eb" }}>
+    <div style={{ background: "white", borderRadius: "12px", padding: "20px", border: "1px solid #e5e7eb" }}>
       <h2 style={{ fontSize: "1.25rem", fontWeight: "bold", marginBottom: "16px" }}>New post for your class</h2>
 
       {/* --- THE TOGGLE --- */}
@@ -54,30 +54,39 @@ export const ClassroomComposer = ({ classId, topics, onDone, onCancel }: Props) 
             <Button variant="outline" size="sm">Announcement</Button>
           </div>
 
-          <Input 
-            placeholder="Title, e.g. Quadratic equations: Test 1" 
-            value={manualTitle} 
-            onChange={(e) => setManualTitle(e.target.value)} 
-          />
-          
+          <div>
+            <label style={{ fontSize: "0.85rem", fontWeight: 600, marginBottom: "4px", display: "block" }}>Title</label>
+            <Input 
+              placeholder="Title, e.g. Quadratic equations: Test 1" 
+              value={manualTitle} 
+              onChange={(e) => setManualTitle(e.target.value)} 
+            />
+          </div>
+
           <div style={{ display: "flex", gap: "8px" }}>
-             <Input value="MAT 101" disabled />
-             <Input placeholder="Topic, e.g. Algebra" />
+             <div style={{ flex: 1 }}>
+               <label style={{ fontSize: "0.85rem", fontWeight: 600, marginBottom: "4px", display: "block" }}>Subject</label>
+               <Input value={defaultSubject || ""} disabled />
+             </div>
+             <div style={{ flex: 1 }}>
+               <label style={{ fontSize: "0.85rem", fontWeight: 600, marginBottom: "4px", display: "block" }}>Topic</label>
+               <Input placeholder="Topic, e.g. Algebra" />
+             </div>
           </div>
           
-          <Textarea 
-            rows={10} 
-            placeholder="Write the lesson, instructions, a link or an announcement. Leave a blank line between paragraphs..." 
-            value={manualText} 
-            onChange={(e) => setManualText(e.target.value)} 
-          />
+          <div>
+            <label style={{ fontSize: "0.85rem", fontWeight: 600, marginBottom: "4px", display: "block" }}>Content</label>
+            <Textarea 
+              rows={10} 
+              placeholder="Write the lesson, instructions, a link or an announcement. Leave a blank line between paragraphs..." 
+              value={manualText} 
+              onChange={(e) => setManualText(e.target.value)} 
+            />
+          </div>
           
-          {/* This renders the PostToClass button from your other file */}
-          <div style={{ marginTop: "10px" }}>
+          <div style={{ display: "flex", gap: "8px", marginTop: "10px" }}>
+            {/* PostToClass handles the actual saving to your database */}
             <PostToClass title={manualTitle} body={manualText} />
-          </div>
-          
-          <div style={{ marginTop: "10px" }}>
             <Button variant="outline" onClick={onCancel}>Cancel</Button>
           </div>
         </div>
@@ -86,10 +95,7 @@ export const ClassroomComposer = ({ classId, topics, onDone, onCancel }: Props) 
       {/* --- AI ASSISTANT UI --- */}
       {draftMode === "ai" && (
         <div>
-          {/* Since AiAssistant doesn't take props right now, we render it directly. 
-              When the AI finishes, they can click "Post to classroom" which will handle the posting. */}
           <AiAssistant /> 
-          
           <div style={{ marginTop: "16px" }}>
             <Button variant="outline" onClick={onCancel}>Cancel</Button>
           </div>
