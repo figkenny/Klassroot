@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 import { BrowserRouter, Routes, Route, Outlet } from "react-router-dom";
-import { GlobalContextProviders } from "./components/_globalContextProviders";
+import { GlobalContextProviders } from "./components/globalContextProviders";
 import Page_0 from "./pages/help.tsx";
 import PageLayout_0 from "./pages/help.pageLayout.tsx";
 import Page_1 from "./pages/admin.tsx";
@@ -11,8 +11,8 @@ import Page_3 from "./pages/setup.tsx";
 import PageLayout_3 from "./pages/setup.pageLayout.tsx";
 import Page_4 from "./pages/u.$id.tsx";
 import PageLayout_4 from "./pages/u.$id.pageLayout.tsx";
-import Page_5 from "./pages/_index.tsx";
-import PageLayout_5 from "./pages/_index.pageLayout.tsx";
+import Page_5 from "./pages/index.tsx";
+import PageLayout_5 from "./pages/index.pageLayout.tsx";
 import Page_6 from "./pages/profile.tsx";
 import PageLayout_6 from "./pages/profile.pageLayout.tsx";
 import Page_7 from "./pages/support.tsx";
@@ -59,8 +59,11 @@ import Page_27 from "./pages/holiday.tsx";
 import PageLayout_27 from "./pages/holiday.pageLayout.tsx";
 import Page_28 from "./pages/holiday.done.tsx";
 import PageLayout_28 from "./pages/holiday.done.pageLayout.tsx";
+
+// --- IMPORT YOUR NEW PAGE HERE ---
 import ManualDraftPage from "./pages/manual-draft";
-if (!window.requestIdleCallback) {
+
+if (window.requestIdleCallback) {
   window.requestIdleCallback = (cb) => {
     setTimeout(cb, 1);
   };
@@ -68,44 +71,73 @@ if (!window.requestIdleCallback) {
 
 import "./base.css";
 
-const fileNameToRoute = new Map([["./pages/help.tsx","/help"],["./pages/admin.tsx","/admin"],["./pages/login.tsx","/login"],["./pages/setup.tsx","/setup"],["./pages/u.$id.tsx","/u/:id"],["./pages/_index.tsx","/"],["./pages/profile.tsx","/profile"],["./pages/support.tsx","/support"],["./pages/messages.tsx","/messages"],["./pages/register.tsx","/register"],["./pages/dashboard.tsx","/dashboard"],["./pages/legal.$slug.tsx","/legal/:slug"],["./pages/claim.$token.tsx","/claim/:token"],["./pages/notifications.tsx","/notifications"],["./pages/payment.return.tsx","/payment/return"],["./pages/certificate.$code.tsx","/certificate/:code"],["./pages/quiz.tsx","/quiz"],["./pages/support-desk.tsx","/support-desk"],["./pages/tutor.$id.tsx","/tutor/:id"],["./pages/forgot-password.tsx","/forgot-password"],["./pages/reset-password.tsx","/reset-password"],["./pages/app.tsx","/app"],["./pages/invite.tsx","/invite"],["./pages/appointment.$code.tsx","/appointment/:code"],["./pages/news.tsx","/news"],["./pages/finance.tsx","/finance"],["./pages/join-group.tsx","/join-group"],["./pages/holiday.tsx","/holiday"],["./pages/holiday.done.tsx","/holiday/done"]]);
-const fileNameToComponent = new Map([
-    ["./pages/help.tsx", Page_0],
-["./pages/admin.tsx", Page_1],
-["./pages/login.tsx", Page_2],
-["./pages/setup.tsx", Page_3],
-["./pages/u.$id.tsx", Page_4],
-["./pages/_index.tsx", Page_5],
-["./pages/profile.tsx", Page_6],
-["./pages/support.tsx", Page_7],
-["./pages/messages.tsx", Page_8],
-["./pages/register.tsx", Page_9],
-["./pages/dashboard.tsx", Page_10],
-["./pages/legal.$slug.tsx", Page_11],
-["./pages/claim.$token.tsx", Page_12],
-["./pages/notifications.tsx", Page_13],
-["./pages/payment.return.tsx", Page_14],
-["./pages/certificate.$code.tsx", Page_15],
-["./pages/quiz.tsx", Page_16],
-["./pages/support-desk.tsx", Page_17],
-["./pages/tutor.$id.tsx", Page_18],
-["./pages/forgot-password.tsx", Page_19],
-["./pages/reset-password.tsx", Page_20],
-["./pages/app.tsx", Page_21],
-["./pages/invite.tsx", Page_22],
-["./pages/appointment.$code.tsx", Page_23],
-["./pages/news.tsx", Page_24],
-["./pages/finance.tsx", Page_25],
-["./pages/join-group.tsx", Page_26],
-["./pages/holiday.tsx", Page_27],
-["./pages/holiday.done.tsx", Page_28],
-  ["./pages/manual-draft.tsx", ManualDraftPage], // <--- ADD THIS LINE
+const fileNameToRoute = new Map([
+  ["./pages/help.tsx", "/help"],
+  ["./pages/admin.tsx", "/admin"],
+  ["./pages/login.tsx", "/login"],
+  ["./pages/setup.tsx", "/setup"],
+  ["./pages/u.$id.tsx", "/u/:id"],
+  ["./pages/index.tsx", "/"],
+  ["./pages/profile.tsx", "/profile"],
+  ["./pages/support.tsx", "/support"],
+  ["./pages/messages.tsx", "/messages"],
+  ["./pages/register.tsx", "/register"],
+  ["./pages/dashboard.tsx", "/dashboard"],
+  ["./pages/legal.$slug.tsx", "/legal/:slug"],
+  ["./pages/claim.$token.tsx", "/claim/:token"],
+  ["./pages/notifications.tsx", "/notifications"],
+  ["./pages/payment.return.tsx", "/payment/return"],
+  ["./pages/certificate.$code.tsx", "/certificate/:code"],
+  ["./pages/quiz.tsx", "/quiz"],
+  ["./pages/support-desk.tsx", "/support-desk"],
+  ["./pages/tutor.$id.tsx", "/tutor/:id"],
+  ["./pages/forgot-password.tsx", "/forgot-password"],
+  ["./pages/reset-password.tsx", "/reset-password"],
+  ["./pages/app.tsx", "/app"],
+  ["./pages/invite.tsx", "/invite"],
+  ["./pages/appointment.$code.tsx", "/appointment/:code"],
+  ["./pages/news.tsx", "/news"],
+  ["./pages/finance.tsx", "/finance"],
+  ["./pages/join-group.tsx", "/join-group"],
+  ["./pages/holiday.tsx", "/holiday"],
+  ["./pages/holiday.done.tsx", "/holiday/done"],
+  ["./pages/manual-draft.tsx", "/manual-draft"], // <-- Correct URL path added here
 ]);
-  ]);
 
-// Tells flootNativeHead (nativeHeadTags.ts) that a page's own render is on
-// screen. Beside the page and inside its boundary, so the effect does not run
-// while the page is suspended behind a loading fallback.
+const fileNameToComponent = new Map([
+  ["./pages/help.tsx", Page_0],
+  ["./pages/admin.tsx", Page_1],
+  ["./pages/login.tsx", Page_2],
+  ["./pages/setup.tsx", Page_3],
+  ["./pages/u.$id.tsx", Page_4],
+  ["./pages/index.tsx", Page_5],
+  ["./pages/profile.tsx", Page_6],
+  ["./pages/support.tsx", Page_7],
+  ["./pages/messages.tsx", Page_8],
+  ["./pages/register.tsx", Page_9],
+  ["./pages/dashboard.tsx", Page_10],
+  ["./pages/legal.$slug.tsx", Page_11],
+  ["./pages/claim.$token.tsx", Page_12],
+  ["./pages/notifications.tsx", Page_13],
+  ["./pages/payment.return.tsx", Page_14],
+  ["./pages/certificate.$code.tsx", Page_15],
+  ["./pages/quiz.tsx", Page_16],
+  ["./pages/support-desk.tsx", Page_17],
+  ["./pages/tutor.$id.tsx", Page_18],
+  ["./pages/forgot-password.tsx", Page_19],
+  ["./pages/reset-password.tsx", Page_20],
+  ["./pages/app.tsx", Page_21],
+  ["./pages/invite.tsx", Page_22],
+  ["./pages/appointment.$code.tsx", Page_23],
+  ["./pages/news.tsx", Page_24],
+  ["./pages/finance.tsx", Page_25],
+  ["./pages/join-group.tsx", Page_26],
+  ["./pages/holiday.tsx", Page_27],
+  ["./pages/holiday.done.tsx", Page_28],
+  ["./pages/manual-draft.tsx", ManualDraftPage], // <-- Component added here
+]);
+
+// Tells floootNativeHead (nativeHeadTags.ts) that a page's own render is on screen.
 function PageMounted() {
   useEffect(() => {
     (window as any).__flootHeadPageMounted?.();
@@ -140,7 +172,7 @@ function toElement({
         element={makePageRoute(filename)}
       />
     )),
-    ...Array.from(trie.trie.entries()).map(([Component, child], index) => (
+    ...Array.from(trie.entries()).map(([Component, child], index) => (
       <Route
         key={index}
         element={
@@ -155,14 +187,14 @@ function toElement({
   ];
 }
 
-type LayoutTrieNode = Map<
+type LayoutTreeNode = Map<
   React.ComponentType<{ children: React.ReactNode }>,
   LayoutTrie
 >;
-type LayoutTrie = { topLevel: string[]; trie: LayoutTrieNode };
-function buildLayoutTrie(layouts: {
-  [fileName: string]: React.ComponentType<{ children: React.ReactNode }>[];
-}): LayoutTrie {
+
+type LayoutTrie = { topLevel: string[]; trie: LayoutTreeNode };
+
+function buildLayoutTrie(layouts: { [fileName: string]: React.ComponentType<{ children: React.ReactNode }>[] }): LayoutTrie {
   const result: LayoutTrie = { topLevel: [], trie: new Map() };
   Object.entries(layouts).forEach(([fileName, components]) => {
     let cur: LayoutTrie = result;
@@ -185,16 +217,16 @@ function NotFound() {
     <div>
       <h1>Not Found</h1>
       <p>The page you are looking for does not exist.</p>
-      <p>Go back to the <a href="/" style={{ color: 'blue' }}>home page</a>.</p>
+      <p>Go back to the <a href="/" style={{ color: "blue" }}>home page</a>.</p>
     </div>
   );
 }
 
 import { useLocation, useNavigationType } from "react-router-dom";
 
-export default function ScrollManager() {
+export function ScrollManager() {
   const { pathname, search, hash } = useLocation();
-  const navType = useNavigationType(); // "PUSH" | "REPLACE" | "POP"
+  const navType = useNavigationType(); // "POP" | "PUSH" | "REPLACE" | "POP"
 
   useEffect(() => {
     // Back/forward: keep browser-like behavior
@@ -215,37 +247,41 @@ export function App() {
       <ScrollManager />
       <GlobalContextProviders>
         <Routes>
-          {toElement({ trie: buildLayoutTrie({
-"./pages/help.tsx": PageLayout_0,
-"./pages/admin.tsx": PageLayout_1,
-"./pages/login.tsx": PageLayout_2,
-"./pages/setup.tsx": PageLayout_3,
-"./pages/u.$id.tsx": PageLayout_4,
-"./pages/_index.tsx": PageLayout_5,
-"./pages/profile.tsx": PageLayout_6,
-"./pages/support.tsx": PageLayout_7,
-"./pages/messages.tsx": PageLayout_8,
-"./pages/register.tsx": PageLayout_9,
-"./pages/dashboard.tsx": PageLayout_10,
-"./pages/legal.$slug.tsx": PageLayout_11,
-"./pages/claim.$token.tsx": PageLayout_12,
-"./pages/notifications.tsx": PageLayout_13,
-"./pages/payment.return.tsx": PageLayout_14,
-"./pages/certificate.$code.tsx": PageLayout_15,
-"./pages/quiz.tsx": PageLayout_16,
-"./pages/support-desk.tsx": PageLayout_17,
-"./pages/tutor.$id.tsx": PageLayout_18,
-"./pages/forgot-password.tsx": PageLayout_19,
-"./pages/reset-password.tsx": PageLayout_20,
-"./pages/app.tsx": PageLayout_21,
-"./pages/invite.tsx": PageLayout_22,
-"./pages/appointment.$code.tsx": PageLayout_23,
-"./pages/news.tsx": PageLayout_24,
-"./pages/finance.tsx": PageLayout_25,
-"./pages/join-group.tsx": PageLayout_26,
-"./pages/holiday.tsx": PageLayout_27,
-"./pages/holiday.done.tsx": PageLayout_28,
-}), fileNameToRoute, makePageRoute })} 
+          {toElement({
+            trie: buildLayoutTrie({
+              "./pages/help.tsx": [PageLayout_0],
+              "./pages/admin.tsx": [PageLayout_1],
+              "./pages/login.tsx": [PageLayout_2],
+              "./pages/setup.tsx": [PageLayout_3],
+              "./pages/u.$id.tsx": [PageLayout_4],
+              "./pages/index.tsx": [PageLayout_5],
+              "./pages/profile.tsx": [PageLayout_6],
+              "./pages/support.tsx": [PageLayout_7],
+              "./pages/messages.tsx": [PageLayout_8],
+              "./pages/register.tsx": [PageLayout_9],
+              "./pages/dashboard.tsx": [PageLayout_10],
+              "./pages/legal.$slug.tsx": [PageLayout_11],
+              "./pages/claim.$token.tsx": [PageLayout_12],
+              "./pages/notifications.tsx": [PageLayout_13],
+              "./pages/payment.return.tsx": [PageLayout_14],
+              "./pages/certificate.$code.tsx": [PageLayout_15],
+              "./pages/quiz.tsx": [PageLayout_16],
+              "./pages/support-desk.tsx": [PageLayout_17],
+              "./pages/tutor.$id.tsx": [PageLayout_18],
+              "./pages/forgot-password.tsx": [PageLayout_19],
+              "./pages/reset-password.tsx": [PageLayout_20],
+              "./pages/app.tsx": [PageLayout_21],
+              "./pages/invite.tsx": [PageLayout_22],
+              "./pages/appointment.$code.tsx": [PageLayout_23],
+              "./pages/news.tsx": [PageLayout_24],
+              "./pages/finance.tsx": [PageLayout_25],
+              "./pages/join-group.tsx": [PageLayout_26],
+              "./pages/holiday.tsx": [PageLayout_27],
+              "./pages/holiday.done.tsx": [PageLayout_28],
+            }),
+            fileNameToRoute,
+            makePageRoute,
+          })}
           <Route path="*" element={<NotFound />} />
         </Routes>
       </GlobalContextProviders>
