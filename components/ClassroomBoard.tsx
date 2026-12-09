@@ -209,7 +209,10 @@ export const ClassroomBoard = ({ classId, onBack }: { classId: number; onBack: (
       </div>
 
       {d.canPost && !composing && (
-        <div><Button onClick={() => setComposing(true)}><Plus size={16} /> New post, test or homework</Button></div>
+        <div style={{ display: 'flex', gap: '10px' }}>
+  <Button onClick={() => setComposing(true)}>✨ AI Draft</Button>
+  <a href="/manual-draft"><Button variant="secondary">✍️ Manual Draft</Button></a>
+</div>
       )}
       {d.canPost && composing && (
         <ClassroomComposer
