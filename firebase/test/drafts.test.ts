@@ -18,6 +18,7 @@ const run = async () => {
   await test("escaped markup is shown as plain text, tags typed into a draft are removed", () => {
     assert.equal(sanitizeDraftText("hi <script>alert(1)</script><b>there</b>\u0000"), "hi there");
     assert.equal(sanitizeDraftText("if a < b and c > d"), "if a < b and c > d");
+    assert.ok(!sanitizeDraftText("a<scr<b>ipt>alert(1)</scr</b>ipt>").includes("<"));
   });
   await test("Word documents become paragraphs", () => {
     assert.equal(docxXmlToText("<w:p><w:r><w:t>Hello &amp; welcome</w:t></w:r></w:p><w:p><w:r><w:t>Next</w:t></w:r></w:p>"), "Hello & welcome\n\nNext");

@@ -33,14 +33,29 @@ const tidy = (s: string): string =>
     .replace(/\n{3,}/g, "\n\n")
     .trim();
 
-// Cleans text before it is saved: control characters and anything that looks like an HTML tag are removed.
-export const sanitizeDraftText = (text: string): string =>
-  tidy(
-    text
-      .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
+// Applies a clean-up until it changes nothing, so pieces that join up after one pass (like "<scr<b>ipt>") are removed too.
+const untilStable = (s: string, clean: (t: string) => string): string => {
+  for (let i = 0; i < 10; i++) {
+    const next = clean(s);
+    if (next === s) return s;
+    s = next;
+  }
+  return s.replace(/</g, "&lt;");
+};
+
+// Removes comments, script/style blocks and anything that looks like an HTML tag.
+export const stripHtmlTags = (text: string): string =>
+  untilStable(text, (t) =>
+    t
       .replace(/<!--[\s\S]*?-->/g, "")
       .replace(/<(script|style)[\s\S]*?<\/\1\s*>/gi, "")
       .replace(/<\/?[a-z!][^>]*>/gi, "")
+  );
+
+// Cleans text before it is saved: control characters and anything that looks like an HTML tag are removed.
+export const sanitizeDraftText = (text: string): string =>
+  tidy(
+    stripHtmlTags(text.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, ""))
   );
 
 // Turns pasted HTML (from Word, Google Docs, a web page) into lesson-format text: headings, bullets, bold and underline
@@ -55,9 +70,8 @@ export const htmlToDraftText = (html: string): string => {
     .replace(/<\s*\/\s*(p|div|tr|ul|ol|table|blockquote|section|article)\s*>/gi, "\n\n")
     .replace(/<\s*br\s*\/?>/gi, "\n")
     .replace(/<\s*\/?\s*(b|strong)\b[^>]*>/gi, "**")
-    .replace(/<\s*\/?\s*u\b[^>]*>/gi, "__")
-    .replace(/<[^>]*>/g, "");
-  return sanitizeDraftText(decodeEntities(out).replace(/\u00a0/g, " ").replace(/(\*\*|__)([ \t]*)\1/g, "$2"));
+    .replace(/<\s*\/?\s*u\b[^>]*>/gi, "__");
+  return sanitizeDraftText(decodeEntities(stripHtmlTags(out)).replace(/\u00a0/g, " ").replace(/(\*\*|__)([ \t]*)\1/g, "$2"));
 };
 
 // Text inside a Word document's word/document.xml.

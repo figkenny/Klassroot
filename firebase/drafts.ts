@@ -1,6 +1,6 @@
 // Manual drafts: a verified tutor's private work-in-progress lesson, classwork, test or homework inside one of their classrooms.
 // Only an approved tutor who teaches the classroom can see, change, publish or delete a draft; to everyone else a draft doesn't exist.
-import { DRAFT_KINDS, DRAFT_POST_KIND, MAX_DRAFTS_PER_CLASS, MAX_DRAFT_CHARS, MAX_DRAFT_TITLE, sanitizeDraftText, type DraftKind } from "../helpers/draftRules";
+import { DRAFT_KINDS, DRAFT_POST_KIND, MAX_DRAFTS_PER_CLASS, MAX_DRAFT_CHARS, MAX_DRAFT_TITLE, sanitizeDraftText, stripHtmlTags, type DraftKind } from "../helpers/draftRules";
 import { HttpError } from "../helpers/HttpError";
 import type { DraftItem } from "../endpoints/class/draft_list_GET.schema";
 import { createPost } from "./classBoard";
@@ -39,7 +39,7 @@ export async function listDrafts(ctx: Ctx, actor: Actor, classId: number) {
 export async function saveDraft(ctx: Ctx, actor: Actor, input: { classId: number; draftId?: number; title: string; kind: string; content: string }): Promise<DraftItem> {
   await requireDraftAccess(ctx, actor, input.classId);
   if (!(DRAFT_KINDS as readonly string[]).includes(input.kind)) throw new HttpError(400, "Choose lesson, classwork, test or homework.");
-  const title = input.title.replace(/[\u0000-\u001F\u007F]/g, " ").replace(/<\/?[a-z!][^>]*>/gi, "").trim().slice(0, MAX_DRAFT_TITLE);
+  const title = stripHtmlTags(input.title.replace(/[\u0000-\u001F\u007F]/g, " ")).trim().slice(0, MAX_DRAFT_TITLE);
   const content = sanitizeDraftText(input.content);
   if (content.length > MAX_DRAFT_CHARS) throw new HttpError(400, "That draft is too long.");
   const now = new Date();
