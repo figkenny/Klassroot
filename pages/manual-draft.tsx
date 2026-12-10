@@ -6,7 +6,7 @@ import { Button } from "../components/Button";
 import { Input } from "../components/Input";
 import { Textarea } from "../components/Textarea";
 import { PostToClass } from "../components/PostToClass";
-import styles from "./manual-draft.module.css"; // We will create this next
+import styles from "./manual-draft.module.css";
 
 export default function ManualDraftPage() {
   const navigate = useNavigate();
@@ -54,7 +54,7 @@ export default function ManualDraftPage() {
 
         <div className={styles.actions}>
           {/* This renders the PostToClass component which handles sending to the database */}
-          <PostToClass title={title} body={text} />
+          <PostToClass title={title} body={text} disabled={!title.trim() || !text.trim()} />
         </div>
       </div>
     </div>
