@@ -19,6 +19,11 @@ import { schema as classAttachmentUploadSchema } from "../../endpoints/class/att
 import { schema as classAttachmentAccessSchema } from "../../endpoints/class/attachment_access_GET.schema";
 import { createClass, setClassStatus, rescheduleClass, classStudents, removeStudent, listClasses, myClasses } from "../classes";
 import { boardPosts, lessonsIndex, lessonDetail, createPost, updatePost, createComment, deleteBoardItem, assessmentView, assessmentStart, assessmentSubmit, assessmentReset, classFileSlot, attachmentAccess } from "../classBoard";
+import { schema as classDraftListSchema } from "../../endpoints/class/draft_list_GET.schema";
+import { schema as classDraftSaveSchema } from "../../endpoints/class/draft_save_POST.schema";
+import { schema as classDraftDeleteSchema } from "../../endpoints/class/draft_delete_POST.schema";
+import { schema as classDraftPublishSchema } from "../../endpoints/class/draft_publish_POST.schema";
+import { listDrafts, saveDraft, deleteDraft, publishDraft } from "../drafts";
 import type { Ctx } from "../context";
 import { runEndpoint } from "../runEndpoint";
 
@@ -43,3 +48,8 @@ export const classAssessmentSubmit = (r: Request, ctx: Ctx) => runEndpoint(r, ct
 export const classAssessmentReset = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "any", schema: classAssessmentResetSchema }, (a, i) => assessmentReset(ctx, a, i.attemptId));
 export const classAttachmentUpload = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "any", schema: classAttachmentUploadSchema }, (a, i) => classFileSlot(ctx, a, i));
 export const classAttachmentAccess = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "any", schema: classAttachmentAccessSchema }, (a, i) => attachmentAccess(ctx, a, i.attachmentId));
+
+export const classDraftList = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "any", schema: classDraftListSchema }, (a, i) => listDrafts(ctx, a, i.classId));
+export const classDraftSave = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "any", schema: classDraftSaveSchema }, (a, i) => saveDraft(ctx, a, i));
+export const classDraftDelete = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "any", schema: classDraftDeleteSchema }, (a, i) => deleteDraft(ctx, a, i.draftId));
+export const classDraftPublish = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "any", schema: classDraftPublishSchema }, (a, i) => publishDraft(ctx, a, i.draftId));
