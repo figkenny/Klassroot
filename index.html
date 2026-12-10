@@ -33,7 +33,6 @@ footer{text-align:center;padding:26px 16px 40px;color:#667;font-size:.9rem}
 .tg h2{color:#fff;margin:0 0 6px}
 .tg p{margin:0 0 16px;opacity:.95}
 .btn.tgb{background:#fff;color:#1172a8}
-.notice{margin:18px auto 0;background:rgba(255,255,255,.2);border-radius:12px;padding:10px 14px;max-width:420px;font-size:1rem}
 </style>
 </head>
 <body>
@@ -41,8 +40,7 @@ footer{text-align:center;padding:26px 16px 40px;color:#667;font-size:.9rem}
   <div class="logo">KLASSROOT</div>
   <h1>Learn, teach and earn, all in one place</h1>
   <p>Live classes, courses, exams and past questions for Nigerian learners, with tutors, a wallet and a community.</p>
-  <div class="cta"><a class="btn" data-app="/register" href="#">Sign up free</a> <a class="btn alt" data-app="/login" href="#">Log in</a></div>
-  <p id="soon" class="notice" hidden>Sign up and log in open very soon on our new home. Please check back shortly.</p>
+  <div class="cta"><a class="btn" href="https://klassroot.klassroot.workers.dev/register">Sign up free</a> <a class="btn alt" href="https://klassroot.klassroot.workers.dev/login">Log in</a></div>
 </header>
 
 <main>
@@ -71,15 +69,5 @@ footer{text-align:center;padding:26px 16px 40px;color:#667;font-size:.9rem}
   &copy; Klassroot · <a href="https://t.me/klassrootBot" target="_blank" rel="noopener">Telegram</a>
 </footer>
 
-<script>
-var APP_URL = location.origin; // the landing page and the app live at the same address (klassroot.com or the workers.dev one)
-document.querySelectorAll("[data-app]").forEach(function (a) {
-  a.addEventListener("click", function (e) {
-    e.preventDefault();
-    if (APP_URL) location.href = APP_URL.replace(/\/$/, "") + a.getAttribute("data-app");
-    else document.getElementById("soon").hidden = false;
-  });
-});
-</script>
 </body>
 </html> 
