@@ -14,7 +14,7 @@ export type PostableQuestion = { question: string; options: string[]; correctInd
 
 // Sends what the Tutor Assistant wrote (a lesson, a taught topic or exam questions) to a classroom the person teaches in.
 // Questions become a computer-based, auto-marked classwork, test or homework.
-export const PostToClass = ({ title, body, questions, diagram }: { title: string; body: string; questions?: PostableQuestion[]; diagram?: Diagram | null }) => {
+export const PostToClass = ({ title, body, questions, diagram, disabled }: { title: string; body: string; questions?: PostableQuestion[]; diagram?: Diagram | null; disabled?: boolean }) => {
   const qc = useQueryClient();
   const hasQuestions = !!questions && questions.length > 0;
   const [open, setOpen] = useState(false);
@@ -39,12 +39,16 @@ export const PostToClass = ({ title, body, questions, diagram }: { title: string
   if (!open) {
     return (
       <div>
-        <Button size="sm" onClick={() => setOpen(true)}><Send size={14} /> Post to a classroom</Button>
+        <Button size="sm" disabled={disabled} onClick={() => { setPostTitle(title); setOpen(true); }}><Send size={14} /> Post to a classroom</Button>
       </div>
     );
   }
 
   const submit = () => {
+    if (disabled) {
+      toast.error("Add a title and content before posting");
+      return;
+    }
     if (!classId) {
       toast.error("Choose a classroom first");
       return;
@@ -99,7 +103,7 @@ export const PostToClass = ({ title, body, questions, diagram }: { title: string
           </div>
           <Input placeholder="Title" value={postTitle} maxLength={120} onChange={(e) => setPostTitle(e.target.value)} />
           <div className={styles.row}>
-            <Button size="sm" disabled={send.isPending} onClick={submit}>{send.isPending ? "Posting…" : "Post now"}</Button>
+            <Button size="sm" disabled={disabled || send.isPending} onClick={submit}>{send.isPending ? "Posting…" : "Post now"}</Button>
             <Button size="sm" variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
           </div>
         </>

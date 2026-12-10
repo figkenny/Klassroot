@@ -66,10 +66,11 @@ function DraftEditor({ classId, start, onDone }: { classId: number; start: Draft
   const area = useRef<HTMLTextAreaElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const saving = useRef(false);
+  const revision = useRef(0);
 
   const save = useMutation({
     mutationFn: saveClassDraft,
-    onSuccess: (d) => { setDraftId(d.id); setStatus("Saved"); },
+    onSuccess: (d) => { setDraftId(d.id); },
     onError: (e: Error) => { setStatus("Not saved"); toast.error(e.message); },
   });
   const publish = useMutation({
@@ -81,9 +82,15 @@ function DraftEditor({ classId, start, onDone }: { classId: number; start: Draft
   const saveNow = async () => {
     if (saving.current) return null;
     saving.current = true;
+    const savedRevision = revision.current;
     try {
       const d = await save.mutateAsync({ classId, ...(draftId ? { draftId } : {}), title, kind, content });
+      if (revision.current !== savedRevision) {
+        setStatus("Unsaved changes");
+        return null;
+      }
       setDirty(false);
+      setStatus("Saved");
       return d;
     } catch {
       return null;
@@ -91,14 +98,14 @@ function DraftEditor({ classId, start, onDone }: { classId: number; start: Draft
       saving.current = false;
     }
   };
-  const change = (fn: () => void) => { fn(); setDirty(true); setStatus(""); };
+  const change = (fn: () => void) => { revision.current++; fn(); setDirty(true); setStatus(""); };
 
   // autosave a moment after the tutor stops typing (a brand-new empty draft isn't saved until something is written)
   useEffect(() => {
-    if (!dirty || (!draftId && !title.trim() && !content.trim())) return;
+    if (!dirty || save.isPending || (!draftId && !title.trim() && !content.trim())) return;
     const t = setTimeout(() => { void saveNow(); }, AUTOSAVE_MS);
     return () => clearTimeout(t);
-  }, [dirty, title, kind, content]);
+  }, [dirty, title, kind, content, draftId, save.isPending]);
 
   const apply = (e: Edit) => {
     change(() => setContent(e.text));
