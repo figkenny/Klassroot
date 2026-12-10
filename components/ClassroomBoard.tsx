@@ -8,6 +8,7 @@ import { Input } from "./Input";
 import { Skeleton } from "./Skeleton";
 import { ByKlassroot } from "./KlassrootBadge";
 import { ClassroomComposer } from "./ClassroomComposer";
+import { ClassroomDrafts } from "./ClassroomDrafts";
 import { ClassroomLesson } from "./ClassroomLesson";
 import { ClassroomEditPost } from "./ClassroomEditPost";
 import { ExamStatusBadge } from "./ClassroomExam";
@@ -20,7 +21,7 @@ import { getClassLessons, type LessonItem } from "../endpoints/class/lessons_GET
 import boardStyles from "./ClassroomBoard.module.css";
 import styles from "./Classroom.module.css";
 
-type DraftMode = "manual" | "assistant" | null;
+type DraftMode = "manual" | "assistant" | "saved" | null;
 type Mode = "shelf" | "date" | "subject" | "topic";
 const MODES: { value: Mode; label: string }[] = [{ value: "shelf", label: "Topics" }, { value: "date", label: "By date" }];
 const SHELF_ORDER: LessonKind[] = ["notes", "classwork", "test", "homework", "other"];
@@ -72,7 +73,8 @@ export const ClassroomBoard = ({ classId, onBack }: { classId: number; onBack: (
     <BackLink onClick={onBack} tone="brand">Back to classes</BackLink>
     <div className={boardStyles.head}><h2 className={boardStyles.title}>{d.classTitle}</h2><span className={boardStyles.meta}>{d.byKlassroot ? <ByKlassroot /> : <>Tutor: {d.tutorName}</>} · {d.classSubject} · {d.durationMinutes > 0 ? `${new Date(d.startsAt).toLocaleString([], { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })} · ${d.durationMinutes} min` : "Self-paced"}</span><span className={boardStyles.meta}><span className={boardStyles.dot} aria-hidden /> {Math.max(online, 1)} in class now · {d.enrolledCount + 1} total members ({d.enrolledCount} student{d.enrolledCount === 1 ? "" : "s"} + tutor)</span>{d.joinLink && <div><Button asChild size="sm" variant="secondary"><a href={d.joinLink} target="_blank" rel="noreferrer"><ExternalLink size={14} /> Join live class</a></Button></div>}</div>
 
-    {canDraft && draftMode === null && <div className={styles.row} role="group" aria-label="Choose a drafting method"><Button onClick={() => setDraftMode("manual")}><Plus size={16} /> Manual draft</Button><Button variant="outline" onClick={() => setDraftMode("assistant")}><Sparkles size={16} /> Tutor Assistant draft</Button></div>}
+    {canDraft && draftMode === null && <div className={styles.row} role="group" aria-label="Choose a drafting method"><Button onClick={() => setDraftMode("manual")}><Plus size={16} /> Manual draft</Button><Button variant="outline" onClick={() => setDraftMode("saved")}><Pencil size={16} /> Saved drafts</Button><Button variant="outline" onClick={() => setDraftMode("assistant")}><Sparkles size={16} /> Tutor Assistant draft</Button></div>}
+    {canDraft && draftMode === "saved" && <ClassroomDrafts classId={classId} onClose={() => setDraftMode(null)} />}
     {canDraft && draftMode === "manual" && <ClassroomComposer classId={classId} defaultSubject={d.classSubject} subjects={subjects.length ? subjects : [d.classSubject]} topics={topics} onDone={() => setDraftMode(null)} onCancel={() => setDraftMode(null)} />}
     {canDraft && draftMode === "assistant" && <section className={styles.card}><div className={styles.row}><h2 style={{ margin: 0, flex: 1 }}>Tutor Assistant draft</h2><Button size="sm" variant="outline" onClick={() => setDraftMode(null)}>Close</Button></div><AiAssistant /></section>}
 

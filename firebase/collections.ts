@@ -47,6 +47,7 @@ export const C = {
   newsPictures: "newsPictures",
   classroomPosts: "classroomPosts",
   classroomComments: "classroomComments",
+  classDrafts: "classDrafts",
   classroomAttempts: "classroomAttempts",
   classroomPostReads: "classroomPostReads",
   lessonProgress: "lessonProgress",

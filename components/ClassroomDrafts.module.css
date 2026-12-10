@@ -1,0 +1,7 @@
+.list { display: flex; flex-direction: column; gap: var(--spacing-2); }
+.item { display: flex; gap: var(--spacing-2); align-items: center; flex-wrap: wrap; padding: var(--spacing-2) var(--spacing-3); border: 1.5px solid var(--border); border-radius: var(--radius-md); }
+.itemMain { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.itemTitle { font-weight: 600; overflow-wrap: anywhere; }
+.select { padding: var(--spacing-2) var(--spacing-3); border: 1.5px solid var(--border); border-radius: var(--radius-md); background: var(--card); color: inherit; font: inherit; }
+.count { font-size: 0.8rem; color: var(--muted-foreground); }
+.hidden { display: none; }

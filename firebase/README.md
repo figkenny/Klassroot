@@ -145,3 +145,8 @@ Chat messages, class board updates and the green "online" dots use one Durable O
 ## Done: scheduled work (Cloudflare cron)
 
 `firebase/scheduled.ts`, run every hour at minute 7 (`[triggers]` in `wrangler.toml`): pays jobs whose poster stayed silent for 3 days (up to 100 per run) and settles finished points days. Both are also done lazily when the screens open, so a missed run only delays things. Tutor applications are still auto-approved when the tutor opens the Teach screen. Before the switch, run the old-database "tasks" money query from `docs/DEPLOY_CHECKLIST.md`.
+
+## Manual drafts (classrooms)
+- A verified (approved) tutor can keep private drafts of a lesson, classwork, test or homework inside a classroom they teach: Classroom → Saved drafts. Write with the formatting buttons, paste text (pasted HTML is converted to plain lesson-format text, so scripts and links are dropped), or import a `.txt`, `.md`, `.docx` or `.pdf` (max 5 MB; text is read in the browser). Drafts autosave and can be posted to the class, which creates the real post and removes the draft.
+- Backend: `firebase/drafts.ts` (collection `classDrafts`), endpoints `class/draft_list`, `class/draft_save`, `class/draft_delete`, `class/draft_publish`. Every call re-checks that the user is an approved tutor of that classroom and the draft's author; students, unverified tutors and admins are refused.
+- Shared rules: `helpers/draftRules.tsx`. Tests: `npx tsx firebase/test/drafts.test.ts`.
