@@ -157,7 +157,7 @@ function toElement({ trie, fileNameToRoute, makePageRoute }: { trie: LayoutTrie;
     ...trie.topLevel.map((filename) => (
       <Route key={fileNameToRoute.get(filename)} path={fileNameToRoute.get(filename)} element={makePageRoute(filename)} />
     )),
-    ...Array.from(trie.entries()).map(([Component, child], index) => (
+    ...Array.from(trie.trie.entries()).map(([Component, child], index) => (
       <Route key={index} element={<Component><Outlet /></Component>}>
         {toElement({ trie: child, fileNameToRoute, makePageRoute })}
       </Route>

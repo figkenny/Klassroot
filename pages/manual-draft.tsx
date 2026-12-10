@@ -6,6 +6,7 @@ import { Button } from "../components/Button";
 import { Input } from "../components/Input";
 import { Textarea } from "../components/Textarea";
 import { PostToClass } from "../components/PostToClass";
+import { MAX_LESSON_CHARS } from "../helpers/lessonFormat";
 import styles from "./manual-draft.module.css";
 
 export default function ManualDraftPage() {
@@ -34,18 +35,22 @@ export default function ManualDraftPage() {
 
       <div className={styles.formContainer}>
         <div className={styles.inputGroup}>
-          <label className={styles.label}>Title</label>
+          <label className={styles.label} htmlFor="manual-draft-title">Title</label>
           <Input
+            id="manual-draft-title"
             placeholder="e.g. Quadratic equations: Test 1"
+            maxLength={120}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
           />
         </div>
 
         <div className={styles.inputGroup}>
-          <label className={styles.label}>Content</label>
+          <label className={styles.label} htmlFor="manual-draft-content">Content</label>
           <Textarea
+            id="manual-draft-content"
             rows={15}
+            maxLength={MAX_LESSON_CHARS}
             placeholder="Write the lesson, instructions, a link or an announcement here..."
             value={text}
             onChange={(e) => setText(e.target.value)}
@@ -53,7 +58,6 @@ export default function ManualDraftPage() {
         </div>
 
         <div className={styles.actions}>
-          {/* This renders the PostToClass component which handles sending to the database */}
           <PostToClass title={title} body={text} disabled={!title.trim() || !text.trim()} />
         </div>
       </div>

@@ -39,12 +39,16 @@ export const PostToClass = ({ title, body, questions, diagram, disabled }: { tit
   if (!open) {
     return (
       <div>
-        <Button size="sm" disabled={disabled} onClick={() => setOpen(true)}><Send size={14} /> Post to a classroom</Button>
+        <Button size="sm" disabled={disabled} onClick={() => { setPostTitle(title); setOpen(true); }}><Send size={14} /> Post to a classroom</Button>
       </div>
     );
   }
 
   const submit = () => {
+    if (disabled) {
+      toast.error("Add a title and content before posting");
+      return;
+    }
     if (!classId) {
       toast.error("Choose a classroom first");
       return;
@@ -99,7 +103,7 @@ export const PostToClass = ({ title, body, questions, diagram, disabled }: { tit
           </div>
           <Input placeholder="Title" value={postTitle} maxLength={120} onChange={(e) => setPostTitle(e.target.value)} />
           <div className={styles.row}>
-            <Button size="sm" disabled={send.isPending} onClick={submit}>{send.isPending ? "Posting…" : "Post now"}</Button>
+            <Button size="sm" disabled={disabled || send.isPending} onClick={submit}>{send.isPending ? "Posting…" : "Post now"}</Button>
             <Button size="sm" variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
           </div>
         </>
