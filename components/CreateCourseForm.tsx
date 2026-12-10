@@ -14,7 +14,7 @@ import { getCourseForEdit } from "../endpoints/course/edit_GET.schema";
 import { postVideoUpload } from "../endpoints/course/video_upload_POST.schema";
 import { postAiLesson } from "../endpoints/ai/lesson_POST.schema";
 import { postAiQuestions } from "../endpoints/ai/questions_POST.schema";
-import { aiErrorHandler } from "./AiAssistant";
+import { aiErrorHandler } from "../helpers/aiError";
 import styles from "./CoursesView.module.css";
 
 type LessonDraft = { id?: number; title: string; content: string; videoUrl: string; videoKey: string | null; videoName: string };
@@ -124,6 +124,7 @@ export const CreateCourseForm = ({
   const [aiLessonFor, setAiLessonFor] = useState<number | null>(null);
   const aiLesson = useMutation({
     mutationFn: postAiLesson,
+    onMutate: () => setAiNotice(null),
     onSuccess: (r) => {
       if (r.mode === "lesson" && aiLessonFor !== null) {
         const i = aiLessonFor;
@@ -136,6 +137,7 @@ export const CreateCourseForm = ({
   });
   const aiQuestions = useMutation({
     mutationFn: postAiQuestions,
+    onMutate: () => setAiNotice(null),
     onSuccess: (r) => {
       setQuestions((qs) => {
         const kept = qs.filter((q) => q.question.trim());

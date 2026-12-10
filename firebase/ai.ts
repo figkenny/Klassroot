@@ -56,7 +56,9 @@ export async function geminiGenerate(ctx: Ctx, a: { system: string; parts: Gemin
       if (res.status !== 503 && res.status !== 500) break outer;
     }
   }
-  if (res.status === 429) throw new HttpError(429, "The assistant is busy. Please wait a minute and try again.");
+  if (res.status === 429) throw new HttpError(429, a.webSearch
+    ? "The assistant or web search is busy or has reached its limit. Try again later, or turn off web search if available."
+    : "The assistant is busy. Please wait a minute and try again.");
   if (res.status === 503 || res.status === 500) throw new HttpError(503, "The assistant is very busy right now. Please try again in a minute.");
   if (!res.ok) {
     const detail = String(((await res.json().catch(() => ({}))) as { error?: { message?: string } }).error?.message ?? "").slice(0, 200);

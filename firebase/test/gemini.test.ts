@@ -40,6 +40,7 @@ const run = async () => {
     await assert.rejects(() => runAi(ctx, { actor, kind: "draft", instructions: "x", input: "y" }), /temporarily unavailable/);
     reply = { status: 429, body: {} };
     await assert.rejects(() => runAi(ctx, { actor, kind: "draft", instructions: "x", input: "y" }), /busy/);
+    await assert.rejects(() => runAi(ctx, { actor, kind: "draft", instructions: "x", input: "y", webSearch: true }), /turn off web search/);
     reply = { status: 400, body: { error: { message: "model not found" } } };
     await assert.rejects(() => runAi(ctx, { actor, kind: "draft", instructions: "x", input: "y" }), /400: model not found/);
   });
