@@ -5,14 +5,14 @@ import { runInNewContext } from "node:vm";
 
 test("landing page links work without JavaScript", () => {
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
-  assert.match(html, /href="https:\/\/klassroot\.klassroot\.workers\.dev\/register">Sign up free<\/a>/);
-  assert.match(html, /href="https:\/\/klassroot\.klassroot\.workers\.dev\/login">Log in<\/a>/);
+  assert.match(html, /href="https:\/\/klassroot\.com\/register">Sign up free<\/a>/);
+  assert.match(html, /href="https:\/\/klassroot\.com\/login">Log in<\/a>/);
 });
 
 test("older landing page redirects to the same app as its button", () => {
   const html = readFileSync(new URL("../docs/index.html", import.meta.url), "utf8");
   const href = html.match(/id="open" href="([^"]+)"/)?.[1];
-  assert.equal(href, "https://klassroot.klassroot.workers.dev/");
+  assert.equal(href, "https://klassroot.com/login");
   const script = html.match(/<script>([\s\S]*?)<\/script>/)?.[1];
   assert.ok(script);
   let tick;
