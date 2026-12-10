@@ -34,7 +34,7 @@ footer{text-align:center;padding:26px 16px 40px;color:#667;font-size:.9rem}
   <div class="logo">KLASSROOT</div>
   <h1>Learn, teach and earn, all in one place</h1>
   <p>Live classes, courses, exams and past questions for Nigerian learners, with tutors, a wallet and a community.</p>
-  <a class="btn" id="open" href="https://klassroot.floot.app">Open Klassroot</a>
+  <a class="btn" id="open" href="https://klassroot.klassroot.workers.dev/">Open Klassroot</a>
   <span class="small">Taking you to the app in <b id="n">5</b> seconds. <a href="#" id="stop">Stay on this page</a></span>
 </header>
 
@@ -55,12 +55,12 @@ footer{text-align:center;padding:26px 16px 40px;color:#667;font-size:.9rem}
 </main>
 
 <footer>
-  &copy; Klassroot &middot; <a href="https://klassroot.floot.app">klassroot.floot.app</a>
+  &copy; Klassroot &middot; <a href="https://klassroot.klassroot.workers.dev/">Open Klassroot</a>
 </footer>
 
 <script>
 (function(){
-  var url="https://klassroot.floot.app";
+  var url=document.getElementById("open").href;
   var left=5,timer=null,n=document.getElementById("n");
   timer=setInterval(function(){
     left--; n.textContent=left;
