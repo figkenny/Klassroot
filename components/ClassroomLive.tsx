@@ -4,6 +4,8 @@ import { BookOpen, Library, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "./Button";
 import { Input } from "./Input";
+import { useRealtimeInvalidation, useRealtimeResync } from "./FlootRealtimeProvider";
+import { channels } from "../helpers/realtimeChannels";
 import { endLiveSession, getLiveMessages, getLiveSessions, sendLiveMessage, startLiveSession, type LiveSession } from "../endpoints/class/live.schema";
 import styles from "./Classroom.module.css";
 import boardStyles from "./ClassroomBoard.module.css";
@@ -27,7 +29,7 @@ function Conversation({ classId, session, isTutor, canComment, onClose }: {
     queryKey: [...key, "messages", session.id], initialPageParam: undefined as number | undefined,
     queryFn: ({ pageParam }) => getLiveMessages(classId, session.id, pageParam),
     getNextPageParam: (p) => p.nextBefore ?? undefined,
-    refetchInterval: session.endedAt ? false : 15000,
+    refetchInterval: session.endedAt ? false : 60000,
   });
   const end = useMutation({
     mutationFn: endLiveSession,
@@ -75,8 +77,10 @@ export function ClassroomLive({ classId, isTutor, canComment }: { classId: numbe
     queryKey: [...key, "sessions"], initialPageParam: undefined as number | undefined,
     queryFn: ({ pageParam }) => getLiveSessions(classId, pageParam),
     getNextPageParam: (p) => p.nextBefore ?? undefined,
-    refetchInterval: 15000,
+    refetchInterval: 60000,
   });
+  useRealtimeInvalidation(channels.classroom(classId), [...key], 100);
+  useRealtimeResync([key]);
   const allSessions = sessions.data?.pages.flatMap((p) => p.items) ?? [];
   const active = allSessions.find((s) => !s.endedAt);
   const archived = allSessions.filter((s) => s.endedAt);
