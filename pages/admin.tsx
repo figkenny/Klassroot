@@ -72,6 +72,7 @@ import { postAdminDeposit } from "../endpoints/admin/deposit_POST.schema";
 import { postAdminWithdrawal } from "../endpoints/admin/withdrawal_POST.schema";
 import { postAdminImport } from "../endpoints/admin/import_POST.schema";
 import { formatNaira } from "../helpers/formatNaira";
+import { usePageQuery } from "../helpers/usePageQuery";
 import styles from "./admin.module.css";
 
 export default function AdminPage() {
@@ -80,7 +81,9 @@ export default function AdminPage() {
 
   const [importText, setImportText] = useState("");
   const [referralReward, setReferralReward] = useState<string | null>(null);
-  const [tab, setTab] = useState("money");
+  const { params, update } = usePageQuery();
+  const tab = params.get("tab") ?? "money";
+  const setTab = (value: string) => update({ tab: value || "home", class: null, lesson: null, with: null, group: null, chatView: null });
 
   const refresh = () => {
     qc.invalidateQueries({ queryKey: ["admin"] });

@@ -59,6 +59,7 @@ export const ClassroomLesson = ({ classId, postId, onBack }: { classId: number; 
     );
   }
   const p = q.data;
+  if (p.classId !== classId) return <div className={styles.card}><p role="alert">This lesson does not belong to this classroom.</p><Button variant="outline" onClick={onBack}>Back to the classroom</Button></div>;
   const kind = asLessonKind(p.kind);
 
   if (editing) {
