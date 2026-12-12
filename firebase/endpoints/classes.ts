@@ -26,6 +26,8 @@ import { schema as classDraftPublishSchema } from "../../endpoints/class/draft_p
 import { listDrafts, saveDraft, deleteDraft, publishDraft } from "../drafts";
 import type { Ctx } from "../context";
 import { runEndpoint } from "../runEndpoint";
+import { listSchema as liveListSchema, messagesSchema as liveMessagesSchema, startSchema as liveStartSchema, endSchema as liveEndSchema, sendSchema as liveSendSchema } from "../../endpoints/class/live.schema";
+import { listLiveSessions, listLiveMessages, startLive, endLive, sendLive } from "../classLive";
 
 export const classList = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "any" }, (a) => listClasses(ctx, a));
 export const classMine = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "any" }, (a) => myClasses(ctx, a));
@@ -53,3 +55,8 @@ export const classDraftList = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { ru
 export const classDraftSave = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "any", schema: classDraftSaveSchema }, (a, i) => saveDraft(ctx, a, i));
 export const classDraftDelete = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "any", schema: classDraftDeleteSchema }, (a, i) => deleteDraft(ctx, a, i.draftId));
 export const classDraftPublish = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "any", schema: classDraftPublishSchema }, (a, i) => publishDraft(ctx, a, i.draftId));
+export const liveSessions = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "any", schema: liveListSchema }, (a, i) => listLiveSessions(ctx, a, i.classId, i.before));
+export const liveMessages = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "any", schema: liveMessagesSchema }, (a, i) => listLiveMessages(ctx, a, i.classId, i.sessionId, i.before));
+export const liveStart = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "any", schema: liveStartSchema }, (a, i) => startLive(ctx, a, i));
+export const liveEnd = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "any", schema: liveEndSchema }, (a, i) => endLive(ctx, a, i));
+export const liveSend = (r: Request, ctx: Ctx) => runEndpoint(r, ctx, { rule: "any", schema: liveSendSchema }, (a, i) => sendLive(ctx, a, i));
