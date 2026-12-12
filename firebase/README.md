@@ -150,3 +150,7 @@ Chat messages, class board updates and the green "online" dots use one Durable O
 - A verified (approved) tutor can keep private drafts of a lesson, classwork, test or homework inside a classroom they teach: Classroom → Saved drafts. Write with the formatting buttons, paste text (pasted HTML is converted to plain lesson-format text, so scripts and links are dropped), or import a `.txt`, `.md`, `.docx` or `.pdf` (max 5 MB; text is read in the browser). Drafts autosave and can be posted to the class, which creates the real post and removes the draft.
 - Backend: `firebase/drafts.ts` (collection `classDrafts`), endpoints `class/draft_list`, `class/draft_save`, `class/draft_delete`, `class/draft_publish`. Every call re-checks that the user is an approved tutor of that classroom and the draft's author; students, unverified tutors and admins are refused.
 - Shared rules: `helpers/draftRules.tsx`. Tests: `npx tsx firebase/test/drafts.test.ts`.
+
+## Text live classroom
+- Classroom tutors can start and end one text session at a time. Enrolled students can send questions and comments while it is live; members can read past sessions afterward. Manual drafts and Tutor Assistant continue to use their existing workflows.
+- The Worker stores sessions and messages under `classLiveRooms/{classId}`; each request checks classroom access. Realtime notifications refresh open classrooms, with periodic refresh as a fallback. Tests: `npx tsx firebase/test/classLive.test.ts`.
