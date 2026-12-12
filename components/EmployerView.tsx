@@ -7,7 +7,7 @@ import { KpWallet } from "./KpWallet";
 import { MySpending } from "./MySpending";
 import { TutorRecruitPanel } from "./TutorRecruitPanel";
 import { isInstalledApp } from "../helpers/installPrompt";
-import { useSearchParams } from "react-router-dom";
+import { usePageQuery } from "../helpers/usePageQuery";
 import { useMe } from "../helpers/useMe";
 import { TabsContent } from "./Tabs";
 import { DashboardShell, type NavItem } from "./DashboardShell";
@@ -40,7 +40,7 @@ const employerMenu: NavItem[] = [
 
 export const EmployerView = ({ className }: { className?: string }) => {
   const { data: me } = useMe();
-  const [params, setParams] = useSearchParams();
+  const { params, update } = usePageQuery();
   const wanted = params.get("tab") ?? "";
   // the home strip links to ?tab=wallet; for these accounts the wallet section is called "funds"
   const asked = wanted === "wallet" ? "funds" : wanted;
@@ -55,7 +55,7 @@ export const EmployerView = ({ className }: { className?: string }) => {
       items={items}
       defaultValue={startTab}
       value={startTab}
-      onValueChange={(v) => setParams((p) => { const n = new URLSearchParams(p); if (v) n.set("tab", v); else n.delete("tab"); return n; }, { replace: true })}
+      onValueChange={(v) => update({ tab: v, view: null, class: null, lesson: null, course: null, courseView: null, with: null, group: null, chatView: null })}
       className={className}
     >
       <TabsContent value="classes">

@@ -18,6 +18,7 @@ import { postAdminHolidayProgramSave } from "../endpoints/admin/holiday_program_
 import { postAdminHolidayRemind } from "../endpoints/admin/holiday_remind_POST.schema";
 import { postAdminHolidayAdd } from "../endpoints/admin/holiday_add_POST.schema";
 import { formatNaira } from "../helpers/formatNaira";
+import { positiveId, usePageQuery } from "../helpers/usePageQuery";
 import styles from "./AdminHoliday.module.css";
 
 const KEY = ["admin", "holiday"];
@@ -52,7 +53,9 @@ export const AdminHoliday = () => {
   const [adding, setAdding] = useState<AdminHolidayProgram | null>(null);
   const [filter, setFilter] = useState("all");
   const [showUnpaid, setShowUnpaid] = useState(false);
-  const [board, setBoard] = useState<number | null>(null);
+  const { params, update } = usePageQuery();
+  const board = positiveId(params.get("class"));
+  const setBoard = (id: number | null) => update({ class: id, lesson: null });
 
   // opens the programme's class channel, creating it first if this programme doesn't have one yet
   const openChannel = useMutation({

@@ -32,6 +32,7 @@ import { RefundRequestForm } from "./RefundRequestForm";
 import { ClassRoster } from "./ClassRoster";
 import { InviteShare } from "./InviteShare";
 import { settleInvites } from "../helpers/inviteStore";
+import { positiveId, usePageQuery } from "../helpers/usePageQuery";
 import styles from "./ClassesView.module.css";
 
 const when = (iso: string) =>
@@ -39,13 +40,13 @@ const when = (iso: string) =>
 
 export const ClassesView = () => {
   const qc = useQueryClient();
-  // a link can open a section directly: /dashboard?tab=classes&view=teach
-  const [view, setView] = useState<"browse" | "mine" | "teach">(() => {
-    const v = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("view") : null;
-    return v === "mine" || v === "teach" ? v : "browse";
-  });
+  const { params, update } = usePageQuery();
+  const requestedView = params.get("view");
+  const view = requestedView === "mine" || requestedView === "teach" ? requestedView : "browse";
+  const setView = (value: "browse" | "mine" | "teach") => update({ view: value === "browse" ? null : value });
   const [showFunds, setShowFunds] = useState(false);
-  const [boardId, setBoardId] = useState<number | null>(null);
+  const boardId = positiveId(params.get("class"));
+  const setBoardId = (id: number | null) => update({ class: id, lesson: null });
   const [reschedId, setReschedId] = useState<number | null>(null);
   const [rosterId, setRosterId] = useState<number | null>(null);
   const { data: me } = useMe();

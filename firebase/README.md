@@ -154,3 +154,4 @@ Chat messages, class board updates and the green "online" dots use one Durable O
 ## Text live classroom
 - Classroom tutors can start and end one text session at a time. Enrolled students can send questions and comments while it is live; ended sessions move to the dated class history shelf, where members can open and close read-only conversations. Manual drafts and Tutor Assistant continue to use their existing workflows.
 - The Worker stores sessions and messages under `classLiveRooms/{classId}`; each request checks classroom access. Realtime notifications refresh open classrooms, with periodic refresh as a fallback. Tests: `npx tsx firebase/test/classLive.test.ts`.
+- Dashboard sections and open classrooms/lessons use URL query parameters, so refresh and browser navigation restore them. Classroom and lesson APIs still check access; unsaved form contents are not stored in the URL.

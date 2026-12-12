@@ -23,15 +23,16 @@ import { getCourses } from "../endpoints/course/list_GET.schema";
 import { getMyCourses } from "../endpoints/course/mine_GET.schema";
 import { getTutorStatus } from "../endpoints/tutor/status_GET.schema";
 import { postCourseRemove } from "../endpoints/course/remove_POST.schema";
+import { positiveId, usePageQuery } from "../helpers/usePageQuery";
 import styles from "./CoursesView.module.css";
 
 export const CoursesView = () => {
-  const [view, setView] = useState<"browse" | "learning" | "review" | "teach">("browse");
-  const [openId, setOpenId] = useState<number | null>(() => {
-    // an invite link can open a particular course: /dashboard?tab=courses&course=12
-    const c = Number(new URLSearchParams(window.location.search).get("course"));
-    return Number.isInteger(c) && c > 0 ? c : null;
-  });
+  const { params, update } = usePageQuery();
+  const requestedView = params.get("courseView");
+  const view = requestedView === "learning" || requestedView === "review" || requestedView === "teach" ? requestedView : "browse";
+  const setView = (value: "browse" | "learning" | "review" | "teach") => update({ courseView: value === "browse" ? null : value });
+  const openId = positiveId(params.get("course"));
+  const setOpenId = (id: number | null) => update({ course: id });
   const [extrasId, setExtrasId] = useState<number | null>(null);
   const [showMyProfile, setShowMyProfile] = useState(false);
   const { data: me } = useMe();

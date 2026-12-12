@@ -19,6 +19,7 @@ import { channels } from "../helpers/realtimeChannels";
 import { formatChatTime } from "../helpers/formatChatTime";
 import { GENERAL_TOPIC, LESSON_KINDS, LESSON_LABEL, asLessonKind, groupByDate, groupBySubject, groupByTopic, type Group, type LessonKind } from "../helpers/classroomLessons";
 import { getClassLessons, type LessonItem } from "../endpoints/class/lessons_GET.schema";
+import { positiveId, usePageQuery } from "../helpers/usePageQuery";
 import boardStyles from "./ClassroomBoard.module.css";
 import styles from "./Classroom.module.css";
 
@@ -42,7 +43,9 @@ export const ClassroomBoard = ({ classId, onBack }: { classId: number; onBack: (
   const [topicSel, setTopicSel] = useState<string | null>(null);
   const [kind, setKind] = useState<LessonKind | "all">("all");
   const [search, setSearch] = useState("");
-  const [openId, setOpenId] = useState<number | null>(null);
+  const { params, update } = usePageQuery();
+  const openId = positiveId(params.get("lesson"));
+  const setOpenId = (id: number | null) => update({ lesson: id });
   const [draftMode, setDraftMode] = useState<DraftMode>(null);
   const [editId, setEditId] = useState<number | null>(null);
   const [closed, setClosed] = useState<Set<string>>(new Set());
